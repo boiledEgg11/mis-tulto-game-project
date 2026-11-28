@@ -80,16 +80,16 @@ func _physics_process(delta: float) -> void:
 				charge_type = "always"
 			3:
 				position = Vector2(-800, -24)
-				$Enemy7Laser._placement(0, 0, 0, -200)
+				$Enemy7Laser._placement(0, 0, 0, -120)
 				charge_type = "always"
 			4:
 				position = Vector2(-816, -24)
-				$Enemy7Laser._placement(0, 0, 0, -200)
+				$Enemy7Laser._placement(0, 0, 0, -120)
 				charge_type = "always"
 			5:
 				rotation_degrees = 90
 				position = Vector2(487, -104)
-				$Enemy7Laser._placement(0, 0, 0, -200)
+				$Enemy7Laser._placement(0, 0, 0, -400)
 				charge_type = "always"
 			_:
 				print("none")
@@ -153,8 +153,7 @@ func _possess_stop() -> void:
 	$EnemyArea.add_to_group("damage")
 	Autoloads.PLAYER_POSSESS_STOP = false
 	possess_health = 1
-	velocity.y = -100
-	velocity.x = 0
+
 	health = 1
 	$Sprite2D.visible = true
 	INVINCIBLE = true
