@@ -80,16 +80,16 @@ func _physics_process(delta: float) -> void:
 				charge_type = "always"
 			3:
 				position = Vector2(-800, -24)
-				$Enemy7Laser._placement(0, 0, 0, -100)
+				$Enemy7Laser._placement(0, 0, 0, -200)
 				charge_type = "always"
 			4:
 				position = Vector2(-816, -24)
-				$Enemy7Laser._placement(0, 0, 0, -100)
+				$Enemy7Laser._placement(0, 0, 0, -200)
 				charge_type = "always"
 			5:
 				rotation_degrees = 90
 				position = Vector2(487, -104)
-				$Enemy7Laser._placement(0, 0, 0, -400)
+				$Enemy7Laser._placement(0, 0, 0, -200)
 				charge_type = "always"
 			_:
 				print("none")
@@ -109,7 +109,6 @@ func _physics_process(delta: float) -> void:
 			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal_stun.png")
 			stun_time -= 0.1
 			charge = 0
-			velocity.x = move_toward(velocity.x, 0, 30)
 			if stun_time < 0:
 				$EnemyArea.add_to_group("damage")
 				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal.png")
@@ -119,9 +118,7 @@ func _physics_process(delta: float) -> void:
 			$Enemy7Laser/Line2D._attack_change(true)
 			if not CHARGE_LOCK:
 				CHARGE += 1
-			if charge_type == "always":
-				CHARGE = 181
-			if CHARGE > 180:
+			if CHARGE > 180 or charge_type == "always":
 				if charge_type != "always":
 					CHARGE = 0
 				_attack()
@@ -201,7 +198,6 @@ func _possess_start():
 	Autoloads.player.stats = stats
 	possess_health = -1
 	Autoloads.PLAYER_POSSESSING = true
-	velocity = Vector2(0, 0)
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		direction *= -1

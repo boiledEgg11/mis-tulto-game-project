@@ -130,11 +130,13 @@ func _enemy_set():
 				POSSESS_ENEMY = preload("res://scenes/enemy/enemy8.tscn").instantiate()
 			"BigSlimy":
 				POSSESS_ENEMY = preload("res://scenes/enemy/enemy9.tscn").instantiate()
+				POSSESS_ENEMY.child.health = 0
 		add_child.call_deferred(POSSESS_ENEMY)
 		if Autoloads.ENEMY_POSSESS.species != null and not Autoloads.ENEMY_POSSESS.species == "none":
 			$ObjectPlacement.call_deferred("_character_set", POSSESS_ENEMY, -1)
 			POSSESS_ENEMY.child.call_deferred("_stun_start", 480)
 			POSSESS_ENEMY.global_position = designated_position_player
+			Player.call_deferred("_load_possess_movement")
 			Player.INVINCIBLE = false
 func _set_data():
 	$ObjectPlacement._read_data(false, -1)
