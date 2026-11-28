@@ -139,10 +139,6 @@ func _physics_process(delta: float) -> void:
 		$Sprite2D.visible = false
 func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	if $LeftCollisionCheck.area_entered:
-		if stats.individual == 2 and is_on_floor():
-			velocity.y = -250
-			position.x -= 6 * direction
-		else:
 			direction *= -1
 func _on_enemy_area_area_entered(area:Node2D) -> void:
 	if not INVINCIBLE:

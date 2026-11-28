@@ -16,6 +16,7 @@ extends CharacterBody2D
 @export var INVINCIBLE_HOLD = false
 @onready var invincible_timer: float = 0
 @onready var invincible_count: bool = false
+@onready var current_state: String = "normal"
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -250,6 +251,7 @@ func _physics_process(delta: float) -> void:
 		parent.call("_reset", Autoloads.LAST_LOADED)
 	move_and_slide()
 	if Autoloads.PLAYER_POSSESSING:
+		current_state = "normal"
 		if stats.ability_display != "None":
 			parent.call("_ability_label", stats.ability_display)
 		else:
@@ -589,6 +591,14 @@ func _physics_process(delta: float) -> void:
 			call_deferred("_end_possess")
 			print("possess stopped!")
 	if not Autoloads.PLAYER_POSSESSING:
+		if current_state == "load_possess":
+			if velocity.y >= 0:
+				$PossessArea/PossessShape.disabled  = false
+				current_state = "load_possess_wait"
+		if current_state == "load_possess_wait":
+			if is_on_floor():
+				current_state = "normal"
+				$PossessArea/PossessShape.disabled  = true
 		parent.call("_ability_label", stats.ability_display)
 		$PlayerIndicator.visible = false
 		DASH_LOCK = false
@@ -653,16 +663,18 @@ func _physics_process(delta: float) -> void:
 					_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
 			if direction:
-				if is_on_floor():
-					_movement(SPEED_MULTIPLIER, direction, false)
-				if not is_on_floor():
-					_movement(SPEED_MULTIPLIER, direction, true)
+				if current_state == "normal":
+					if is_on_floor():
+						_movement(SPEED_MULTIPLIER, direction, false)
+					if not is_on_floor():
+						_movement(SPEED_MULTIPLIER, direction, true)
 			if not direction:
 				velocity.x = move_toward(velocity.x, 0, stats.slide)
 				direction = 0
-			if parent.call("_get_dash_recover_value") == 60 and abs(direction) + abs(DASH_Y_CHANGE) != 0:
-				if Input.is_action_just_pressed("space"): 
-					_tulto_dash()
+			if current_state == "normal":
+				if parent.call("_get_dash_recover_value") == 60 and abs(direction) + abs(DASH_Y_CHANGE) != 0:
+					if Input.is_action_just_pressed("space"): 
+						_tulto_dash()
 func _tulto_dash():
 					DASH_LOCK = true
 					$AnimatedSprite2D.visible = false
@@ -938,4 +950,6 @@ func _end_possess():
 	INVINCIBLE = false
 func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
-	
+func _load_possess_movement():
+	current_state = "load_possess"
+	velocity = Vector2(0, -300)
