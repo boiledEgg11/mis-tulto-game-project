@@ -132,7 +132,7 @@ func _enemy_set():
 				POSSESS_ENEMY = preload("res://scenes/enemy/enemy9.tscn").instantiate()
 		add_child.call_deferred(POSSESS_ENEMY)
 		if Autoloads.ENEMY_POSSESS.species != null and not Autoloads.ENEMY_POSSESS.species == "none":
-			POSSESS_ENEMY.call("_individual_set", -1)
+			$ObjectPlacement.call_deferred("_character_set", POSSESS_ENEMY, -1)
 			POSSESS_ENEMY.child.call_deferred("_stun_start", 480)
 			POSSESS_ENEMY.global_position = designated_position_player
 			Player.INVINCIBLE = false

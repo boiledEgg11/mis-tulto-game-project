@@ -35,6 +35,8 @@ extends CharacterBody2D
 @onready var low_health: bool = false
 @onready var attack_count: int = 0
 @onready var sprite_timer: float = 0
+@onready var stunned: bool = false
+@onready var stun_time: float = 0
 @onready var sprite_change_counter: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
@@ -378,3 +380,6 @@ func _projectile_summon():
 	var projectile = preload("res://scenes/projectile/enemy10_projectile.tscn").instantiate()
 	owner.add_child.call_deferred(projectile)
 	projectile.call_deferred("_summoned", Vector2(0.1, 0.1), Vector2(random_value.randf_range(0.2, 0.5), random_value.randf_range(0.2, 0.5)), random_value.randf_range(0.75, 1.5), Vector2(random_value.randf_range(-144, 144), random_value.randf_range(-81, 81)), self)
+func _stun_start(time):
+	stunned = true
+	stun_time = time

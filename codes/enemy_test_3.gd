@@ -247,3 +247,6 @@ func _on_area_2d_body_shape_entered(body_rid: RID, body: Node2D, body_shape_inde
 	if body.is_in_group("tile_breakable"):
 		var tiles = body.get_coords_for_body_rid(body_rid)
 		body.erase_cell(tiles)
+func _stun_start(time):
+	stunned = true
+	stun_time = time

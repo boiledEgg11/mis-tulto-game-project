@@ -171,3 +171,6 @@ func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 	if stats.individual == 3:
 		if body.is_in_group("tile") and is_on_floor():
 				ground_exist = true
+func _stun_start(time):
+	stunned = true
+	stun_time = time

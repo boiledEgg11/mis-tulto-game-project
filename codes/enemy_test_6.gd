@@ -13,6 +13,8 @@ extends CharacterBody2D
 @onready var INVINCIBLE_COUNT: bool = false
 @onready var INVINCIBLE_COUNTER: float = 0
 @export var ground_exist: bool = true
+@onready var stunned: bool = false
+@onready var stun_time: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 15,
 	"jump": -250,
@@ -59,8 +61,33 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
-		if is_on_wall():
-			direction *= -1
+		if stunned:
+			$EnemyArea.remove_from_group("damage")
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_dash_stun.png")
+			stun_time -= 0.1
+			charge = 0
+			velocity.x = move_toward(velocity.x, 0, 30)
+			if stun_time < 0:
+				velocity.y = -200
+				$EnemyArea.add_to_group("damage")
+				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_dash.png")
+				stunned = false
+				stun_time = 0
+		if not stunned:
+			if is_on_wall():
+				direction *= -1
+			if HAS_TARGET == 0:
+				if global_position.y != initial_y:
+					global_position.y = move_toward(global_position.y, initial_y, 15)
+				velocity.x = direction * stats.air_speed
+			if HAS_TARGET == 2:
+				await get_tree().create_timer(0.6).timeout
+				initial_y = global_position.y
+				HAS_TARGET = 0
+				await get_tree().process_frame
+				$SearchArea/CollisionShape2D.call_deferred("set_disabled", false)
+			if not is_on_floor(): 
+				velocity += get_gravity() * delta / 5
 		var standing = $GroundExistingChecker.get_overlapping_bodies()
 		for body in standing:
 				if body.is_in_group("tile_move"):
@@ -72,29 +99,19 @@ func _physics_process(delta: float) -> void:
 		$EnemyTestCollision.disabled = false
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
-		if HAS_TARGET == 0:
-			if global_position.y != initial_y:
-				global_position.y = move_toward(global_position.y, initial_y, 15)
-			velocity.x = direction * stats.air_speed
-		if HAS_TARGET == 2:
-			await get_tree().create_timer(0.6).timeout
-			initial_y = global_position.y
-			HAS_TARGET = 0
-			await get_tree().process_frame
-			$SearchArea/CollisionShape2D.call_deferred("set_disabled", false)
-	if not is_on_floor():
-			velocity += get_gravity() * delta / 5
 	if possess_health == -1:
 		$EnemyTestCollision.disabled = true
 		INVINCIBLE = true
 		POSSESSED = true
 		$EnemyArea/CollisionShape2D.disabled = true
 		$Sprite2D.visible = false
-func _on_left_collision_check_body_entered(_body: Node2D) -> void:
-	direction = 1
-func _on_right_collision_check_body_entered(_body: Node2D) -> void:
-	direction = -1
+func _on_left_collision_check_body_entered(body: Node2D) -> void:
+	if body.is_in_group("tile"):
+		if not stunned:
+			direction *= -1
 func _possess_stop() -> void:
+	stunned = true
+	stun_time = 24
 	global_position = Autoloads.player.global_position
 	if is_instance_valid(parent):
 		parent.global_position = global_position
@@ -112,6 +129,7 @@ func _possess_stop() -> void:
 	INVINCIBLE_COUNTER = 0
 	Autoloads.player.call_deferred("_end_possess")
 func _process(_delta: float) -> void:
+	$LeftCollisionCheck.position.x = -8 * direction
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
 		if INVINCIBLE_COUNTER > 6:
@@ -165,3 +183,6 @@ func _on_enemy_area_area_entered(area: Area2D) -> void:
 		if area.name == "PossessArea":
 			possess_health -= 1
 			print("hit!")
+func _stun_start(time):
+	stunned = true
+	stun_time = time

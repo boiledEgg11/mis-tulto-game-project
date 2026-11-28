@@ -205,3 +205,6 @@ func _possess_start():
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		direction *= -1
+func _stun_start(time):
+	stunned = true
+	stun_time = time

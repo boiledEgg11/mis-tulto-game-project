@@ -33,6 +33,7 @@ func _process(delta: float) -> void:
 			raid_end()
 		for i in range(raid_target.size()):
 			if is_instance_valid(raid_enemy[i]):
+				print(raid_enemy[i].get_path())
 				if raid_enemy[i].possessed:
 					raid_enemies[i] = true
 				if not raid_enemy[i].possessed:
@@ -132,7 +133,10 @@ func _set_enemy(level):
 func _force_erase():
 	if loaded:
 		print("force erased!")
-		for i in range(enemies.size()):
+		for i in range(-1, enemies.size()):
+			if i == -1:
+				if is_instance_valid(characters[i]):
+					characters[i].call_deferred("_erase")
 			match enemies[i]:
 				"enemy":
 					print(typeof(characters[i]))
@@ -149,7 +153,13 @@ func _force_erase():
 	get_parent().call_deferred("_erase_finish")
 func _erase_enemy():
 	if loaded:
-		for i in range(enemies.size()):
+		for i in range(-1, enemies.size()):
+			if i == -1:
+				if is_instance_valid(characters[i]):
+						if characters[i].get_child_count() > 0:
+							if characters[i].get_child(0, false) != null:
+								if characters[i].get_child(0, false).possess_health > 0:
+									characters[i].call_deferred("_erase")
 			match enemies[i]:
 				"enemy":
 					print(typeof(characters[i]))
@@ -173,3 +183,5 @@ func _erase_enemy():
 								POSSESS_ENEMY.call_deferred("_erase")
 func _possess_enemy_set(enemy):
 	POSSESS_ENEMY = enemy
+func _character_set(character: Node2D, id: int):
+	characters[id] = character

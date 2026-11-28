@@ -193,3 +193,6 @@ func _possess_start():
 	global_position = Autoloads.player.global_position
 	velocity = Vector2(0, 0)
 	call_deferred("reparent", Autoloads.player)
+func _stun_start(time):
+	stunned = true
+	stun_time = time

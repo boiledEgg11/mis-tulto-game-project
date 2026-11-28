@@ -262,3 +262,6 @@ func _possess_start():
 	Autoloads.POSSESS_ENEMY = self
 	$EnemyTestCollision.disabled = true
 	$DetectionArea/CollisionShape2D.disabled = true
+func _stun_start(time):
+	stunned = true
+	stun_time = time
