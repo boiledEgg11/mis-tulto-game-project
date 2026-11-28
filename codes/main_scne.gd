@@ -42,7 +42,6 @@ func _erase_finish():
 	$ObjectPlacement.call_deferred("_read_data", false, null)
 	call_deferred("_variable_set")
 	call_deferred("_load", load_file)
-	call_deferred("_enemy_set")
 func _reset(file):
 	player_shape.call_deferred("set_disabled", true)
 	Player.INVINCIBLE = true
@@ -109,6 +108,7 @@ func _load(file):
 	await get_tree().process_frame
 	if is_instance_valid(player_shape):
 		player_shape.call_deferred("set_disabled", false)
+	_enemy_set()
 func _enemy_set():
 	if Autoloads.ENEMY_POSSESS.species and Autoloads.ENEMY_POSSESS.species != "Tulto":
 		match Autoloads.ENEMY_POSSESS.species:
@@ -132,10 +132,10 @@ func _enemy_set():
 				POSSESS_ENEMY = preload("res://scenes/enemy/enemy9.tscn").instantiate()
 		add_child.call_deferred(POSSESS_ENEMY)
 		if Autoloads.ENEMY_POSSESS.species != null and not Autoloads.ENEMY_POSSESS.species == "none":
-			POSSESS_ENEMY.call("_individual_set", Autoloads.ENEMY_POSSESS.individual)
-			Autoloads.POSSESS_AMOUNT = 1
-			POSSESS_ENEMY.call("_load_possess_start")
-			$ObjectPlacement.call_deferred("_possess_enemy_set", POSSESS_ENEMY)
+			POSSESS_ENEMY.call("_individual_set", -1)
+			POSSESS_ENEMY.child.call_deferred("_stun_start", 480)
+			POSSESS_ENEMY.global_position = designated_position_player
+			Player.INVINCIBLE = false
 func _set_data():
 	$ObjectPlacement._read_data(false, -1)
 func _on_texture_button_pressed() -> void:

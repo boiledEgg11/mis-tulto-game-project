@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 			2:
 				position = Vector2(-320, 70)
 			_:
-				position = Vector2i(250, 0)
+				position = Vector2i(0, 0)
 		START = false
 	move_and_slide()
 	if possess_health > 0:
@@ -182,3 +182,6 @@ func _load_possess():
 	global_position = Autoloads.player.global_position
 	velocity = Vector2(0, 0)
 	call_deferred("reparent", Autoloads.player)
+func _stun_start(time):
+	stunned = true
+	stun_time = time

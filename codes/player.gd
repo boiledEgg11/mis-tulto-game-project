@@ -369,7 +369,7 @@ func _physics_process(delta: float) -> void:
 					DASH_LOCK = false
 			"Bouncer":
 				if attacking:
-					if velocity.y > 0:
+					if velocity.y >= 0:
 						attacking = false
 						ATTACK_COLLISION = false
 						INVINCIBLE = false
