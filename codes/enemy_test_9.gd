@@ -150,7 +150,6 @@ func _physics_process(delta: float) -> void:
 			else:
 				velocity += get_gravity() * delta * 1.5
 	if possess_health == -1:
-		
 		global_position = Autoloads.player.global_position
 		INVINCIBLE = true
 		POSSESSED = true
@@ -217,9 +216,9 @@ func _process(_delta: float) -> void:
 			INVINCIBLE_COUNT = false
 			INVINCIBLE = false
 			INVINCIBLE_COUNTER = 0
-	if defeated:
+	if defeated and not POSSESSED:
 		defeat_time += 0.1
-	if defeat_time > 24:
+	if defeat_time > 24 and not POSSESSED:
 		if is_instance_valid(parent):
 			parent.call_deferred("_erase")
 		else:
@@ -234,6 +233,8 @@ func _process(_delta: float) -> void:
 	if possess_health == 0:
 		_possess_start()
 func _possess_start():
+	if Autoloads.tracked_health == self:
+		Autoloads.tracked_health = null
 	get_parent().call_deferred("_possessed")
 	Autoloads.POSSESS_AMOUNT += 1
 	Autoloads.player.stats = stats
