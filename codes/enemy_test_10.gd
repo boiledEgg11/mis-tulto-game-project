@@ -1,7 +1,7 @@
 extends CharacterBody2D
 @export var direction: int = -1
-@export var health: int = 20
-@export var possess_health: int = 1
+@export var health: float = 20
+@export var possess_health: float = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
 @export var POSSESSED: bool = false
@@ -366,6 +366,8 @@ func _process(_delta: float) -> void:
 	if possess_health == 0:
 		_possess_start()
 func _possess_start():
+	if Autoloads.tracked_health == self:
+		Autoloads.tracked_health = null
 	get_parent().call_deferred("_possessed")
 	Autoloads.POSSESS_AMOUNT += 1
 	Autoloads.player.stats = stats

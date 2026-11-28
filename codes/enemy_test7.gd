@@ -92,7 +92,6 @@ func _physics_process(delta: float) -> void:
 				$Enemy7Laser._placement(0, 0, 0, -400)
 				charge_type = "always"
 			_:
-				print("none")
 				position = Vector2i(0, 0)
 		START = false
 	move_and_slide()

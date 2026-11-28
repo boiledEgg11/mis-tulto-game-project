@@ -1,7 +1,7 @@
 extends CharacterBody2D
 @export var direction: int = -1
-@export var health: int = 10
-@onready var max_health: int = 10
+@export var health: float = 10
+@onready var max_health: float = 10
 @export var possess_health: int = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
