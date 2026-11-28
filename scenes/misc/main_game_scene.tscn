@@ -38,6 +38,7 @@
 [ext_resource type="Texture2D" uid="uid://ctqis8dkyb25x" path="res://assets/sprites/textbox_pressed_ui.png" id="35_rqjy0"]
 [ext_resource type="Texture2D" uid="uid://8tcjiph7x6t5" path="res://assets/sprites/textbox_selected_ui.png" id="36_7k2ux"]
 [ext_resource type="Script" uid="uid://bfhsm3rl0554h" path="res://codes/player.gd" id="38_1ys7u"]
+[ext_resource type="Script" uid="uid://bogx1kmgoq4ea" path="res://codes/enemy_health.gd" id="38_4ay60"]
 [ext_resource type="Texture2D" uid="uid://bnxvoakjqh3as" path="res://assets/sprites/player_crouch.png" id="38_64an7"]
 [ext_resource type="Texture2D" uid="uid://d05tg6cnnvuhb" path="res://assets/sprites/player_hurt.png" id="39_srasg"]
 [ext_resource type="Texture2D" uid="uid://be42siuktuoj2" path="res://assets/sprites/player_idle.png" id="40_laqfo"]
@@ -2475,6 +2476,34 @@ offset_bottom = 42.0
 mouse_filter = 2
 theme = ExtResource("18_sn6l0")
 theme_override_font_sizes/normal_font_size = 16
+
+[node name="EnemyHealth" type="BoxContainer" parent="Node2D2/Camera2D" unique_id=542069302]
+offset_left = 62.0
+offset_top = 68.0
+offset_right = 143.0
+offset_bottom = 80.0
+script = ExtResource("38_4ay60")
+
+[node name="EnemyHealthBar" type="TextureProgressBar" parent="Node2D2/Camera2D/EnemyHealth" unique_id=1607623602]
+layout_mode = 2
+max_value = 10.0
+value = 5.0
+texture_under = ExtResource("28_l4g5f")
+texture_over = ExtResource("29_spqyf")
+texture_progress = ExtResource("30_a3d7i")
+
+[node name="Label" type="Label" parent="Node2D2/Camera2D/EnemyHealth/EnemyHealthBar" unique_id=85157104]
+clip_contents = true
+layout_mode = 0
+offset_left = -10.0
+offset_right = 30.0
+offset_bottom = 23.0
+scale = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(0.856858, 0.7668405, 1, 1)
+theme_override_constants/shadow_outline_size = 0
+theme_override_fonts/font = ExtResource("31_1gm6l")
+theme_override_font_sizes/font_size = 24
+text = "HP"
 
 [node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1766782133 node_paths=PackedStringArray("parent") groups=["Player_collisoin", "SAVE", "player"]]
 process_mode = 1

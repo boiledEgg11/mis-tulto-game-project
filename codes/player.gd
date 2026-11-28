@@ -588,6 +588,9 @@ func _physics_process(delta: float) -> void:
 					velocity.x = move_toward(velocity.x, 0, stats.slide)
 					direction = 0
 		if Input.is_action_just_pressed("ability") or Autoloads.POSSESS_AMOUNT > 1 or POSSESS_END or not is_instance_valid(Autoloads.POSSESS_ENEMY):
+			if stats.species == "spinny":
+				Autoloads.move_amount = false
+				Autoloads.tile_move[stats.individual - 1] = 0
 			call_deferred("_end_possess")
 			print("possess stopped!")
 	if not Autoloads.PLAYER_POSSESSING:

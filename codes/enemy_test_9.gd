@@ -1,6 +1,7 @@
 extends CharacterBody2D
 @export var direction: int = -1
 @export var health: int = 10
+@onready var max_health: int = 10
 @export var possess_health: int = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
@@ -81,6 +82,9 @@ func _physics_process(delta: float) -> void:
 				position = Vector2(-20, 0)
 			3:
 				position = Vector2i(-208, 24)
+			-2:
+				position = Vector2(0, 0)
+				Autoloads.tracked_health = self
 			_:
 				position = Vector2i(0, 0)
 		START = false
@@ -146,6 +150,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				velocity += get_gravity() * delta * 1.5
 	if possess_health == -1:
+		
 		global_position = Autoloads.player.global_position
 		INVINCIBLE = true
 		POSSESSED = true

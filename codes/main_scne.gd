@@ -13,14 +13,23 @@ var health_value: int
 @export var player_shape: Node2D
 @onready var designated_position_player:Vector2
 @onready var stage: int = 0
+@onready var enemy_health_count: bool = false
+@onready var tracked_enemy_health: Array[float] = [0, 0]
 var count_format = "x %s"
 func _ready():
 	_reset(Autoloads.LAST_LOADED)
 func _force_erase():
 	$ObjectPlacement.call_deferred("_force_erase")
+func _enemy_health_bar_set(max_health, current_health):
+	tracked_enemy_health[0] = max_health
+	tracked_enemy_health[1] = current_health
+	$Camera2D/EnemyHealth/EnemyHealthBar.max_value = tracked_enemy_health[0]
+	$Camera2D/EnemyHealth/EnemyHealthBar.value = tracked_enemy_health[1]
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("5"):
 		_force_erase()
+	if enemy_health_count:
+		$Camera2D/EnemyHealth/EnemyHealthBar.value = tracked_enemy_health
 func _remove_previous_enemy(file):
 	if is_instance_valid(POSSESS_ENEMY):
 		POSSESS_ENEMY.queue_free()

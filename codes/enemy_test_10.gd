@@ -32,6 +32,7 @@ extends CharacterBody2D
 @onready var projectile_cooldown: float = 0
 @onready var stage: String = "idle"
 @onready var shooting: bool = false
+@onready var max_health: int = 20
 @onready var low_health: bool = false
 @onready var attack_count: int = 0
 @onready var sprite_timer: float = 0
@@ -198,6 +199,9 @@ func _physics_process(delta: float) -> void:
 				position = Vector2(-20, 0)
 			3:
 				position = Vector2i(-208, 24)
+			-2:
+				position = Vector2(0, 0)
+				Autoloads.tracked_health = self
 			_:
 				position = Vector2i(0, 0)
 		START = false
