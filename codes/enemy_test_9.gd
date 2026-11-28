@@ -26,6 +26,10 @@ extends CharacterBody2D
 @onready var after_wait: bool = false
 @onready var no_stomp: bool = false
 @onready var knockback: int = 0
+@onready var stunned: bool = false
+@onready var stun_time: float = 0
+@onready var possessable: bool = false
+@onready var possess_time: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -85,45 +89,55 @@ func _physics_process(delta: float) -> void:
 		if defeated:
 			velocity.x = move_toward(velocity.x, 0, 10)
 			velocity += get_gravity() * 1.5 * delta
-		if not attacking or not charge_attack:
-			cooldown += 0.1
-			if cooldown > 24:
-				charge_attack = true
-				cooldown = 0
-		if charge_attack and not defeated:
-			charge += 0.1
-			if charge > 3:
-				_attack()
-				charge_attack = false
-				charge = 0
-		if wait_time > 0:
-			wait_time -= 0.1
-			if wait_time <= 0:
-				waiting = false
-				cooldown = 0
-		if attacking:
-			attack_time += 0.1
-			if attack_time > 3 and not after_wait and not waiting:
-				waiting = true
-				wait_time = 0.7
-				velocity = Vector2(0, 0)
-				after_wait = true
-			if attack_time > 3 and not waiting and wait_time <= 0:
-				attacking = false
-				attack_time = 0
-				drop = true
+		if stunned:
+			$EnemyArea.remove_from_group("damage")
+			stun_time -= 0.1
+			velocity.x = move_toward(velocity.x, 0, 30)
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
+			if stun_time < 0:
+				$EnemyArea.add_to_group("damage")
+				stunned = false
+				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big.png")
+		if not stunned:
+			if not attacking or not charge_attack:
+				cooldown += 0.1
+				if cooldown > 24:
+					charge_attack = true
+					cooldown = 0
+			if charge_attack and not defeated:
+				charge += 0.1
+				if charge > 3:
+					_attack()
+					charge_attack = false
+					charge = 0
+			if wait_time > 0:
+				wait_time -= 0.1
+				if wait_time <= 0:
+					waiting = false
+					cooldown = 0
+			if attacking:
+				attack_time += 0.1
+				if attack_time > 3 and not after_wait and not waiting:
+					waiting = true
+					wait_time = 0.7
+					velocity = Vector2(0, 0)
+					after_wait = true
+				if attack_time > 3 and not waiting and wait_time <= 0:
+					attacking = false
+					attack_time = 0
+					drop = true
+			if not (defeated or attacking or drop or waiting or charge_attack):
+				if not is_on_floor():
+					velocity.x = direction * stats.air_speed * 1.5
+				if is_on_floor():
+					charge += 1
+					velocity.x = 0
+					if charge > 30:
+						charge = 0
+						velocity.y = -150
 		if position.y > 175:
 			queue_free()
 		POSSESSED = false
-		if not (defeated or attacking or drop or waiting or charge_attack):
-			if not is_on_floor():
-				velocity.x = direction * stats.air_speed * 1.5
-			if is_on_floor():
-				charge += 1
-				velocity.x = 0
-				if charge > 30:
-					charge = 0
-					velocity.y = -150
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 		if not (is_on_floor() or attacking or waiting):
@@ -152,7 +166,7 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			if area.name == "ExtraAttack":
 				health -= 5
 		if area.name == "PossessArea":
-			if defeated:
+			if defeated or possessable:
 				possess_health -= 1
 			else:
 				health -= 1
@@ -258,3 +272,8 @@ func _stomp_stop():
 	no_stomp = true
 func _stomp_start():
 	no_stomp = false
+func _stun_start(time):
+	stunned = true
+	stun_time = 48
+	possessable = true
+	possess_time = 48
