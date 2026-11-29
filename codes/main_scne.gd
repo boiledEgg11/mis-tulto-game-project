@@ -296,11 +296,14 @@ func _sprite_change(object, texture):
 		"DashRecover":
 			match texture:
 				"max_dash":
-					$Camera2D/BoxContainer/DashRecover.texture_progress = load("res://assets/sprites/dash_bar_max.png")
+					$Camera2D/BoxContainer/DashRecover.texture_over = load("res://assets/sprites/ability_bar_border_player_max.png")
+					$Camera2D/BoxContainer/DashRecover.tint_progress = Color("ffd457")
 				"charge_dash":
-					$Camera2D/BoxContainer/DashRecover.texture_progress = load("res://assets/sprites/dash_bar_charge_charging.png")
+					$Camera2D/BoxContainer/DashRecover.texture_over = load("res://assets/sprites/ability_bar_border_player_charging.png")
+					$Camera2D/BoxContainer/DashRecover.tint_progress = Color("ff923f")
 				"normal":
-					$Camera2D/BoxContainer/DashRecover.texture_progress = load("res://assets/sprites/dash_bar_high.png")
+					$Camera2D/BoxContainer/DashRecover.texture_over = load("res://assets/sprites/ability_bar_border_player.png")
+					$Camera2D/BoxContainer/DashRecover.tint_progress = Color("816bfa")
 func _raid(map, area):
 	$Camera2D.position_smoothing_enabled = true
 	match map:

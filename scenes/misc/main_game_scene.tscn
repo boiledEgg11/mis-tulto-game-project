@@ -28,20 +28,19 @@
 [ext_resource type="Texture2D" uid="uid://nmuoew8rhtmr" path="res://assets/sprites/return_ui.png" id="25_s2p5w"]
 [ext_resource type="Texture2D" uid="uid://cidb3cc5beehy" path="res://assets/sprites/return_pressed_ui.png" id="26_wcx5q"]
 [ext_resource type="Texture2D" uid="uid://chsa71rcicueq" path="res://assets/sprites/return_selected_ui.png" id="27_3mit1"]
-[ext_resource type="Texture2D" uid="uid://jxdinm4nneo5" path="res://assets/sprites/bar_ background.png" id="28_l4g5f"]
 [ext_resource type="Texture2D" uid="uid://b5lwubl04bco8" path="res://assets/sprites/health_bar_gone_base.png" id="29_crrov"]
-[ext_resource type="Texture2D" uid="uid://bn27x6bkyh3da" path="res://assets/sprites/health_bar_border.png" id="29_spqyf"]
 [ext_resource type="Texture2D" uid="uid://crlwww8sm4uth" path="res://assets/sprites/health_bar_border_player.png" id="30_hq71a"]
 [ext_resource type="FontFile" uid="uid://cgwdomnq3h6s2" path="res://assets/sprites/Mistultotest.ttf" id="31_1gm6l"]
 [ext_resource type="Texture2D" uid="uid://p5b0tf0malmn" path="res://assets/sprites/health_bar_base.png" id="31_024cb"]
-[ext_resource type="Texture2D" uid="uid://ctmy1mvin5kpo" path="res://assets/sprites/dash_bar_high.png" id="32_1g4ui"]
 [ext_resource type="Script" uid="uid://b45l2nto7dmhc" path="res://codes/text_box_main.gd" id="33_2uhwa"]
+[ext_resource type="Texture2D" uid="uid://cmngw7almf3bp" path="res://assets/sprites/ability_bar_border_player_charging.png" id="33_4ay60"]
 [ext_resource type="Texture2D" uid="uid://bpv4sritnurrv" path="res://assets/sprites/textbox_ui.png" id="34_mqlpm"]
 [ext_resource type="Texture2D" uid="uid://ctqis8dkyb25x" path="res://assets/sprites/textbox_pressed_ui.png" id="35_rqjy0"]
 [ext_resource type="Texture2D" uid="uid://8tcjiph7x6t5" path="res://assets/sprites/textbox_selected_ui.png" id="36_7k2ux"]
 [ext_resource type="Script" uid="uid://bfhsm3rl0554h" path="res://codes/player.gd" id="38_1ys7u"]
 [ext_resource type="Script" uid="uid://bogx1kmgoq4ea" path="res://codes/enemy_health.gd" id="38_4ay60"]
 [ext_resource type="Texture2D" uid="uid://bnxvoakjqh3as" path="res://assets/sprites/player_crouch.png" id="38_64an7"]
+[ext_resource type="Texture2D" uid="uid://cpa2s0ptfigl6" path="res://assets/sprites/health_bar_border_enemy.png" id="39_crrov"]
 [ext_resource type="Texture2D" uid="uid://d05tg6cnnvuhb" path="res://assets/sprites/player_hurt.png" id="39_srasg"]
 [ext_resource type="Texture2D" uid="uid://be42siuktuoj2" path="res://assets/sprites/player_idle.png" id="40_laqfo"]
 [ext_resource type="Texture2D" uid="uid://dousl5g0sl2aj" path="res://assets/sprites/player_move.png" id="41_wla53"]
@@ -2435,9 +2434,11 @@ text = "HP"
 layout_mode = 2
 max_value = 60.0
 value = 60.0
-texture_under = ExtResource("28_l4g5f")
-texture_over = ExtResource("29_spqyf")
-texture_progress = ExtResource("32_1g4ui")
+texture_under = ExtResource("29_crrov")
+texture_over = ExtResource("33_4ay60")
+texture_progress = ExtResource("31_024cb")
+tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
+tint_progress = Color(0.9999998, 0.5738596, 0.2482692, 1)
 
 [node name="Label" type="Label" parent="Node2D2/Camera2D/BoxContainer/DashRecover" unique_id=101127645]
 clip_contents = true
@@ -2496,10 +2497,10 @@ max_value = 10.0
 step = 0.01
 value = 5.0
 texture_under = ExtResource("29_crrov")
-texture_over = ExtResource("30_hq71a")
+texture_over = ExtResource("39_crrov")
 texture_progress = ExtResource("31_024cb")
 tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
-tint_progress = Color(0.6862745, 1, 0.32941177, 1)
+tint_progress = Color(0.8896762, 0.28965214, 0.9865919, 1)
 
 [node name="Label" type="Label" parent="Node2D2/Camera2D/EnemyHealth/EnemyHealthBar" unique_id=85157104]
 clip_contents = true
