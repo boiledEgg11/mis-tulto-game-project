@@ -18,6 +18,7 @@ extends CharacterBody2D
 @onready var invincible_timer: float = 0
 @onready var invincible_count: bool = false
 @onready var current_state: String = "normal"
+@onready var animation_lock: bool = false
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -592,6 +593,7 @@ func _physics_process(delta: float) -> void:
 			if stats.species == "spinny":
 				Autoloads.move_amount = false
 				Autoloads.tile_move[stats.individual - 1] = 0
+			animation_lock = false
 			call_deferred("_end_possess")
 			print("possess stopped!")
 	if not Autoloads.PLAYER_POSSESSING:
@@ -624,7 +626,8 @@ func _physics_process(delta: float) -> void:
 			if not is_on_floor():
 				if Input.is_action_pressed("down"):
 					_gravity(2.5, delta)
-					next_animation = "fall"
+					if not animation_lock:
+						next_animation = "fall"
 				else:
 					_gravity(1.5, delta)
 			if not TEXTURE_LOCK:
@@ -667,7 +670,8 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				if Input.is_action_pressed("down"):
 					CROUCH = true
-					next_animation = "crouch"
+					if not animation_lock:
+						next_animation = "crouch"
 				else:
 					if not CROUCH_BLOCK:
 						CROUCH = false
@@ -681,7 +685,7 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor() and next_animation == "fall":
 				next_animation = "idle"
 			if direction:
-				if not CROUCH:
+				if not CROUCH and not animation_lock:
 					next_animation = "move"
 				if current_state == "normal":
 					if is_on_floor():
@@ -976,3 +980,4 @@ func _load_possess_movement():
 	next_animation = "fall"
 	current_state = "load_possess"
 	velocity = Vector2(0, -300)
+	animation_lock = true
