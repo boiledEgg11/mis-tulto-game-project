@@ -32,7 +32,7 @@ extends CharacterBody2D
 @onready var projectile_cooldown: float = 0
 @onready var stage: String = "idle"
 @onready var shooting: bool = false
-@onready var max_health: int = 20
+@onready var max_health: float = 20
 @onready var low_health: bool = false
 @onready var attack_count: int = 0
 @onready var sprite_timer: float = 0
@@ -135,7 +135,7 @@ func _movement_logic(delta):
 		"move":
 			velocity.x = 195 * direction
 			charge += 0.1
-			if charge > 6:
+			if charge > 7:
 				velocity.y = 100
 				charge = 0
 				stage = "landing"
@@ -207,6 +207,13 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
+		if $RayCast2D.is_colliding():
+			if stage == "move":
+				print("stopping") 
+				direction *= -1
+				stage = "landing"
+				charge = 0
+				velocity.x = 0
 		if attack_charging:
 			projectile_cooldown += 0.1
 			cooldown += 0.1
@@ -315,15 +322,10 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			knockback = -1
 		else:
 			knockback = 1
-		if defeated:
-			if area.name == "ExtraAttack":
-				defeat_time += 30
-			else:
-				defeat_time += 6
 		if health <= 0 and not defeated:
 			defeated = true
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
-			velocity = Vector2(300 * knockback, -500)
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_stun.png")
+			stage = "defeated"
 			$EnemyArea.remove_from_group("damage")
 func _possess_stop() -> void:
 	print("possess stop")
@@ -353,6 +355,7 @@ func _process(_delta: float) -> void:
 		else:
 			call_deferred("queue_free")
 	$LeftCollisionCheck.position.x = 12 * direction
+	$RayCast2D.target_position.x = 44 * direction
 	if direction == 1:
 		$Sprite2D.flip_h = false
 	if direction == -1:

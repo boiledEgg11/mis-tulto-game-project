@@ -219,6 +219,8 @@ func _process(_delta: float) -> void:
 	if defeated and not POSSESSED:
 		defeat_time += 0.1
 	if defeat_time > 24 and not POSSESSED:
+		if Autoloads.tracked_health == self:
+			Autoloads.tracked_health = null
 		if is_instance_valid(parent):
 			parent.call_deferred("_erase")
 		else:
