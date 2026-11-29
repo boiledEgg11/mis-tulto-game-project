@@ -9,7 +9,8 @@ extends CharacterBody2D
 @export var parent: Node2D
 @export var DASH_MOVE = false
 @export var POSSESS_END = false
-@export var ANIMATION_MOVED = false
+@export var current_animation: String = "move"
+@onready var next_animation: String = "move"
 @export var CROUCH_BLOCK = false
 @export var INVINCIBLE = false
 @onready var KNOCKBACK_DURATION: float = 0
@@ -623,17 +624,20 @@ func _physics_process(delta: float) -> void:
 			if not is_on_floor():
 				if Input.is_action_pressed("down"):
 					_gravity(2.5, delta)
+					current_animation = "fall"
 				else:
 					_gravity(1.5, delta)
 			if not TEXTURE_LOCK:
-				if direction and not CROUCH:
-					if not ANIMATION_MOVED:
-						ANIMATION_MOVED = true
-						$AnimatedSprite2D.play("move")
-				if not direction and not CROUCH:
-					if not ANIMATION_MOVED:
-						ANIMATION_MOVED = true
-						$AnimatedSprite2D.play("idle")
+				if not CROUCH:
+					if current_animation == "fall":
+						if not is_on_floor():
+							current_animation = "falling"
+							$AnimatedSprite2D.play("fall")
+					else:
+						if direction:
+								$AnimatedSprite2D.play("move")
+						else:
+								$AnimatedSprite2D.play("idle")
 				if CROUCH:
 					stats.speed = 30
 					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y / 2)
@@ -642,12 +646,9 @@ func _physics_process(delta: float) -> void:
 						@warning_ignore("integer_division")
 						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y / 2 - 0.5)
 						$DamageCollision/PlayerDamageCollision.position = Vector2(0, stats.hitbox.y / 4)
-					if not ANIMATION_MOVED:
 						$AnimatedSprite2D.play("crouch")
-						ANIMATION_MOVED = true
 					$Sprite2D.texture = load("res://assets/placeholders/placeholder_player_crouch.png")
 				if not CROUCH:
-					ANIMATION_MOVED = false
 					stats.speed = 120
 					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y)
 					$Player_Shape.position = Vector2(0, 0)
@@ -750,8 +751,6 @@ func _process(_delta: float) -> void:
 			parent.call("_sprite_change", "DashRecover", "charge_dash")
 		else:
 			parent.call("_sprite_change", "DashRecover", "normal")
-	if Input.is_action_just_pressed("Any") and not DASH_MOVE:
-		ANIMATION_MOVED = false
 	if DASH_MOVE:
 		$Sprite2D.visible = true
 		$AnimatedSprite2D.visible = false
