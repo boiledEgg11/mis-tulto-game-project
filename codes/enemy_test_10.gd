@@ -320,12 +320,17 @@ func _physics_process(delta: float) -> void:
 						charge = 0
 						cooldown = 0
 						sprite_change_counter = 0
-						stage == "defeat_attack_fail"
-						velocity = Vector2(random_value.randf_range(-10, 10), 300)
+						stage = "defeat_attack_fail"
+						velocity = Vector2(random_value.randf_range(-10, 10), -150)
 						$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_stun.png")
 				"defeat_attack_fail":
-					velocity += get_gravity() * delta * 1.5
+					velocity += get_gravity() * delta * 0.75
 					velocity.x = move_toward(velocity.x, 0, 30)
+					if global_position.y > 100:
+						if is_instance_valid(parent):
+							parent.call_deferred("_erase")
+						else:
+							queue_free()
 		if not (returning or move_lock or in_background or background_return):
 			if position.y > 175:
 				queue_free()
@@ -377,11 +382,10 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			set_collision_mask_value(1, false)
 			set_collision_mask_value(2, false)
 			set_collision_layer_value(6, false)
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_stun.png")
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot.png")
 			stage = "defeat"
 			$EnemyArea.remove_from_group("damage")
 func _possess_stop() -> void:
-	print("possess stop")
 	defeated = true
 	POSSESSED = false
 	global_position = Autoloads.player.global_position
