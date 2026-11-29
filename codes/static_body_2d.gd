@@ -33,7 +33,6 @@ func _process(delta: float) -> void:
 			raid_end()
 		for i in range(raid_target.size()):
 			if is_instance_valid(raid_enemy[i]):
-				print(raid_enemy[i].get_path())
 				if raid_enemy[i].possessed:
 					raid_enemies[i] = true
 				if not raid_enemy[i].possessed:
@@ -50,7 +49,6 @@ func _read_data(start, level):
 	var enemy_specie = enemy_species.get_as_text()
 	enemy_ids.close()
 	enemy_file.close()
-	print("reading data")
 	enemy_species.close()
 	enemies_id = enemy_id.split("\n")
 	enemies = enemy_placement.split("\n")
@@ -176,7 +174,6 @@ func _erase_enemy():
 					if is_instance_valid(characters[i]):
 						characters[i].call_deferred("_erase")
 		if is_instance_valid(POSSESS_ENEMY):
-			print("erased!")
 			if POSSESS_ENEMY.get_child_count() > 0:
 					if POSSESS_ENEMY.get_child(0, false) != null:
 						if POSSESS_ENEMY.get_child(0, false).possess_health > 0:
@@ -185,3 +182,4 @@ func _possess_enemy_set(enemy):
 	POSSESS_ENEMY = enemy
 func _character_set(character: Node2D, id: int):
 	characters[id] = character
+	characters[id].child.stats.individual = id

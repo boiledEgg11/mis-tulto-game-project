@@ -86,12 +86,20 @@ func _background_reside():
 	scale = Vector2(0.5, 0.5)
 	$EnemyArea/CollisionShape2D.disabled = true
 	Autoloads.tile_move[3] = 0
-	move_lock = false
 	velocity = Vector2(0, 300)
 	global_position = Vector2(312, -256)
 	z_index = -2
-	in_background =  true
-	charge = 0
+	if not defeated:
+		move_lock = false
+		in_background =  true
+		charge = 0
+func _defeated_background_attack():
+	sprite_change_counter = 6
+	print("changing sprite")
+	$EnemyArea/CollisionShape2D.disabled = true
+	velocity = Vector2(0, 300)
+	global_position = Vector2(312, -256)
+	z_index = -2
 func _end_background_reside():
 	in_background = false
 	velocity = Vector2(0, 100)
@@ -274,10 +282,16 @@ func _physics_process(delta: float) -> void:
 			if global_position.y < -300:
 				move_lock = false
 				_background_reside()
+		if defeated:
+			Autoloads.tile_move[3] = -2
+			match stage:
+				"defeat":
+					Autoloads.tile_move[3] = -2
+					velocity.y = move_toward(velocity.y, -300, 12)
+					if global_position.y < -300:
+						stage == "defeat_background"
+						_defeated_background_attack()
 		if not (returning or move_lock or in_background or background_return):
-			if defeated:
-				velocity.x = move_toward(velocity.x, 0, 10)
-				velocity += get_gravity() * 1.5 * delta
 			if position.y > 175:
 				queue_free()
 			POSSESSED = false
@@ -324,8 +338,12 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			knockback = 1
 		if health <= 0 and not defeated:
 			defeated = true
+			velocity = Vector2(0, 100)
+			set_collision_mask_value(1, false)
+			set_collision_mask_value(2, false)
+			set_collision_layer_value(6, false)
 			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_stun.png")
-			stage = "defeated"
+			stage = "defeat"
 			$EnemyArea.remove_from_group("damage")
 func _possess_stop() -> void:
 	print("possess stop")
@@ -348,7 +366,7 @@ func _possess_stop() -> void:
 	INVINCIBLE = false
 func _process(_delta: float) -> void:
 	if defeated:
-		defeat_time += 0.1
+		pass
 	if defeat_time > 24:
 		if is_instance_valid(parent):
 			parent.call_deferred("_erase")
