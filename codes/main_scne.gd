@@ -290,9 +290,14 @@ func _sprite_change(object, texture):
 		"PlayerHealth":
 			match texture:
 				"low_health":
-					$Camera2D/BoxContainer/PlayerHealth.texture_progress = load("res://assets/sprites/health_bar_low.png")
+					$Camera2D/BoxContainer/PlayerHealth.texture_over = load("res://assets/sprites/health_bar_border_player_low.png")
+					$Camera2D/BoxContainer/PlayerHealth.tint_progress = Color("ff5b50")
+				"middle_health":
+					$Camera2D/BoxContainer/PlayerHealth.texture_over = load("res://assets/sprites/health_bar_border_player_medium.png")
+					$Camera2D/BoxContainer/PlayerHealth.tint_progress = Color("ffff70")
 				"high_health":
-					$Camera2D/BoxContainer/PlayerHealth.texture_progress = load("res://assets/sprites/health_bar_high.png")
+					$Camera2D/BoxContainer/PlayerHealth.texture_over = load("res://assets/sprites/health_bar_border_player.png")
+					$Camera2D/BoxContainer/PlayerHealth.tint_progress = Color("bfff81")
 		"DashRecover":
 			match texture:
 				"max_dash":

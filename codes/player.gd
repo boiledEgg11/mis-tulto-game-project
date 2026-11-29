@@ -755,10 +755,14 @@ func _process(_delta: float) -> void:
 	if DASH_MOVE:
 		$Sprite2D.visible = true
 		$AnimatedSprite2D.visible = false
-	if parent.call("_get_player_health") <= 3:
+	var health = parent.call("_get_player_health")
+	if health <= 2.5:
 		parent.call("_sprite_change", "PlayerHealth", "low_health")
 	else:
-		parent.call("_sprite_change", "PlayerHealth", "high_health")
+		if health <= 5:
+			parent.call("_sprite_change", "PlayerHealth", "middle_health")
+		else:
+			parent.call("_sprite_change", "PlayerHealth", "high_health")
 	_dash_recover_process(1)
 	$AnimatedSprite2D.flip_h = $Sprite2D.flip_h
 	$AnimatedSprite2D.flip_v = $Sprite2D.flip_v
