@@ -75,6 +75,8 @@ extends CharacterBody2D
 @export var fixed_camera: bool = false
 @onready var attack_time: bool = false
 @onready var attacking: float = 0
+@onready var hurt_animation: bool = false
+@onready var hurt_time: float = 0
 func _gravity(multiplier: float, value: float):
 	velocity += get_gravity() * value * multiplier
 func _movement(value: float, facing: int, air: bool):
@@ -112,11 +114,11 @@ func _dash_hold_stop():
 		$Sprite2D.visible = false
 func _health_process(DAMAGE, knockback, way) -> void:
 	if not INVINCIBLE:
-		if not CROUCH:
-			TEXTURE_LOCK = true
 		if DAMAGE > 0:
-			if not Autoloads.PLAYER_POSSESSING and not CROUCH:
-				$AnimatedSprite2D.play("hurt")
+			hurt_animation = true
+			$AnimatedSprite2D.play("hurt")
+			next_animation = "hurt"
+			hurt_time = 2
 			if knockback:
 				velocity = Vector2(100 * way, -200)
 				KNOCKBACK_DURATION = 2
@@ -626,7 +628,7 @@ func _physics_process(delta: float) -> void:
 			if not is_on_floor():
 				if Input.is_action_pressed("down"):
 					_gravity(2.5, delta)
-					if not animation_lock:
+					if not animation_lock and not hurt_animation:
 						next_animation = "fall"
 				else:
 					_gravity(1.5, delta)
@@ -644,6 +646,10 @@ func _physics_process(delta: float) -> void:
 						if current_animation != "fall":
 							current_animation = "fall"
 							$AnimatedSprite2D.play("fall")
+					"hurt":
+						if current_animation != "hurt":
+							current_animation = "hurt"
+							$AnimatedSprite2D.play("hurt")
 					_:
 						if current_animation != "idle":
 							current_animation = "idle"
@@ -670,7 +676,7 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				if Input.is_action_pressed("down"):
 					CROUCH = true
-					if not animation_lock:
+					if not animation_lock and not hurt_animation:
 						next_animation = "crouch"
 				else:
 					if not CROUCH_BLOCK:
@@ -684,8 +690,12 @@ func _physics_process(delta: float) -> void:
 				next_animation = "idle"
 			if is_on_floor() and next_animation == "fall":
 				next_animation = "idle"
+			if not hurt_animation and current_animation == "hurt":
+				next_animation = "idle"
+			if hurt_animation and next_animation != "hurt":
+				next_animation = "hurt"
 			if direction:
-				if not CROUCH and not animation_lock:
+				if not CROUCH and not animation_lock and not hurt_animation:
 					next_animation = "move"
 				if current_state == "normal":
 					if is_on_floor():
@@ -699,6 +709,13 @@ func _physics_process(delta: float) -> void:
 				if parent.call("_get_dash_recover_value") == 60 and abs(direction) + abs(DASH_Y_CHANGE) != 0:
 					if Input.is_action_just_pressed("space"): 
 						_tulto_dash()
+			if hurt_animation:
+				next_animation = "hurt"
+				hurt_time -= 0.1
+				if hurt_time <= 0:
+					print("hurt end")
+					hurt_animation = false
+					next_animation = "idle"
 func _tulto_dash():
 					DASH_LOCK = true
 					$AnimatedSprite2D.visible = false

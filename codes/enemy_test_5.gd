@@ -79,6 +79,8 @@ func _physics_process(_delta: float) -> void:
 					velocity = Vector2(0, -300)
 					if global_position.y < -200:
 						queue_free()
+				else:
+					velocity = Vector2(0, 0)
 		if stats.individual != 4:
 			velocity = Vector2(0, 0)
 		POSSESSED = false

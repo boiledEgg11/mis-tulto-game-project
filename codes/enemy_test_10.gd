@@ -29,6 +29,7 @@ extends CharacterBody2D
 @onready var in_background: bool = false
 @onready var background_return: bool = false
 @onready var attack_charging: bool = false
+@onready var spinner_moving: bool = false
 @onready var random_value = RandomNumberGenerator.new()
 @onready var projectile_cooldown: float = 0
 @onready var stage: String = "idle"
@@ -104,6 +105,7 @@ func _end_background_reside():
 	in_background = false
 	velocity = Vector2(0, 100)
 	background_return = true
+	spinner_moving = false
 func _end_background_attack():
 	$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot.png")
 	scale = Vector2(1, 1)
@@ -199,6 +201,8 @@ func _shooot_attack():
 func _attack_end():
 	_end_background_reside()
 func _physics_process(delta: float) -> void:
+	if not spinner_moving:
+		Autoloads.tile_move[3] = 0
 	if START:
 		match stats.individual:
 			1:
@@ -240,8 +244,10 @@ func _physics_process(delta: float) -> void:
 				_end_background_attack()
 		if move_lock:
 			Autoloads.tile_move[3] = -3.5
+			spinner_moving = true
 		if returning:
 			Autoloads.tile_move[3] = 2.5
+			spinner_moving = true
 		if in_background:
 			if global_position.y > -58:
 				velocity.y = move_toward(velocity.y, 0, 30)
@@ -272,6 +278,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = move_toward(velocity.y, 300, 12)
 			if global_position.y > 0:
 				move_lock = false
+				spinner_moving = false
 				returning = false
 				set_collision_mask_value(1, true)
 				set_collision_mask_value(2, true)
@@ -284,9 +291,9 @@ func _physics_process(delta: float) -> void:
 				_background_reside()
 		if defeated:
 			Autoloads.tile_move[3] = -2
+			spinner_moving = true
 			match stage:
 				"defeat":
-					Autoloads.tile_move[3] = -2
 					velocity.y = move_toward(velocity.y, -300, 12)
 					if global_position.y < -300:
 						stage = "defeat_background"
@@ -327,6 +334,7 @@ func _physics_process(delta: float) -> void:
 					velocity += get_gravity() * delta * 0.75
 					velocity.x = move_toward(velocity.x, 0, 30)
 					if global_position.y > 100:
+						Autoloads.tile_move[3] = 0
 						if is_instance_valid(parent):
 							parent.call_deferred("_erase")
 						else:
