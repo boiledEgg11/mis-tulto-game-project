@@ -10,6 +10,7 @@ extends CharacterBody2D
 @export var player_colliding: Node2D
 @export var parent: Node2D
 @export var parent_parent: Node2D
+@onready var sprite: int = 0
 @onready var defeated: bool = false
 @export var ground_exist: bool = true
 @export var defeat_time: float = 0
@@ -95,7 +96,6 @@ func _background_reside():
 		charge = 0
 func _defeated_background_attack():
 	sprite_change_counter = 6
-	print("changing sprite")
 	$EnemyArea/CollisionShape2D.disabled = true
 	velocity = Vector2(0, 300)
 	global_position = Vector2(312, -256)
@@ -289,8 +289,43 @@ func _physics_process(delta: float) -> void:
 					Autoloads.tile_move[3] = -2
 					velocity.y = move_toward(velocity.y, -300, 12)
 					if global_position.y < -300:
-						stage == "defeat_background"
+						stage = "defeat_background"
 						_defeated_background_attack()
+						velocity = Vector2(0, 300)
+						global_position = Vector2(312, -256)
+						scale = Vector2(0.5, 0.5)
+						z_index = -2
+				"defeat_background":
+					print(global_position)
+					if global_position.y > -58:
+						velocity.y = move_toward(velocity.y, 0, 30)
+					sprite_timer += 0.1
+					if sprite_timer > sprite_change_counter and charge > 6:
+						if not attack_charging:
+							sprite_change_counter -= 0.4
+						if sprite == 0:
+							print("currently attacking")
+							$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting_charge.png")
+							sprite = 1
+						else:
+							if sprite == 1:
+								$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png")
+								sprite = 0
+							else:
+								print(stage)
+								sprite = 0
+						sprite_timer = 0
+					charge += 0.1
+					if charge > 49:
+						charge = 0
+						cooldown = 0
+						sprite_change_counter = 0
+						stage == "defeat_attack_fail"
+						velocity = Vector2(random_value.randf_range(-10, 10), 300)
+						$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_stun.png")
+				"defeat_attack_fail":
+					velocity += get_gravity() * delta * 1.5
+					velocity.x = move_toward(velocity.x, 0, 30)
 		if not (returning or move_lock or in_background or background_return):
 			if position.y > 175:
 				queue_free()
