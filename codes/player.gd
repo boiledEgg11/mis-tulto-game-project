@@ -460,7 +460,7 @@ func _physics_process(delta: float) -> void:
 				if Input.is_action_just_pressed("ability"):
 					Autoloads.move_amount = false
 					Autoloads.tile_move[stats.individual - 1] = 0
-				if not fixed_camera:
+				if not fixed_camera and stats.tag.has("camera_move"):
 					if not Input.is_action_pressed("space"):
 						parent.call("_camera_position", Autoloads.CAMERA_LOCATION.x, Autoloads.CAMERA_LOCATION.y, true)
 					else:

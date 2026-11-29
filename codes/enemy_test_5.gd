@@ -40,9 +40,10 @@ extends CharacterBody2D
 	"ability_display": "SPIN",
 	"ability": "Spinny",
 	"species": "Spinny",
-	"tag": ["no_recover_usage"]
+	"tag": ["no_recover_usage", "camera_move"]
 }
 @export var Initial = Vector2(0, 0)
+var test_var: Array
 func _ready() -> void:
 	$EnemyArea/CollisionShape2D.disabled = false
 func _physics_process(_delta: float) -> void:
@@ -56,6 +57,7 @@ func _physics_process(_delta: float) -> void:
 				position = Vector2i(-66 * 16, 80)
 			4:
 				position = Vector2(312, -64)
+				stats.tag.erase("camera_move")
 				set_collision_layer_value(1, false)
 			_:
 				position = Vector2i(0, 0)
@@ -72,12 +74,19 @@ func _physics_process(_delta: float) -> void:
 				Autoloads.tile_move[stats.individual - 1] = 0
 			1:
 				Autoloads.tile_move[stats.individual - 1] = 0.5
-		velocity = Vector2(0, 0)
+			4:
+				if Progressions.progression.raid_2:
+					velocity = Vector2(0, -300)
+					if global_position.y < -200:
+						queue_free()
+		if stats.individual != 4:
+			velocity = Vector2(0, 0)
 		POSSESSED = false
 		rotation += Autoloads.tile_move[stats.individual - 1] / 5
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 	if possess_health == -1:
+		velocity = Vector2(0, 0)
 		START = false
 		if stats.individual == 1:
 			Autoloads.CAMERA_LOCATION = Vector2i(816, 64)
