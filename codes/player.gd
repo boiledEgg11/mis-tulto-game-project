@@ -9,8 +9,8 @@ extends CharacterBody2D
 @export var parent: Node2D
 @export var DASH_MOVE = false
 @export var POSSESS_END = false
-@export var current_animation: String = "move"
-@onready var next_animation: String = "move"
+@export var current_animation: String
+@onready var next_animation: String
 @export var CROUCH_BLOCK = false
 @export var INVINCIBLE = false
 @onready var KNOCKBACK_DURATION: float = 0
@@ -624,20 +624,27 @@ func _physics_process(delta: float) -> void:
 			if not is_on_floor():
 				if Input.is_action_pressed("down"):
 					_gravity(2.5, delta)
-					current_animation = "fall"
+					next_animation = "fall"
 				else:
 					_gravity(1.5, delta)
 			if not TEXTURE_LOCK:
-				if not CROUCH:
-					if current_animation == "fall":
-						if not is_on_floor():
-							current_animation = "falling"
+				match next_animation:
+					"move":
+						if current_animation != "move":
+							current_animation = "move"
+							$AnimatedSprite2D.play("move")
+					"crouch":
+						if current_animation != "crouch":
+							current_animation = "crouch"
+							$AnimatedSprite2D.play("crouch")
+					"fall":
+						if current_animation != "fall":
+							current_animation = "fall"
 							$AnimatedSprite2D.play("fall")
-					else:
-						if direction:
-								$AnimatedSprite2D.play("move")
-						else:
-								$AnimatedSprite2D.play("idle")
+					_:
+						if current_animation != "idle":
+							current_animation = "idle"
+							$AnimatedSprite2D.play("idle")
 				if CROUCH:
 					stats.speed = 30
 					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y / 2)
@@ -660,13 +667,22 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				if Input.is_action_pressed("down"):
 					CROUCH = true
+					next_animation = "crouch"
 				else:
 					if not CROUCH_BLOCK:
 						CROUCH = false
 				if Input.is_action_just_pressed("up"):
 					_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
+			if not CROUCH and next_animation == "crouch":
+				next_animation = "idle"
+			if not direction and next_animation == "move":
+				next_animation = "idle"
+			if is_on_floor() and next_animation == "fall":
+				next_animation = "idle"
 			if direction:
+				if not CROUCH:
+					next_animation = "move"
 				if current_state == "normal":
 					if is_on_floor():
 						_movement(SPEED_MULTIPLIER, direction, false)
@@ -957,5 +973,6 @@ func _end_possess():
 func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
+	next_animation = "fall"
 	current_state = "load_possess"
 	velocity = Vector2(0, -300)
