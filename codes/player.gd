@@ -851,7 +851,6 @@ func _on_crouch_exit_test_area_body_entered(body) -> void:
 		print("can treasure")
 		treasure_gettable = true
 		treasure = body
-
 func _goal():
 	parent.call("_open_text", 4, true)
 	Progressions.progression.map_1_box = true
@@ -998,3 +997,8 @@ func _load_possess_movement():
 	current_state = "load_possess"
 	velocity = Vector2(0, -300)
 	animation_lock = true
+func _attack_knockback(enemy: Node, multiplier: Vector2):
+	if enemy.global_position > global_position:
+		velocity = Vector2(-100,-100) * multiplier
+	if enemy.global_position < global_position:
+		velocity = Vector2(100,-100) * multiplier

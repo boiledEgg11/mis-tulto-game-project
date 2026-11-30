@@ -173,6 +173,7 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			if defeated or possessable:
 				possess_health -= 1
 			else:
+				area.get_parent().call_deferred("_attack_knockback", self, Vector2(2, 1))
 				health -= 1
 		if area.global_position > global_position:
 			knockback = -1
