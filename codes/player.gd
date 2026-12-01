@@ -678,6 +678,24 @@ func _physics_process(delta: float) -> void:
 		if hitstop_time <= 0:
 			velocity = previous_velocity
 			hitstopped = false
+	if dashing:
+		if Autoloads.PLAYER_POSSESSING:
+			dashing = false
+			dash_time = 0
+			$PossessArea/PossessShape.disabled = true
+			INVINCIBLE = false
+			DASH_LOCK = false
+			DASH_MOVE = false
+			velocity = Vector2(0, 0)
+		dash_time -= 0.1
+		if dash_time <= 0:
+			dashing = false
+			dash_time = 0
+			$PossessArea/PossessShape.disabled = true
+			INVINCIBLE = false
+			DASH_LOCK = false
+			DASH_MOVE = false
+			velocity = Vector2(0, 0)
 func _management():
 			if not TEXTURE_LOCK:
 				_animation_fix()
@@ -760,12 +778,15 @@ func _tulto_dash():
 func _tulto_dash_fixed():
 	parent.call_deferred("_dash_recover", 0, true)
 	DASH_LOCK = true
-	next_animation = "dash"
 	DASH_MOVE = true
 	INVINCIBLE = true
+	dash_time = 3
+	dashing = true
+	next_animation = "dash"
 	if direction:
 		velocity = Vector2(stats.speed * 4 * direction, 0)
-		
+		dash_time = 3
+		$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
 	if INVINCIBLE:
 		print("is invincible")
@@ -1011,6 +1032,9 @@ func _animation_change():
 			$AnimatedSprite2D.play("idle")
 func _animation_fix():
 	match next_animation:
+		"dash":
+			if not dashing:
+				next_animation = "idle"
 		"crouch":
 			if not CROUCH:
 				next_animation = "idle"
