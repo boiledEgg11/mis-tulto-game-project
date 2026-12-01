@@ -698,65 +698,67 @@ func _physics_process(delta: float) -> void:
 			velocity = previous_velocity
 			hitstopped = false
 func _tulto_dash():
-					DASH_LOCK = true
-					$AnimatedSprite2D.visible = false
-					$Sprite2D.visible = true
-					if direction < 0:
-						DASH_DIRECTION = -1
-					if direction > 0:
-						DASH_DIRECTION = 1
-					if direction == 0:
-						DASH_DIRECTION = 0
-					DASH_MOVE = true
-					INVINCIBLE = true
-					$Sprite2D.texture = load("res://assets/placeholders/placeholder_dash.png")
-					parent.call("_dash_recover", 0, true)
-					if DASH_DIRECTION == 0:
-						velocity.x = 0
-						$Sprite2D.flip_h = false
-						$Sprite2D.rotation_degrees = -90
-						if DASH_Y_CHANGE == 1:
-							$Sprite2D.rotation_degrees = 90
-							velocity.y = DASH_Y_CHANGE * stats.speed * 4
-						else:
-							velocity.y = DASH_Y_CHANGE * stats.speed * 4 / 1.5
-					else:
-						if DASH_Y_CHANGE != 0:
-							$Sprite2D.texture = load("res://assets/placeholders/placeholder_dash_diagonal.png")
-							if DASH_Y_CHANGE == 1:
-								$Sprite2D.flip_v = true
-						velocity.y = DASH_Y_CHANGE * stats.speed * 4 / 3
-					velocity.x = abs(stats.speed * 4 - abs(velocity.y)) * DASH_DIRECTION
-					if Input.is_action_pressed("ability") or Input.is_action_pressed("shift"):
-						ATTACK_COLLISION = true
-					else:
-						$PossessArea/PossessShape.disabled = false
-					if DASH_Y_CHANGE == 1 and is_on_floor():
-						position.y -= 10
-						velocity.y = -200
-						await get_tree().create_timer(0.01).timeout
-						INVINCIBLE_HOLD = true
-						ATTACK_COLLISION = true
-						_movement(6, DASH_DIRECTION, false)
-						$PossessArea/PossessShape.disabled = true
-						await get_tree().create_timer(0.1).timeout
-					else:
-						await get_tree().create_timer(0.25).timeout
-					$Sprite2D.flip_v = false
-					$Sprite2D.rotation_degrees = 0
-					DASH_Y_CHANGE = 0
-					if not INVINCIBLE_HOLD:
-						ATTACK_COLLISION = false
-						DASH_LOCK = false
-						INVINCIBLE = false
-						if not Autoloads.PLAYER_POSSESSING:
-							$AnimatedSprite2D.visible = true
-							$Sprite2D.visible = false
-					if not (DASH_Y_CHANGE and is_on_floor()): 
-						velocity.y = 0
-						velocity.x = 0
-					DASH_MOVE = false
-					$PossessArea/PossessShape.disabled = true
+	DASH_LOCK = true
+	$AnimatedSprite2D.visible = false
+	$Sprite2D.visible = true
+	if direction < 0:
+		DASH_DIRECTION = -1
+	if direction > 0:
+		DASH_DIRECTION = 1
+	if direction == 0:
+		DASH_DIRECTION = 0
+	DASH_MOVE = true
+	INVINCIBLE = true
+	$Sprite2D.texture = load("res://assets/placeholders/placeholder_dash.png")
+	parent.call("_dash_recover", 0, true)
+	if DASH_DIRECTION == 0:
+		velocity.x = 0
+		$Sprite2D.flip_h = false
+		$Sprite2D.rotation_degrees = -90
+		if DASH_Y_CHANGE == 1:
+			$Sprite2D.rotation_degrees = 90
+			velocity.y = DASH_Y_CHANGE * stats.speed * 4
+		else:
+			velocity.y = DASH_Y_CHANGE * stats.speed * 4 / 1.5
+	else:
+		if DASH_Y_CHANGE != 0:
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_dash_diagonal.png")
+			if DASH_Y_CHANGE == 1:
+				$Sprite2D.flip_v = true
+				velocity.y = DASH_Y_CHANGE * stats.speed * 4 / 3
+			velocity.x = abs(stats.speed * 4 - abs(velocity.y)) * DASH_DIRECTION
+	if Input.is_action_pressed("ability") or Input.is_action_pressed("shift"):
+		ATTACK_COLLISION = true
+	else:
+		$PossessArea/PossessShape.disabled = false
+	if DASH_Y_CHANGE == 1 and is_on_floor():
+		position.y -= 10
+		velocity.y = -200
+		await get_tree().create_timer(0.01).timeout
+		INVINCIBLE_HOLD = true
+		ATTACK_COLLISION = true
+		_movement(6, DASH_DIRECTION, false)
+		$PossessArea/PossessShape.disabled = true
+		await get_tree().create_timer(0.1).timeout
+	else:
+		await get_tree().create_timer(0.25).timeout
+	$Sprite2D.flip_v = false
+	$Sprite2D.rotation_degrees = 0
+	DASH_Y_CHANGE = 0
+	if not INVINCIBLE_HOLD:
+		ATTACK_COLLISION = false
+		DASH_LOCK = false
+		INVINCIBLE = false
+		if not Autoloads.PLAYER_POSSESSING:
+			$AnimatedSprite2D.visible = true
+			$Sprite2D.visible = false
+			if not (DASH_Y_CHANGE and is_on_floor()): 
+				velocity.y = 0
+				velocity.x = 0
+	DASH_MOVE = false
+	$PossessArea/PossessShape.disabled = true
+func _tulto_dash_fixed():
+	DASH_LOCK = true
 func _process(_delta: float) -> void:
 	if INVINCIBLE:
 		print("is invincible")
