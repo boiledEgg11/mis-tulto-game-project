@@ -633,27 +633,9 @@ func _physics_process(delta: float) -> void:
 				else:
 					_gravity(1.5, delta)
 			if not TEXTURE_LOCK:
-				match next_animation:
-					"move":
-						if current_animation != "move":
-							current_animation = "move"
-							$AnimatedSprite2D.play("move")
-					"crouch":
-						if current_animation != "crouch":
-							current_animation = "crouch"
-							$AnimatedSprite2D.play("crouch")
-					"fall":
-						if current_animation != "fall":
-							current_animation = "fall"
-							$AnimatedSprite2D.play("fall")
-					"hurt":
-						if current_animation != "hurt":
-							current_animation = "hurt"
-							$AnimatedSprite2D.play("hurt")
-					_:
-						if current_animation != "idle":
-							current_animation = "idle"
-							$AnimatedSprite2D.play("idle")
+				_animation_fix()
+				if current_animation != next_animation:
+					_animation_change()
 				if CROUCH:
 					stats.speed = 30
 					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y / 2)
@@ -684,16 +666,6 @@ func _physics_process(delta: float) -> void:
 				if Input.is_action_just_pressed("up"):
 					_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
-			if not CROUCH and next_animation == "crouch":
-				next_animation = "idle"
-			if not direction and next_animation == "move":
-				next_animation = "idle"
-			if is_on_floor() and next_animation == "fall":
-				next_animation = "idle"
-			if not hurt_animation and current_animation == "hurt":
-				next_animation = "idle"
-			if hurt_animation and next_animation != "hurt":
-				next_animation = "hurt"
 			if direction:
 				if not CROUCH and not animation_lock and not hurt_animation:
 					next_animation = "move"
@@ -1002,3 +974,37 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 		velocity = Vector2(-100,-100) * multiplier
 	if enemy.global_position < global_position:
 		velocity = Vector2(100,-100) * multiplier
+func _animation_change():
+	match next_animation:
+		"move":
+			current_animation = "move"
+			$AnimatedSprite2D.play("move")
+		"crouch":
+			current_animation = "crouch"
+			$AnimatedSprite2D.play("crouch")
+		"fall":
+			current_animation = "fall"
+			$AnimatedSprite2D.play("fall")
+		"hurt":
+			current_animation = "hurt"
+			$AnimatedSprite2D.play("hurt")
+		"idle":
+			current_animation = "idle"
+			$AnimatedSprite2D.play("idle")
+func _animation_fix():
+	match next_animation:
+		"crouch":
+			if not CROUCH:
+				next_animation = "idle"
+		"move":
+			if not direction:
+				next_animation = "idle"
+		"fall":
+			if is_on_floor():
+				next_animation = "idle"
+	match current_animation:
+		"hurt":
+			if not hurt_animation:
+				next_animation = "idle"
+	if next_animation != "hurt" and hurt_animation:
+		next_animation = "hurt"

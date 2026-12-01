@@ -31,6 +31,9 @@ extends CharacterBody2D
 @onready var stun_time: float = 0
 @onready var possessable: bool = false
 @onready var possess_time: float = 0
+@onready var hitstop_time: float = 0
+@onready var hitstopped: bool = false
+@onready var previous_velocity: Vector2
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -88,9 +91,13 @@ func _physics_process(delta: float) -> void:
 			_:
 				position = Vector2i(0, 0)
 		START = false
+	if hitstopped:
+		hitstop_time -= 0.1
+		if hitstop_time <= 0:
+			hitstopped = false
 	move_and_slide()
 	if possess_health > 0:
-		if defeated:
+		if defeated and not stunned:
 			velocity.x = move_toward(velocity.x, 0, 10)
 			velocity += get_gravity() * 1.5 * delta
 		if stunned:
@@ -102,7 +109,13 @@ func _physics_process(delta: float) -> void:
 				$EnemyArea.add_to_group("damage")
 				stunned = false
 				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big.png")
-		if not stunned:
+		if hitstopped:
+			velocity = Vector2(0, 0)
+			hitstop_time -= 0.1
+			if hitstop_time <= 0:
+				hitstopped = false
+				velocity = previous_velocity
+		if not stunned and not hitstopped:
 			if not attacking or not charge_attack:
 				cooldown += 0.1
 				if cooldown > 24:
@@ -130,7 +143,7 @@ func _physics_process(delta: float) -> void:
 					attacking = false
 					attack_time = 0
 					drop = true
-			if not (defeated or attacking or drop or waiting or charge_attack):
+			if not (defeated or attacking or drop or waiting or charge_attack ):
 				if not is_on_floor():
 					velocity.x = direction * stats.air_speed * 1.5
 				if is_on_floor():
@@ -175,6 +188,9 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			else:
 				area.get_parent().call_deferred("_attack_knockback", self, Vector2(2, 1))
 				health -= 1
+		previous_velocity = velocity
+		hitstop_time = 2
+		hitstopped = true
 		if area.global_position > global_position:
 			knockback = -1
 		else:
