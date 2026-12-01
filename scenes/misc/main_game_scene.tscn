@@ -2015,35 +2015,35 @@ region = Rect2(0, 0, 20, 18)
 atlas = ExtResource("40_laqfo")
 region = Rect2(40, 0, 20, 18)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ornx7"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_crrov"]
 atlas = ExtResource("41_wla53")
 region = Rect2(0, 0, 24, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_cnnru"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_i62xn"]
 atlas = ExtResource("41_wla53")
 region = Rect2(24, 0, 24, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_540hr"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ustdj"]
 atlas = ExtResource("41_wla53")
 region = Rect2(48, 0, 24, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_6ip5v"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ejpo"]
 atlas = ExtResource("41_wla53")
 region = Rect2(72, 0, 24, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fbwgr"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_tpr6w"]
 atlas = ExtResource("41_wla53")
 region = Rect2(96, 0, 24, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_xjt7e"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_lkxyv"]
 atlas = ExtResource("41_wla53")
 region = Rect2(72, 0, 24, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0xo8l"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_jhntk"]
 atlas = ExtResource("41_wla53")
 region = Rect2(48, 0, 24, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_xfyss"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_eir7l"]
 atlas = ExtResource("41_wla53")
 region = Rect2(24, 0, 24, 16)
 
@@ -2066,6 +2066,11 @@ animations = [{
 "name": &"crouch",
 "speed": 2.0
 }, {
+"frames": [],
+"loop": 1,
+"name": &"dash",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_hq71a")
@@ -2079,7 +2084,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6g6um")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"fall",
 "speed": 12.0
 }, {
@@ -2116,28 +2121,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ornx7")
+"texture": SubResource("AtlasTexture_crrov")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_cnnru")
+"texture": SubResource("AtlasTexture_i62xn")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_540hr")
+"texture": SubResource("AtlasTexture_ustdj")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_6ip5v")
+"texture": SubResource("AtlasTexture_5ejpo")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fbwgr")
+"texture": SubResource("AtlasTexture_tpr6w")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xjt7e")
+"texture": SubResource("AtlasTexture_lkxyv")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_0xo8l")
+"texture": SubResource("AtlasTexture_jhntk")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xfyss")
+"texture": SubResource("AtlasTexture_eir7l")
 }],
 "loop": 1,
 "name": &"move",
@@ -2557,8 +2562,7 @@ parent = NodePath("..")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=138163576]
 sprite_frames = SubResource("SpriteFrames_flsbt")
-animation = &"fall"
-frame_progress = 0.5251075
+animation = &"dash"
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=455612914]
 texture = ExtResource("42_241n0")
@@ -2664,6 +2668,7 @@ shape = SubResource("RectangleShape2D_1ys7u")
 [connection signal="area_exited" from="Node2D2/Player/CrouchExitTestArea" to="Node2D2/Player" method="_on_crouch_exit_test_area_area_exited"]
 [connection signal="body_entered" from="Node2D2/Player/CrouchExitTestArea" to="Node2D2/Player" method="_on_crouch_exit_test_area_body_entered"]
 [connection signal="body_exited" from="Node2D2/Player/CrouchExitTestArea" to="Node2D2/Player" method="_on_crouch_exit_test_area_body_exited"]
+[connection signal="area_shape_entered" from="Node2D2/Player/PossessArea" to="Node2D2/Player" method="_on_possess_area_area_shape_entered"]
 [connection signal="body_entered" from="Node2D2/Player/ExtraAttack" to="Node2D2/Player" method="_on_extra_attack_body_entered"]
 [connection signal="body_shape_entered" from="Node2D2/Player/ExtraAttack" to="Node2D2/Player" method="_on_extra_attack_body_shape_entered"]
 [connection signal="area_entered" from="Node2D2/Player/DetectShape" to="Node2D2/Player" method="_on_detect_shape_area_entered"]

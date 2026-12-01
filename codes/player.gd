@@ -726,7 +726,7 @@ func _tulto_dash():
 			if DASH_Y_CHANGE == 1:
 				$Sprite2D.flip_v = true
 				velocity.y = DASH_Y_CHANGE * stats.speed * 4 / 3
-			velocity.x = abs(stats.speed * 4 - abs(velocity.y)) * DASH_DIRECTION
+		velocity.x = abs(stats.speed * 4 - abs(velocity.y)) * DASH_DIRECTION
 	if Input.is_action_pressed("ability") or Input.is_action_pressed("shift"):
 		ATTACK_COLLISION = true
 	else:
@@ -987,6 +987,9 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 		velocity = Vector2(100,-100) * multiplier
 func _animation_change():
 	match next_animation:
+		"dash":
+			current_animation = "dash"
+			$AnimatedSprite2D.play("dash")
 		"move":
 			current_animation = "move"
 			$AnimatedSprite2D.play("move")
