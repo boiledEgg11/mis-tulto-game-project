@@ -678,7 +678,7 @@ func _physics_process(delta: float) -> void:
 		if hitstop_time <= 0:
 			velocity = previous_velocity
 			hitstopped = false
-	if dashing:
+	if dashing and not hitstopped:
 		if Autoloads.PLAYER_POSSESSING:
 			dashing = false
 			dash_time = 0
@@ -688,7 +688,7 @@ func _physics_process(delta: float) -> void:
 			DASH_MOVE = false
 			velocity = Vector2(0, 0)
 		dash_time -= 0.1
-		if dash_time <= 0:
+		if dash_time <= 0 and not hitstopped:
 			dashing = false
 			dash_time = 0
 			$PossessArea/PossessShape.disabled = true
@@ -780,13 +780,15 @@ func _tulto_dash_fixed():
 	DASH_LOCK = true
 	DASH_MOVE = true
 	INVINCIBLE = true
-	dash_time = 3
-	dashing = true
-	next_animation = "dash"
 	if direction:
+		dash_time = 2
+		dashing = true
+		next_animation = "dash"
 		velocity = Vector2(stats.speed * 4 * direction, 0)
-		dash_time = 3
 		$PossessArea/PossessShape.disabled = false
+	else:
+		dash_time = 0
+		dashing = true
 func _process(_delta: float) -> void:
 	if INVINCIBLE:
 		print("is invincible")
