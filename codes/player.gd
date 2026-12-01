@@ -24,6 +24,7 @@ extends CharacterBody2D
 @onready var previous_velocity: Vector2
 @onready var dashing: bool = false
 @onready var dash_time: float = false
+@onready var y_direction: float
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -226,6 +227,8 @@ func _physics_process(delta: float) -> void:
 			INVINCIBLE = true
 			DASH_LOCK = true
 			ATTACK_COLLISION = true
+	if DASH_LOCK:
+		print("no recover!")
 	if KNOCKBACK_DURATION > 0:
 		KNOCKBACK_DURATION -= 0.1
 	if not TEXTURE_LOCK and not Autoloads.PLAYER_POSSESSING:
@@ -302,6 +305,7 @@ func _physics_process(delta: float) -> void:
 						CHARGE = 0
 						ABILITY_LOCK = true
 				if not DASH_LOCK:
+					y_direction = Input.get_axis("up", "down")
 					direction = Input.get_axis("left", "right")
 					_facing(direction)
 					if not is_on_floor():
@@ -512,6 +516,7 @@ func _physics_process(delta: float) -> void:
 				if not (DASH_LOCK or MOVE_LOCK):
 					_facing(direction)
 					direction = Input.get_axis("left", "right")
+					y_direction = Input.get_axis("up", "down")
 					if direction and HAS_TARGET == 0:
 						if is_on_floor():
 							_movement(SPEED_MULTIPLIER, direction, false)
@@ -614,10 +619,10 @@ func _physics_process(delta: float) -> void:
 				$PossessArea/PossessShape.disabled  = true
 		parent.call("_ability_label", stats.ability_display)
 		$PlayerIndicator.visible = false
-		DASH_LOCK = false
 		if INVINCIBLE:
 			$DamageCollision/PlayerDamageCollision.shape.size = Vector2(0, 0)
 		if not DASH_MOVE:
+			y_direction = Input.get_axis("up", "down")
 			direction = Input.get_axis("left", "right")
 			_facing(direction)
 			if not is_on_floor():
@@ -659,8 +664,9 @@ func _physics_process(delta: float) -> void:
 			if not direction:
 				velocity.x = move_toward(velocity.x, 0, stats.slide)
 				direction = 0
+			print(y_direction)
 			if current_state == "normal":
-				if parent.call("_get_dash_recover_value") == 60 and abs(direction) + abs(DASH_Y_CHANGE) != 0:
+				if parent.call("_get_dash_recover_value") == 60 and (abs(direction) + abs(y_direction)) != 0:
 					if Input.is_action_just_pressed("space"): 
 						_tulto_dash_fixed()
 			if hurt_animation:
@@ -776,22 +782,29 @@ func _tulto_dash():
 	DASH_MOVE = false
 	$PossessArea/PossessShape.disabled = true
 func _tulto_dash_fixed():
+	print("dash start!")
 	parent.call_deferred("_dash_recover", 0, true)
 	DASH_LOCK = true
 	DASH_MOVE = true
 	INVINCIBLE = true
-	if direction:
+	if direction and not y_direction:
 		dash_time = 2
 		dashing = true
 		next_animation = "dash"
 		velocity = Vector2(stats.speed * 4 * direction, 0)
 		$PossessArea/PossessShape.disabled = false
 	else:
-		dash_time = 0
-		dashing = true
+		if y_direction and not direction:
+			dash_time = 2
+			dashing = true
+			velocity = Vector2(0, stats.speed * 2 * y_direction)
+			$PossessArea/PossessShape.disabled = false
+		else:
+			dash_time = 1.5
+			dashing = true
+			velocity = Vector2(stats.speed * 2 * direction, stats.speed * 2 * y_direction)
+			$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
-	if INVINCIBLE:
-		print("is invincible")
 	if map_changable > 0:
 		map_changable -= 1
 	if parent.call("_get_dash_recover_value") == 60:
