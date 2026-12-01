@@ -113,8 +113,8 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2(0, 0)
 			hitstop_time -= 0.1
 			if hitstop_time <= 0:
-				hitstopped = false
 				velocity = previous_velocity
+				hitstopped = false
 		if not stunned and not hitstopped:
 			if not attacking or not charge_attack:
 				cooldown += 0.1
@@ -186,7 +186,6 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			if defeated or possessable:
 				possess_health -= 1
 			else:
-				area.get_parent().call_deferred("_attack_knockback", self, Vector2(2, 1))
 				health -= 1
 		previous_velocity = velocity
 		hitstop_time = 2

@@ -19,6 +19,9 @@ extends CharacterBody2D
 @onready var invincible_count: bool = false
 @onready var current_state: String = "normal"
 @onready var animation_lock: bool = false
+@onready var hitstopped: bool = false
+@onready var hitstop_time: float = 0
+@onready var previous_velocity: Vector2
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -688,6 +691,12 @@ func _physics_process(delta: float) -> void:
 					print("hurt end")
 					hurt_animation = false
 					next_animation = "idle"
+	if hitstopped:
+		velocity = Vector2(0, 0)
+		hitstop_time -= 0.1
+		if hitstop_time <= 0:
+			velocity = previous_velocity
+			hitstopped = false
 func _tulto_dash():
 					DASH_LOCK = true
 					$AnimatedSprite2D.visible = false
@@ -1008,3 +1017,10 @@ func _animation_fix():
 				next_animation = "idle"
 	if next_animation != "hurt" and hurt_animation:
 		next_animation = "hurt"
+
+
+func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
+	if area.is_in_group("player_damagable"):
+		previous_velocity = velocity
+		hitstop_time = 1
+		hitstopped = true
