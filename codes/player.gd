@@ -22,6 +22,8 @@ extends CharacterBody2D
 @onready var hitstopped: bool = false
 @onready var hitstop_time: float = 0
 @onready var previous_velocity: Vector2
+@onready var dashing: bool = false
+@onready var dash_time: float = false
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -635,29 +637,6 @@ func _physics_process(delta: float) -> void:
 						next_animation = "fall"
 				else:
 					_gravity(1.5, delta)
-			if not TEXTURE_LOCK:
-				_animation_fix()
-				if current_animation != next_animation:
-					_animation_change()
-				if CROUCH:
-					stats.speed = 30
-					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y / 2)
-					$Player_Shape.position = Vector2(0, stats.hitbox.y / 4)
-					if not INVINCIBLE:
-						@warning_ignore("integer_division")
-						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y / 2 - 0.5)
-						$DamageCollision/PlayerDamageCollision.position = Vector2(0, stats.hitbox.y / 4)
-						$AnimatedSprite2D.play("crouch")
-					$Sprite2D.texture = load("res://assets/placeholders/placeholder_player_crouch.png")
-				if not CROUCH:
-					stats.speed = 120
-					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y)
-					$Player_Shape.position = Vector2(0, 0)
-					if not INVINCIBLE:
-						@warning_ignore("integer_division")
-						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y - 0.5)
-						$DamageCollision/PlayerDamageCollision.position = Vector2(0, 0)
-					$Sprite2D.texture = load("res://assets/placeholders/placeholder_player.png")
 			if is_on_floor():
 				if Input.is_action_pressed("down"):
 					CROUCH = true
@@ -683,7 +662,7 @@ func _physics_process(delta: float) -> void:
 			if current_state == "normal":
 				if parent.call("_get_dash_recover_value") == 60 and abs(direction) + abs(DASH_Y_CHANGE) != 0:
 					if Input.is_action_just_pressed("space"): 
-						_tulto_dash()
+						_tulto_dash_fixed()
 			if hurt_animation:
 				next_animation = "hurt"
 				hurt_time -= 0.1
@@ -691,16 +670,40 @@ func _physics_process(delta: float) -> void:
 					print("hurt end")
 					hurt_animation = false
 					next_animation = "idle"
+	if not Autoloads.PLAYER_POSSESSING:
+		_management()
 	if hitstopped:
 		velocity = Vector2(0, 0)
 		hitstop_time -= 0.1
 		if hitstop_time <= 0:
 			velocity = previous_velocity
 			hitstopped = false
+func _management():
+			if not TEXTURE_LOCK:
+				_animation_fix()
+				if current_animation != next_animation:
+					_animation_change()
+				if CROUCH:
+					stats.speed = 30
+					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y / 2)
+					$Player_Shape.position = Vector2(0, stats.hitbox.y / 4)
+					if not INVINCIBLE:
+						@warning_ignore("integer_division")
+						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y / 2 - 0.5)
+						$DamageCollision/PlayerDamageCollision.position = Vector2(0, stats.hitbox.y / 4)
+						$AnimatedSprite2D.play("crouch")
+					$Sprite2D.texture = load("res://assets/placeholders/placeholder_player_crouch.png")
+				if not CROUCH:
+					stats.speed = 120
+					$Player_Shape.shape.size = Vector2(stats.hitbox.x, stats.hitbox.y)
+					$Player_Shape.position = Vector2(0, 0)
+					if not INVINCIBLE:
+						@warning_ignore("integer_division")
+						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y - 0.5)
+						$DamageCollision/PlayerDamageCollision.position = Vector2(0, 0)
 func _tulto_dash():
 	DASH_LOCK = true
-	$AnimatedSprite2D.visible = false
-	$Sprite2D.visible = true
+	next_animation = "dash"
 	if direction < 0:
 		DASH_DIRECTION = -1
 	if direction > 0:
@@ -709,7 +712,6 @@ func _tulto_dash():
 		DASH_DIRECTION = 0
 	DASH_MOVE = true
 	INVINCIBLE = true
-	$Sprite2D.texture = load("res://assets/placeholders/placeholder_dash.png")
 	parent.call("_dash_recover", 0, true)
 	if DASH_DIRECTION == 0:
 		velocity.x = 0
@@ -750,15 +752,20 @@ func _tulto_dash():
 		DASH_LOCK = false
 		INVINCIBLE = false
 		if not Autoloads.PLAYER_POSSESSING:
-			$AnimatedSprite2D.visible = true
-			$Sprite2D.visible = false
 			if not (DASH_Y_CHANGE and is_on_floor()): 
 				velocity.y = 0
 				velocity.x = 0
 	DASH_MOVE = false
 	$PossessArea/PossessShape.disabled = true
 func _tulto_dash_fixed():
+	parent.call_deferred("_dash_recover", 0, true)
 	DASH_LOCK = true
+	next_animation = "dash"
+	DASH_MOVE = true
+	INVINCIBLE = true
+	if direction:
+		velocity = Vector2(stats.speed * 4 * direction, 0)
+		
 func _process(_delta: float) -> void:
 	if INVINCIBLE:
 		print("is invincible")
@@ -771,9 +778,6 @@ func _process(_delta: float) -> void:
 			parent.call("_sprite_change", "DashRecover", "charge_dash")
 		else:
 			parent.call("_sprite_change", "DashRecover", "normal")
-	if DASH_MOVE:
-		$Sprite2D.visible = true
-		$AnimatedSprite2D.visible = false
 	var health = parent.call("_get_player_health")
 	if health <= 2.5:
 		parent.call("_sprite_change", "PlayerHealth", "low_health")
