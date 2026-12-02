@@ -25,6 +25,7 @@ extends CharacterBody2D
 @onready var dashing: bool = false
 @onready var dash_time: float = false
 @onready var y_direction: float
+@onready var bounce_attack: bool = false
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -684,7 +685,16 @@ func _physics_process(delta: float) -> void:
 		if hitstop_time <= 0:
 			velocity = previous_velocity
 			hitstopped = false
-	if dashing and not hitstopped:
+	if bounce_attack:
+		velocity += get_gravity() * delta * 1.5
+		if is_on_floor():
+			velocity = Vector2(0, 0)
+			DASH_LOCK = false
+			DASH_MOVE = false
+			bounce_attack = false
+			dashing = false
+			INVINCIBLE = false
+	if dashing and not hitstopped and not bounce_attack:
 		if Autoloads.PLAYER_POSSESSING:
 			dashing = false
 			dash_time = 0
@@ -693,15 +703,24 @@ func _physics_process(delta: float) -> void:
 			DASH_LOCK = false
 			DASH_MOVE = false
 			velocity = Vector2(0, 0)
-		dash_time -= 0.1
-		if dash_time <= 0 and not hitstopped:
-			dashing = false
-			dash_time = 0
-			$PossessArea/PossessShape.disabled = true
-			INVINCIBLE = false
-			DASH_LOCK = false
-			DASH_MOVE = false
-			velocity = Vector2(0, 0)
+		else:
+			dash_time -= 0.1
+			if dash_time <= 0 and not hitstopped:
+				dashing = false
+				dash_time = 0
+				$PossessArea/PossessShape.disabled = true
+				INVINCIBLE = false
+				DASH_LOCK = false
+				DASH_MOVE = false
+				velocity = Vector2(0, 0)
+			else:
+				if is_on_floor():
+					position += Vector2(0, -1)
+					bounce_attack = true
+					dash_time = 0
+					ATTACK_COLLISION = true
+					$PossessArea/PossessShape.disabled = true
+					velocity = Vector2(200 * direction, -200)
 func _management():
 			if not TEXTURE_LOCK:
 				_animation_fix()
@@ -725,62 +744,6 @@ func _management():
 						@warning_ignore("integer_division")
 						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y - 0.5)
 						$DamageCollision/PlayerDamageCollision.position = Vector2(0, 0)
-func _tulto_dash():
-	DASH_LOCK = true
-	next_animation = "dash"
-	if direction < 0:
-		DASH_DIRECTION = -1
-	if direction > 0:
-		DASH_DIRECTION = 1
-	if direction == 0:
-		DASH_DIRECTION = 0
-	DASH_MOVE = true
-	INVINCIBLE = true
-	parent.call("_dash_recover", 0, true)
-	if DASH_DIRECTION == 0:
-		velocity.x = 0
-		$Sprite2D.flip_h = false
-		$Sprite2D.rotation_degrees = -90
-		if DASH_Y_CHANGE == 1:
-			$Sprite2D.rotation_degrees = 90
-			velocity.y = DASH_Y_CHANGE * stats.speed * 4
-		else:
-			velocity.y = DASH_Y_CHANGE * stats.speed * 4 / 1.5
-	else:
-		if DASH_Y_CHANGE != 0:
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_dash_diagonal.png")
-			if DASH_Y_CHANGE == 1:
-				$Sprite2D.flip_v = true
-				velocity.y = DASH_Y_CHANGE * stats.speed * 4 / 3
-		velocity.x = abs(stats.speed * 4 - abs(velocity.y)) * DASH_DIRECTION
-	if Input.is_action_pressed("ability") or Input.is_action_pressed("shift"):
-		ATTACK_COLLISION = true
-	else:
-		$PossessArea/PossessShape.disabled = false
-	if DASH_Y_CHANGE == 1 and is_on_floor():
-		position.y -= 10
-		velocity.y = -200
-		await get_tree().create_timer(0.01).timeout
-		INVINCIBLE_HOLD = true
-		ATTACK_COLLISION = true
-		_movement(6, DASH_DIRECTION, false)
-		$PossessArea/PossessShape.disabled = true
-		await get_tree().create_timer(0.1).timeout
-	else:
-		await get_tree().create_timer(0.25).timeout
-	$Sprite2D.flip_v = false
-	$Sprite2D.rotation_degrees = 0
-	DASH_Y_CHANGE = 0
-	if not INVINCIBLE_HOLD:
-		ATTACK_COLLISION = false
-		DASH_LOCK = false
-		INVINCIBLE = false
-		if not Autoloads.PLAYER_POSSESSING:
-			if not (DASH_Y_CHANGE and is_on_floor()): 
-				velocity.y = 0
-				velocity.x = 0
-	DASH_MOVE = false
-	$PossessArea/PossessShape.disabled = true
 func _tulto_dash_fixed():
 	hurt_animation = false
 	hurt_time = 0
@@ -804,12 +767,12 @@ func _tulto_dash_fixed():
 			velocity = Vector2(0, stats.speed * 2 * y_direction)
 			$PossessArea/PossessShape.disabled = false
 		else:
-			if y_direction < 0:
+			if y_direction > 0:
 				$AnimatedSprite2D.flip_v = true
-			dash_time = 2
+			dash_time = 1.5
 			dashing = true
 			next_animation = "dash_diagonal"
-			velocity = Vector2(stats.speed * 1.5 * direction, stats.speed * 1.5 * y_direction)
+			velocity = Vector2(stats.speed * 2 * direction, stats.speed * 2 * y_direction)
 			$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
 	if map_changable > 0:
@@ -830,9 +793,10 @@ func _process(_delta: float) -> void:
 		else:
 			parent.call("_sprite_change", "PlayerHealth", "high_health")
 	_dash_recover_process(1)
-	$AnimatedSprite2D.flip_h = $Sprite2D.flip_h
-	$AnimatedSprite2D.flip_v = $Sprite2D.flip_v
-	$AnimatedSprite2D.rotation = $Sprite2D.rotation
+	if not dashing:
+		$AnimatedSprite2D.flip_h = $Sprite2D.flip_h
+		$AnimatedSprite2D.flip_v = $Sprite2D.flip_v
+		$AnimatedSprite2D.rotation = $Sprite2D.rotation
 	if Autoloads.PLAYER_POSSESSING:
 		$PossessArea/PossessShape.disabled = true
 func _dash_recover_process(delta:float) -> void:
@@ -1081,10 +1045,26 @@ func _animation_fix():
 	match current_animation:
 		"hurt":
 			if not hurt_animation:
-				next_animation = "idle"
+				if not dashing:
+					next_animation = "idle"
+				else:
+					if not y_direction:
+						next_animation = "dash"
+					else:
+						if not direction:
+							next_animation = "dash_vertical"
+						else:
+							next_animation = "dash_diagonal"
 	if next_animation != "hurt" and hurt_animation:
 		next_animation = "hurt"
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
+	if area.is_in_group("player_damagable"):
+		previous_velocity = velocity
+		hitstop_time = 1
+		hitstopped = true
+
+
+func _on_attack_collision_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
 		previous_velocity = velocity
 		hitstop_time = 1
