@@ -798,11 +798,17 @@ func _tulto_dash_fixed():
 		if y_direction and not direction:
 			dash_time = 2
 			dashing = true
+			next_animation = "dash_vertical"
+			if y_direction < 0:
+				$AnimatedSprite2D.flip_v = true
 			velocity = Vector2(0, stats.speed * 2 * y_direction)
 			$PossessArea/PossessShape.disabled = false
 		else:
+			if y_direction < 0:
+				$AnimatedSprite2D.flip_v = true
 			dash_time = 2
 			dashing = true
+			next_animation = "dash_diagonal"
 			velocity = Vector2(stats.speed * 1.5 * direction, stats.speed * 1.5 * y_direction)
 			$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
@@ -1046,8 +1052,20 @@ func _animation_change():
 		"idle":
 			current_animation = "idle"
 			$AnimatedSprite2D.play("idle")
+		"dash_vertical":
+			current_animation = "dash_vertical"
+			$AnimatedSprite2D.play("dash_vertical")
+		"dash_diagonal":
+			current_animation = "dash_diagonal"
+			$AnimatedSprite2D.play("dash_diagonal")
 func _animation_fix():
 	match next_animation:
+		"dash_vertical":
+			if not dashing:
+				next_animation = "idle"
+		"dash_diagonal":
+			if not dashing:
+				next_animation = "idle"
 		"dash":
 			if not dashing:
 				next_animation = "idle"
@@ -1066,8 +1084,6 @@ func _animation_fix():
 				next_animation = "idle"
 	if next_animation != "hurt" and hurt_animation:
 		next_animation = "hurt"
-	if next_animation != "dash" and dashing:
-		next_animation = "dash"
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
 		previous_velocity = velocity
