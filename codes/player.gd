@@ -782,7 +782,8 @@ func _tulto_dash():
 	DASH_MOVE = false
 	$PossessArea/PossessShape.disabled = true
 func _tulto_dash_fixed():
-	print("dash start!")
+	hurt_animation = false
+	hurt_time = 0
 	parent.call_deferred("_dash_recover", 0, true)
 	DASH_LOCK = true
 	DASH_MOVE = true
@@ -800,9 +801,9 @@ func _tulto_dash_fixed():
 			velocity = Vector2(0, stats.speed * 2 * y_direction)
 			$PossessArea/PossessShape.disabled = false
 		else:
-			dash_time = 1.5
+			dash_time = 2
 			dashing = true
-			velocity = Vector2(stats.speed * 2 * direction, stats.speed * 2 * y_direction)
+			velocity = Vector2(stats.speed * 1.5 * direction, stats.speed * 1.5 * y_direction)
 			$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
 	if map_changable > 0:
@@ -1065,8 +1066,8 @@ func _animation_fix():
 				next_animation = "idle"
 	if next_animation != "hurt" and hurt_animation:
 		next_animation = "hurt"
-
-
+	if next_animation != "dash" and dashing:
+		next_animation = "dash"
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
 		previous_velocity = velocity
