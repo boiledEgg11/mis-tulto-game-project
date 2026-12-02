@@ -41,6 +41,9 @@ extends CharacterBody2D
 @onready var stunned: bool = false
 @onready var stun_time: float = 0
 @onready var sprite_change_counter: float = 0
+@onready var hitstopped: bool = false
+@onready var hitstop_time: float = 0
+@onready var previous_velocity: Vector2
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -219,6 +222,12 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
+		if hitstopped:
+			velocity = Vector2(0, 0)
+			hitstop_time -= 0.1
+			if hitstop_time <= 0:
+				velocity = previous_velocity
+				hitstopped = false
 		if $RayCast2D.is_colliding():
 			if stage == "move":
 				print("stopping") 
@@ -289,7 +298,7 @@ func _physics_process(delta: float) -> void:
 			if global_position.y < -300:
 				move_lock = false
 				_background_reside()
-		if defeated:
+		if defeated and not hitstopped:
 			Autoloads.tile_move[3] = -2
 			spinner_moving = true
 			match stage:
@@ -339,7 +348,7 @@ func _physics_process(delta: float) -> void:
 							parent.call_deferred("_erase")
 						else:
 							queue_free()
-		if not (returning or move_lock or in_background or background_return):
+		if not (returning or move_lock or in_background or background_return or hitstopped):
 			if position.y > 175:
 				queue_free()
 			POSSESSED = false
@@ -362,6 +371,20 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area:Node2D) -> void:
 	if not INVINCIBLE:
 		if not defeated:
+			previous_velocity = velocity
+			if area.is_in_group("player_attack"):
+				health -= area.get_meta("damage")
+				hitstop_time = area.get_meta("hitstop_time")
+				hitstopped = true
+			if area.is_in_group("player_possess_attack"):
+				if defeated:
+					possess_health -= area.get_meta("possess_damage")
+					hitstop_time = area.get_meta("hitstop_time")
+					hitstopped = true
+				else:
+					health -= area.get_meta("damage")
+					hitstop_time = area.get_meta("hitstop_time")
+					hitstopped = true
 			if area.is_in_group("player_damaging"):
 				health -= 1
 			if area.name == "PlayerProjectile":

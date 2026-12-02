@@ -84,6 +84,8 @@ extends CharacterBody2D
 @onready var attacking: float = 0
 @onready var hurt_animation: bool = false
 @onready var hurt_time: float = 0
+@onready var timer_temporary_invincibility: float = 0
+@onready var temporary_invincibility: bool = false
 func _gravity(multiplier: float, value: float):
 	velocity += get_gravity() * value * multiplier
 func _movement(value: float, facing: int, air: bool):
@@ -120,7 +122,7 @@ func _dash_hold_stop():
 		$AnimatedSprite2D.visible = true
 		$Sprite2D.visible = false
 func _health_process(DAMAGE, knockback, way) -> void:
-	if not INVINCIBLE:
+	if not (INVINCIBLE or temporary_invincibility):
 		if DAMAGE > 0:
 			hurt_animation = true
 			$AnimatedSprite2D.play("hurt")
@@ -146,6 +148,8 @@ func _shoot():
 	owner.add_child.call_deferred(SHOOT_BULLET)
 	SHOOT_BULLET.position = position
 func _big_slimy_ability():
+	$AttackCollision.set_meta("hitstop_time", 2)
+	$AttackCollision.set_meta("damage", 1)
 	INVINCIBLE = true
 	DASH_LOCK = true
 	CHARGE = 0
@@ -216,6 +220,11 @@ func _physics_process(delta: float) -> void:
 			INVINCIBLE = false
 			invincible_count = false
 			invincible_timer = 0
+	if temporary_invincibility:
+		timer_temporary_invincibility -= 0.1
+		if timer_temporary_invincibility <= 0:
+			temporary_invincibility = false
+			timer_temporary_invincibility = 0
 	if Input.is_action_just_pressed("7"):
 		print(Autoloads.POSSESS_AMOUNT)
 		print(POSSESS_END)
@@ -311,10 +320,10 @@ func _physics_process(delta: float) -> void:
 					_facing(direction)
 					if not is_on_floor():
 						stats.slide = 0
-						stats.damage_multiplier = -1.2
+						stats.damage_multiplier = -0.9
 					else:
 						stats.slide = 30
-						stats.damage_multiplier = -1
+						stats.damage_multiplier = -0.75
 					if not is_on_floor():
 						if Input.is_action_pressed("down"):
 							_gravity(2.5, delta)
@@ -665,7 +674,6 @@ func _physics_process(delta: float) -> void:
 			if not direction:
 				velocity.x = move_toward(velocity.x, 0, stats.slide)
 				direction = 0
-			print(y_direction)
 			if current_state == "normal":
 				if parent.call("_get_dash_recover_value") == 60 and (abs(direction) + abs(y_direction)) != 0:
 					if Input.is_action_just_pressed("space"): 
@@ -694,6 +702,7 @@ func _physics_process(delta: float) -> void:
 			bounce_attack = false
 			dashing = false
 			INVINCIBLE = false
+			ATTACK_COLLISION = false
 	if dashing and not hitstopped and not bounce_attack:
 		if Autoloads.PLAYER_POSSESSING:
 			dashing = false
@@ -714,13 +723,15 @@ func _physics_process(delta: float) -> void:
 				DASH_MOVE = false
 				velocity = Vector2(0, 0)
 			else:
-				if is_on_floor():
+				if is_on_floor() and y_direction > 0:
+					$AttackCollision.set_meta("hitstop_time", 0.3)
+					$AttackCollision.set_meta("damage", 1)
 					position += Vector2(0, -1)
 					bounce_attack = true
 					dash_time = 0
 					ATTACK_COLLISION = true
 					$PossessArea/PossessShape.disabled = true
-					velocity = Vector2(200 * direction, -200)
+					velocity = Vector2(300 * direction, -250)
 func _management():
 			if not TEXTURE_LOCK:
 				_animation_fix()
@@ -751,6 +762,9 @@ func _tulto_dash_fixed():
 	DASH_LOCK = true
 	DASH_MOVE = true
 	INVINCIBLE = true
+	$AttackCollision.set_meta("hitstop_time", 0.5)
+	$PossessArea.set_meta("possess_damage", 1)
+	$PossessArea.set_meta("damage", 1)
 	if direction and not y_direction:
 		dash_time = 2
 		dashing = true
@@ -965,8 +979,6 @@ func _raid(map, area):
 		"test_level_5":
 			fixed_camera = true
 			parent.call_deferred("_raid", "test_map_5", area)
-		_:
-			pass
 func _end_possess():
 	print("ending possess...")
 	rotation = 0
@@ -982,8 +994,8 @@ func _end_possess():
 	POSSESS_START = true
 	DASH_LOCK = false
 	stats = DEF_stats
-	await get_tree().create_timer(0.2).timeout
-	INVINCIBLE = false
+	invincible_timer = 1.2
+	invincible_count = true
 func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
@@ -1002,8 +1014,9 @@ func _animation_change():
 			current_animation = "dash"
 			$AnimatedSprite2D.play("dash")
 		"move":
-			current_animation = "move"
-			$AnimatedSprite2D.play("move")
+			if not current_animation == "fall":
+				current_animation = "move"
+				$AnimatedSprite2D.play("move")
 		"crouch":
 			current_animation = "crouch"
 			$AnimatedSprite2D.play("crouch")
@@ -1060,12 +1073,16 @@ func _animation_fix():
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
 		previous_velocity = velocity
-		hitstop_time = 1
+		if not INVINCIBLE:
+			timer_temporary_invincibility = 0.3
+			temporary_invincibility = true
+		hitstop_time = 0.3
 		hitstopped = true
-
-
 func _on_attack_collision_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
 		previous_velocity = velocity
-		hitstop_time = 1
+		if not INVINCIBLE:
+			timer_temporary_invincibility = 0.3
+			temporary_invincibility = true
+		hitstop_time = 0.3
 		hitstopped = true

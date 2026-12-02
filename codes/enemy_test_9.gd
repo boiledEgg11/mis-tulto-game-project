@@ -174,22 +174,24 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area:Node2D) -> void:
 	if not INVINCIBLE:
 		if not defeated:
+			previous_velocity = velocity
+			if area.is_in_group("player_attack"):
+				health -= area.get_meta("damage")
+				hitstop_time = area.get_meta("hitstop_time")
+				hitstopped = true
+			if area.is_in_group("player_possess_attack"):
+				if defeated or possessable:
+					possess_health -= area.get_meta("possess_damage")
+					hitstop_time = area.get_meta("hitstop_time")
+					hitstopped = true
+				else:
+					health -= area.get_meta("damage")
+					hitstop_time = area.get_meta("hitstop_time")
+					hitstopped = true
 			if area.is_in_group("player_damaging"):
 				health -= 1
 			if area.name == "PlayerProjectile":
 				health -= 1
-			if area.name == "AttackCollision":
-				health -= 1
-			if area.name == "ExtraAttack":
-				health -= 5
-		if area.name == "PossessArea":
-			if defeated or possessable:
-				possess_health -= 1
-			else:
-				health -= 1
-		previous_velocity = velocity
-		hitstop_time = 2
-		hitstopped = true
 		if area.global_position > global_position:
 			knockback = -1
 		else:
