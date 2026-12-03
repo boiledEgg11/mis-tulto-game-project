@@ -1,7 +1,7 @@
 extends CharacterBody2D
 @export var direction: int = -1
-@export var health: int = 1
-@export var possess_health: int = 1
+@export var health: float = 1
+@export var possess_health: float = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
 @export var POSSESSED: bool = false
@@ -16,6 +16,11 @@ extends CharacterBody2D
 @export var charge_type: String = "Normal"
 @onready var stunned: bool = false
 @onready var stun_time: float = 0
+@onready var hitstopped: bool = false
+@onready var hitstop_time: float = 0
+@onready var previous_velocity: Vector2
+@onready var queued_damage: float = 0
+@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -99,20 +104,29 @@ func _physics_process(delta: float) -> void:
 	for body in standing:
 		if not body.is_in_group("enemy7_cancel"):
 			parent.reparent(body)
-	if not standing:
-		if stats.individual != 5:
-			velocity += get_gravity() * delta * 1.5
 	if possess_health > 0:
-		if stunned:
-			$EnemyArea.remove_from_group("damage")
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal_stun.png")
-			stun_time -= 0.1
-			charge = 0
-			if stun_time < 0:
-				$EnemyArea.add_to_group("damage")
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal.png")
-				stunned = false
-				stun_time = 0
+		if hitstopped:
+			hitstop_time -= 0.1
+			if hitstop_time <= 0:
+				hitstopped = false
+				health -= queued_damage
+				possess_health -= queued_possess_damage
+				queued_damage = 0
+				queued_possess_damage = 0
+		if not hitstopped:
+			if stunned:
+				$EnemyArea.remove_from_group("damage")
+				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal_stun.png")
+				stun_time -= 0.1
+				charge = 0
+				if stun_time < 0:
+					$EnemyArea.add_to_group("damage")
+					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal.png")
+					stunned = false
+					stun_time = 0
+		if not standing:
+			if stats.individual != 5:
+				velocity += get_gravity() * delta * 1.5
 		if not stunned:
 			$Enemy7Laser/Line2D._attack_change(true)
 			if not CHARGE_LOCK:
@@ -136,16 +150,20 @@ func _physics_process(delta: float) -> void:
 			_possess_stop()
 func _on_enemy_area_area_entered(area) -> void:
 	if not INVINCIBLE:
+		if not hitstopped:
+			previous_velocity = velocity
+		if area.is_in_group("player_attack"):
+			if not hitstopped:
+				queued_damage += area.get_meta("damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
+		if area.is_in_group("player_possess_attack"):
+			if not hitstopped:
+				queued_possess_damage += area.get_meta("possess_damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
 		if area.is_in_group("player_damaging"):
 			health -= 1
-		if area.name == "PlayerProjectile":
-			health -= 1
-		if area.name == "AttackCollision":
-			health -= 1
-		if area.name == "ExtraAttack":
-			health -= 5
-		if area.name == "PossessArea":
-			possess_health -= 1
 func _possess_stop() -> void:
 	stunned = true
 	stun_time = 24

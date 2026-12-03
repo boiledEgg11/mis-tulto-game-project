@@ -14,6 +14,11 @@ extends CharacterBody2D
 @onready var stunned: bool = false
 @onready var stun_time: float = 0
 @onready var stun_jumping: bool = false
+@onready var hitstopped: bool = false
+@onready var hitstop_time: float = 0
+@onready var previous_velocity: Vector2
+@onready var queued_damage: float = 0
+@onready  var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 100,
 	"jump": -400,
@@ -184,17 +189,21 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 			direction *= -1
 func _on_enemy_area_area_entered(area) -> void:
 	if not INVINCIBLE:
-		if area.is_in_group("Autoloads.player_damaging"):
+		if not hitstopped:
+			previous_velocity = velocity
+		if area.is_in_group("player_attack"):
+			if not hitstopped:
+				queued_damage += area.get_meta("damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
+		if area.is_in_group("player_possess_attack"):
+			if not hitstopped:
+				queued_possess_damage += area.get_meta("possess_damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
+		if area.is_in_group("player_damaging"):
 			health -= 1
-		if area.name == "Autoloads.playerProjectile":
-			health -= 1
-			print("hit!")
-		if area.name == "AttackCollision":
-			health -= 1
-		if area.name == "ExtraAttack":
-			health -= 5
-		if area.name == "PossessArea":
-			possess_health -= 1
+		velocity = Vector2(0, 0)
 func _possess_stop() -> void:
 	velocity = Vector2(0, 0)
 	stunned = true

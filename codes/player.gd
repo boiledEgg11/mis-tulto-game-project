@@ -151,7 +151,7 @@ func _shoot():
 func _big_slimy_ability():
 	$AttackCollision.set_meta("player_hitstop_time", 2)
 	$AttackCollision.set_meta("hitstop_time", 2)
-	$AttackCollision.set_meta("damage", 1)
+	$AttackCollision.set_meta("damage", 2)
 	INVINCIBLE = true
 	DASH_LOCK = true
 	CHARGE = 0
