@@ -1,7 +1,7 @@
 extends CharacterBody2D
 @export var direction: int = -1
-@export var health: int = 1
-@export var possess_health: int = 1
+@export var health: float = 1
+@export var possess_health: float = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
 @export var POSSESSED: bool = false
@@ -18,6 +18,11 @@ extends CharacterBody2D
 @onready var current_sprite: String = "normal"
 @onready var attack_sprite_duration: float = 0
 @onready var attack_sprite_appear: bool = false
+@onready var hitstopped: bool = false
+@onready var hitstop_time: float = 0
+@onready var previous_velocity: Vector2
+@onready var queued_damage: float = 0
+@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 80,
 	"jump": -350,
@@ -70,7 +75,17 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
-		if attacking:
+		if hitstopped:
+			hitstop_time -= 0.1
+			velocity = Vector2(0, 0)
+			if hitstop_time <= 0:
+				hitstopped = false
+				velocity = previous_velocity
+				health -= queued_damage
+				possess_health -= queued_possess_damage
+				queued_damage = 0
+				queued_possess_damage = 0
+		if attacking and not hitstopped:
 			sprite_change += 0.1
 			charge += 0.1
 			if sprite_change > 2:
@@ -113,7 +128,7 @@ func _physics_process(delta: float) -> void:
 				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
 				stunned = false
 				stun_time = 0
-		if not stunned:
+		if not stunned and not hitstopped:
 			if $player_detection.is_colliding():
 				attacking = true
 			if $RayCast2D.is_colliding():
@@ -143,7 +158,7 @@ func _physics_process(delta: float) -> void:
 		if position.y > 175:
 			queue_free()
 		POSSESSED = false
-		if not is_on_floor():
+		if not is_on_floor() and not hitstopped:
 				velocity += get_gravity() * delta * 1.5
 	if possess_health == -1:
 		$Area2D/CollisionShape2D.disabled = true
@@ -157,7 +172,6 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	else:
 		if is_on_floor():
 			velocity.y = -300
-
 func _on_right_collision_check_body_entered(_body: Node2D) -> void:
 	if not attacking:
 		direction = -1
@@ -166,17 +180,21 @@ func _on_right_collision_check_body_entered(_body: Node2D) -> void:
 			velocity.y = -300
 func _on_enemy_area_area_entered(area) -> void:
 	if not INVINCIBLE:
-		if area.is_in_group("player_damaging") and area != $Area2D:
+		if not hitstopped:
+			previous_velocity = velocity
+		if area.is_in_group("player_attack"):
+			if not hitstopped:
+				queued_damage += area.get_meta("damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
+		if area.is_in_group("player_possess_attack"):
+			if not hitstopped:
+				queued_possess_damage += area.get_meta("possess_damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
+		if area.is_in_group("player_damaging"):
 			health -= 1
-		if area.name == "PlayerProjectile":
-			health -= 1
-		if area.name == "AttackCollision":
-			health -= 1
-		if area.name == "ExtraAttack":
-			health -= 5
-		if area.name == "PossessArea":
-			possess_health -= 1
-			player_colliding = area.get_parent()
+		velocity = Vector2(0, 0)
 func _possess_stop() -> void:
 	stunned = true
 	stun_time = 24

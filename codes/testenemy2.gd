@@ -1,7 +1,7 @@
 extends CharacterBody2D
 @export var direction: int = -1
-@export var health: int = 1
-@export var possess_health: int = 1
+@export var health: float = 1
+@export var possess_health: float = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
 @export var POSSESSED: bool = false
@@ -66,9 +66,15 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if possess_health > 0:
 		if hitstopped:
+			velocity = Vector2(0, 0)
 			hitstop_time -= 0.1
 			if hitstop_time <= 0:
+				velocity = previous_velocity
 				hitstopped = false
+				health -= queued_damage
+				possess_health -= queued_possess_damage
+				queued_damage = 0
+				queued_possess_damage = 0
 		if stunned:
 			$EnemyArea.remove_from_group("damage")
 			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
@@ -88,21 +94,22 @@ func _physics_process(delta: float) -> void:
 		if position.y > 175 and not POSSESSED:
 			queue_free()
 		POSSESSED = false
-		if not stunned:
-			if is_on_wall_only():
-				direction *= -1
-			if not is_on_floor():
-				velocity.x = direction * stats.air_speed
-			if is_on_floor():
-				charge += 1
-				velocity.x = 0
-				if charge > 30:
-					charge = 0
-					velocity.y = stats.jump
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
-		if not is_on_floor():
-				velocity += get_gravity() * delta * 1.5
+		if not hitstopped:
+			if not stunned:
+				if is_on_wall_only():
+					direction *= -1
+				if not is_on_floor():
+					velocity.x = direction * stats.air_speed
+				if is_on_floor():
+					charge += 1
+					velocity.x = 0
+					if charge > 30:
+						charge = 0
+						velocity.y = stats.jump
+			if not is_on_floor():
+					velocity += get_gravity() * delta * 1.5
 		if direction > 0:
 			$Sprite2D.flip_h = false
 		if direction < 0:
@@ -117,16 +124,21 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 		direction *= -1
 func _on_enemy_area_area_entered(area) -> void:
 	if not INVINCIBLE:
+		if not hitstopped:
+			previous_velocity = velocity
+		if area.is_in_group("player_attack"):
+			if not hitstopped:
+				queued_damage += area.get_meta("damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
+		if area.is_in_group("player_possess_attack"):
+			if not hitstopped:
+				queued_possess_damage += area.get_meta("possess_damage")
+			hitstop_time = area.get_meta("hitstop_time")
+			hitstopped = true
 		if area.is_in_group("player_damaging"):
 			health -= 1
-		if area.name == "PlayerProjectile":
-			health -= 1
-		if area.name == "AttackCollision":
-			health -= 1
-		if area.name == "ExtraAttack":
-			health -= 5
-		if area.name == "PossessArea":
-			possess_health -= 1
+		velocity = Vector2(0, 0)
 func _possess_stop() -> void:
 	stunned = true
 	stun_time = 24
