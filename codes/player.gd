@@ -141,6 +141,7 @@ func _health_process(DAMAGE, knockback, way) -> void:
 		await get_tree().create_timer(0.2).timeout
 		TEXTURE_LOCK = false
 func _death():
+	CROUCH = false
 	parent.call("_player_health", 10, true)
 	parent.call("_reset", Autoloads.LAST_LOADED)
 func _shoot():
@@ -148,6 +149,7 @@ func _shoot():
 	owner.add_child.call_deferred(SHOOT_BULLET)
 	SHOOT_BULLET.position = position
 func _big_slimy_ability():
+	$AttackCollision.set_meta("player_hitstop_time", 2)
 	$AttackCollision.set_meta("hitstop_time", 2)
 	$AttackCollision.set_meta("damage", 1)
 	INVINCIBLE = true
@@ -220,11 +222,6 @@ func _physics_process(delta: float) -> void:
 			INVINCIBLE = false
 			invincible_count = false
 			invincible_timer = 0
-	if temporary_invincibility:
-		timer_temporary_invincibility -= 0.1
-		if timer_temporary_invincibility <= 0:
-			temporary_invincibility = false
-			timer_temporary_invincibility = 0
 	if Input.is_action_just_pressed("7"):
 		print(Autoloads.POSSESS_AMOUNT)
 		print(POSSESS_END)
@@ -237,8 +234,6 @@ func _physics_process(delta: float) -> void:
 			INVINCIBLE = true
 			DASH_LOCK = true
 			ATTACK_COLLISION = true
-	if DASH_LOCK:
-		print("no recover!")
 	if KNOCKBACK_DURATION > 0:
 		KNOCKBACK_DURATION -= 0.1
 	if not TEXTURE_LOCK and not Autoloads.PLAYER_POSSESSING:
@@ -688,12 +683,15 @@ func _physics_process(delta: float) -> void:
 	if not Autoloads.PLAYER_POSSESSING:
 		_management()
 	if hitstopped:
+		temporary_invincibility = true
+		print(previous_velocity)
 		velocity = Vector2(0, 0)
 		hitstop_time -= 0.1
 		if hitstop_time <= 0:
+			temporary_invincibility = false
 			velocity = previous_velocity
 			hitstopped = false
-	if bounce_attack:
+	if bounce_attack and not hitstopped:
 		velocity += get_gravity() * delta * 1.5
 		if is_on_floor():
 			velocity = Vector2(0, 0)
@@ -724,7 +722,8 @@ func _physics_process(delta: float) -> void:
 				velocity = Vector2(0, 0)
 			else:
 				if is_on_floor() and y_direction > 0:
-					$AttackCollision.set_meta("hitstop_time", 0.3)
+					$AttackCollision.set_meta("player_hitstop_time", 0.5)
+					$AttackCollision.set_meta("hitstop_time", 0.5)
 					$AttackCollision.set_meta("damage", 1)
 					position += Vector2(0, -1)
 					bounce_attack = true
@@ -762,7 +761,8 @@ func _tulto_dash_fixed():
 	DASH_LOCK = true
 	DASH_MOVE = true
 	INVINCIBLE = true
-	$AttackCollision.set_meta("hitstop_time", 0.5)
+	$PossessArea.set_meta("player_hitstop_time", 0.3)
+	$PossessArea.set_meta("hitstop_time", 0.5)
 	$PossessArea.set_meta("possess_damage", 1)
 	$PossessArea.set_meta("damage", 1)
 	if direction and not y_direction:
@@ -1072,17 +1072,13 @@ func _animation_fix():
 		next_animation = "hurt"
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
-		previous_velocity = velocity
-		if not INVINCIBLE:
-			timer_temporary_invincibility = 0.3
-			temporary_invincibility = true
-		hitstop_time = 0.3
+		if not hitstopped:
+			previous_velocity = velocity
+		hitstop_time = $PossessArea.get_meta("player_hitstop_time")
 		hitstopped = true
 func _on_attack_collision_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
-		previous_velocity = velocity
-		if not INVINCIBLE:
-			timer_temporary_invincibility = 0.3
-			temporary_invincibility = true
-		hitstop_time = 0.3
+		if not hitstopped:
+			previous_velocity = velocity
+		hitstop_time = $AttackCollision.get_meta("player_hitstop_time")
 		hitstopped = true

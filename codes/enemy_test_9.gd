@@ -174,13 +174,15 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area:Node2D) -> void:
 	if not INVINCIBLE:
 		if not defeated:
-			previous_velocity = velocity
+			if not hitstopped:
+				previous_velocity = velocity
 			if area.is_in_group("player_attack"):
 				health -= area.get_meta("damage")
 				hitstop_time = area.get_meta("hitstop_time")
 				hitstopped = true
 			if area.is_in_group("player_possess_attack"):
-				if defeated or possessable:
+				if defeated or possessable or stunned:
+					_possess_start()
 					possess_health -= area.get_meta("possess_damage")
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
@@ -189,8 +191,6 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 			if area.is_in_group("player_damaging"):
-				health -= 1
-			if area.name == "PlayerProjectile":
 				health -= 1
 		if area.global_position > global_position:
 			knockback = -1
@@ -209,6 +209,8 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 func _possess_stop() -> void:
 	print("possess stop")
 	defeated = true
+	stunned = true
+	possessable = true
 	POSSESSED = false
 	global_position = Autoloads.player.global_position
 	if is_instance_valid(parent):
@@ -218,10 +220,9 @@ func _possess_stop() -> void:
 	possess_health = 1
 	velocity.y = -100
 	velocity.x = 0
-	health = 1
+	health = 0
 	$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
 	$Sprite2D.visible = true
-	defeated = true
 	$EnemyArea.remove_from_group("damage")
 	INVINCIBLE = true
 	INVINCIBLE_COUNT = true
