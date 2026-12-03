@@ -2,7 +2,7 @@ extends CharacterBody2D
 @export var direction: int = -1
 @export var health: float = 10
 @onready var max_health: float = 10
-@export var possess_health: int = 1
+@export var possess_health: float = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
 @export var POSSESSED: bool = false
@@ -34,6 +34,8 @@ extends CharacterBody2D
 @onready var hitstop_time: float = 0
 @onready var hitstopped: bool = false
 @onready var previous_velocity: Vector2
+@onready var queued_damage: float = 0
+@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -91,10 +93,6 @@ func _physics_process(delta: float) -> void:
 			_:
 				position = Vector2i(0, 0)
 		START = false
-	if hitstopped:
-		hitstop_time -= 0.1
-		if hitstop_time <= 0:
-			hitstopped = false
 	move_and_slide()
 	if possess_health > 0:
 		if defeated and not stunned:
@@ -113,8 +111,19 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2(0, 0)
 			hitstop_time -= 0.1
 			if hitstop_time <= 0:
+				health -= queued_damage
+				possess_health -= queued_possess_damage
 				velocity = previous_velocity
 				hitstopped = false
+				if defeated:
+					defeat_time -= queued_damage * 6
+				if health <= 0 and not defeated:
+					defeated = true
+					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
+					velocity = Vector2(300 * knockback, -500)
+					$EnemyArea.remove_from_group("damage")
+				queued_damage = 0
+				queued_possess_damage = 0
 		if not stunned and not hitstopped:
 			if not attacking or not charge_attack:
 				cooldown += 0.1
@@ -178,17 +187,17 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 				previous_velocity = velocity
 			if area.is_in_group("player_attack"):
 				if not hitstopped:
-					health -= area.get_meta("damage")
+					queued_damage += area.get_meta("damage")
 				hitstop_time = area.get_meta("hitstop_time")
 				hitstopped = true
 			if area.is_in_group("player_possess_attack"):
 				if defeated or possessable or stunned:
-					possess_health -= area.get_meta("possess_damage")
+					queued_possess_damage += area.get_meta("possess_damage")
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 				else:
 					if not hitstopped:
-						health -= area.get_meta("damage")
+						queued_damage += area.get_meta("damage")
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 			if area.is_in_group("player_damaging"):
@@ -197,16 +206,6 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			knockback = -1
 		else:
 			knockback = 1
-		if defeated:
-			if area.name == "ExtraAttack":
-				defeat_time += 30
-			else:
-				defeat_time += 6
-		if health <= 0 and not defeated:
-			defeated = true
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
-			velocity = Vector2(300 * knockback, -500)
-			$EnemyArea.remove_from_group("damage")
 func _possess_stop() -> void:
 	defeated = true
 	stunned = true

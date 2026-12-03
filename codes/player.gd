@@ -762,7 +762,7 @@ func _tulto_dash_fixed():
 	DASH_MOVE = true
 	INVINCIBLE = true
 	$PossessArea.set_meta("player_hitstop_time", 0.3)
-	$PossessArea.set_meta("hitstop_time", 0.5)
+	$PossessArea.set_meta("hitstop_time", 0.3)
 	$PossessArea.set_meta("possess_damage", 1)
 	$PossessArea.set_meta("damage", 1)
 	if direction and not y_direction:
@@ -1004,7 +1004,6 @@ func _load_possess_movement():
 	current_state = "load_possess"
 	velocity = Vector2(0, -300)
 	animation_lock = true
-	
 func _attack_knockback(enemy: Node, multiplier: Vector2):
 	if enemy.global_position > global_position:
 		velocity = Vector2(-100,-100) * multiplier

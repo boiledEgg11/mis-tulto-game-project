@@ -16,6 +16,11 @@ extends CharacterBody2D
 @onready var possess_maintain_timer: float = 0
 @onready var stunned: bool = false
 @onready var stun_time: float = 0
+@onready var hitstopped: bool = false
+@onready var hitstop_time: float = 0
+@onready var previous_velocity: Vector2
+@onready var queued_damage: float = 0
+@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 80,
 	"jump": -350,
@@ -60,6 +65,10 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
+		if hitstopped:
+			hitstop_time -= 0.1
+			if hitstop_time <= 0:
+				hitstopped = false
 		if stunned:
 			$EnemyArea.remove_from_group("damage")
 			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_bouncy_stun.png")

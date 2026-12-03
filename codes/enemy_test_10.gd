@@ -374,7 +374,8 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			if not hitstopped:
 				previous_velocity = velocity
 			if area.is_in_group("player_attack"):
-				health -= area.get_meta("damage")
+				if not hitstopped:
+					health -= area.get_meta("damage")
 				hitstop_time = area.get_meta("hitstop_time")
 				hitstopped = true
 			if area.is_in_group("player_possess_attack"):
@@ -383,7 +384,8 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 				else:
-					health -= area.get_meta("damage")
+					if not hitstopped:
+						health -= area.get_meta("damage")
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 			if area.is_in_group("player_damaging"):
