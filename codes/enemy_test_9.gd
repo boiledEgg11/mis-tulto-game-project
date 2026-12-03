@@ -177,17 +177,18 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			if not hitstopped:
 				previous_velocity = velocity
 			if area.is_in_group("player_attack"):
-				health -= area.get_meta("damage")
+				if not hitstopped:
+					health -= area.get_meta("damage")
 				hitstop_time = area.get_meta("hitstop_time")
 				hitstopped = true
 			if area.is_in_group("player_possess_attack"):
 				if defeated or possessable or stunned:
-					_possess_start()
 					possess_health -= area.get_meta("possess_damage")
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 				else:
-					health -= area.get_meta("damage")
+					if not hitstopped:
+						health -= area.get_meta("damage")
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 			if area.is_in_group("player_damaging"):
@@ -207,7 +208,6 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			velocity = Vector2(300 * knockback, -500)
 			$EnemyArea.remove_from_group("damage")
 func _possess_stop() -> void:
-	print("possess stop")
 	defeated = true
 	stunned = true
 	possessable = true

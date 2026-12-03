@@ -798,7 +798,7 @@ func _process(_delta: float) -> void:
 			parent.call("_sprite_change", "DashRecover", "charge_dash")
 		else:
 			parent.call("_sprite_change", "DashRecover", "normal")
-	var health = parent.call("_get_player_health")
+	health = parent.call("_get_player_health")
 	if health <= 2.5:
 		parent.call("_sprite_change", "PlayerHealth", "low_health")
 	else:
@@ -999,10 +999,12 @@ func _end_possess():
 func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
+	$PossessArea.set_meta("possess_damage", 1)
 	next_animation = "fall"
 	current_state = "load_possess"
 	velocity = Vector2(0, -300)
 	animation_lock = true
+	
 func _attack_knockback(enemy: Node, multiplier: Vector2):
 	if enemy.global_position > global_position:
 		velocity = Vector2(-100,-100) * multiplier
