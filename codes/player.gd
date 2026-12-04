@@ -87,6 +87,7 @@ extends CharacterBody2D
 @onready var timer_temporary_invincibility: float = 0
 @onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
+@export var healthbar: Control
 func _gravity(multiplier: float, value: float):
 	velocity += get_gravity() * value * multiplier
 func _movement(value: float, facing: int, air: bool):
@@ -139,11 +140,14 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 				KNOCKBACK_DURATION = 2
 				print("knockbacked!")
 			queued_damage = DAMAGE * stats.damage_multiplier
+			healthbar.call_deferred("_health_loss", queued_damage)
 		INVINCIBLE = true
 		invincible_timer = 7.5
 		invincible_count = true
 		await get_tree().create_timer(0.2).timeout
 		TEXTURE_LOCK = false
+func _queued_damage():
+	return queued_damage
 func _death():
 	CROUCH = false
 	parent.call("_player_health", 10, true)
@@ -688,7 +692,6 @@ func _physics_process(delta: float) -> void:
 		_management()
 	if hitstopped:
 		temporary_invincibility = true
-		print(previous_velocity)
 		velocity = Vector2(0, 0)
 		hitstop_time -= 0.1
 		if hitstop_time <= 0:
@@ -697,6 +700,7 @@ func _physics_process(delta: float) -> void:
 			velocity = previous_velocity
 			parent.call_deferred("_player_health", queued_damage, false)
 			queued_damage = 0
+			healthbar.call_deferred("_health_loss", 0)
 	if bounce_attack and not hitstopped:
 		velocity += get_gravity() * delta * 1.5
 		if is_on_floor():
