@@ -44,6 +44,8 @@ extends CharacterBody2D
 @onready var hitstopped: bool = false
 @onready var hitstop_time: float = 0
 @onready var previous_velocity: Vector2
+@onready var queued_damage: float = 0
+@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -228,76 +230,95 @@ func _physics_process(delta: float) -> void:
 			if hitstop_time <= 0:
 				velocity = previous_velocity
 				hitstopped = false
-		if $RayCast2D.is_colliding():
-			if stage == "move":
-				print("stopping") 
-				direction *= -1
-				stage = "landing"
-				charge = 0
-				velocity.x = 0
-		if attack_charging:
-			projectile_cooldown += 0.1
-			cooldown += 0.1
-			if projectile_cooldown >= 0.4 and cooldown < 12:
-				projectile_cooldown = 0
-				_projectile_summon()
-			if cooldown > 18:
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png")
-				_attack_end()
-				cooldown = 0
-				attack_charging = false
-		if background_return:
-			velocity.y = move_toward(velocity.y, -300, 12)
-			if global_position.y < -300:
-				background_return = false
-				_end_background_attack()
-		if move_lock:
-			Autoloads.tile_move[3] = -3.5
-			spinner_moving = true
-		if returning:
-			Autoloads.tile_move[3] = 2.5
-			spinner_moving = true
-		if in_background:
-			if global_position.y > -58:
-				velocity.y = move_toward(velocity.y, 0, 30)
-			sprite_timer += 0.1
-			if sprite_timer > sprite_change_counter and charge > 6:
-				if not attack_charging:
-					sprite_change_counter -= 0.4
-					print(stage)
-					if stage == "attacking":
-						print("currently attacking")
-						$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting_charge.png")
-						stage = "attacking_2"
-					else:
-						if stage == "attacking_2":
-							$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png")
-							stage = "attacking"
+				health -= queued_damage
+				possess_health -= queued_possess_damage
+				queued_damage = 0
+				queued_possess_damage = 0
+				if health <= 10:
+					if not low_health:
+						_background_attack()
+						stage = "attacking"
+					low_health = true
+				if health <= 0 and not defeated:
+					defeated = true
+					velocity = Vector2(0, 100)
+					set_collision_mask_value(1, false)
+					set_collision_mask_value(2, false)
+					set_collision_layer_value(6, false)
+					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot.png")
+					stage = "defeat"
+					$EnemyArea.remove_from_group("damage")
+		if not hitstopped:
+			if $RayCast2D.is_colliding():
+				if stage == "move":
+					print("stopping") 
+					direction *= -1
+					stage = "landing"
+					charge = 0
+					velocity.x = 0
+			if attack_charging:
+				projectile_cooldown += 0.1
+				cooldown += 0.1
+				if projectile_cooldown >= 0.4 and cooldown < 12:
+					projectile_cooldown = 0
+					_projectile_summon()
+				if cooldown > 18:
+					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png")
+					_attack_end()
+					cooldown = 0
+					attack_charging = false
+			if background_return:
+				velocity.y = move_toward(velocity.y, -300, 12)
+				if global_position.y < -300:
+					background_return = false
+					_end_background_attack()
+			if move_lock:
+				Autoloads.tile_move[3] = -3.5
+				spinner_moving = true
+			if returning:
+				Autoloads.tile_move[3] = 2.5
+				spinner_moving = true
+			if in_background:
+				if global_position.y > -58:
+					velocity.y = move_toward(velocity.y, 0, 30)
+				sprite_timer += 0.1
+				if sprite_timer > sprite_change_counter and charge > 6:
+					if not attack_charging:
+						sprite_change_counter -= 0.4
+						print(stage)
+						if stage == "attacking":
+							print("currently attacking")
+							$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting_charge.png")
+							stage = "attacking_2"
 						else:
-							print(stage)
-							stage = "attacking"
-					sprite_timer = 0
-			charge += 0.1
-			if charge > 49:
-				charge = 0
-				cooldown = 0
-				sprite_change_counter = 0
-				_charge_attack()
-		if returning:
-			velocity.y = move_toward(velocity.y, 300, 12)
-			if global_position.y > 0:
-				move_lock = false
-				spinner_moving = false
-				returning = false
-				set_collision_mask_value(1, true)
-				set_collision_mask_value(2, true)
-				set_collision_layer_value(6, true)
-				Autoloads.tile_move[3] = 0
-		if move_lock:
-			velocity.y = move_toward(velocity.y, -300, 12)
-			if global_position.y < -300:
-				move_lock = false
-				_background_reside()
+							if stage == "attacking_2":
+								$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png")
+								stage = "attacking"
+							else:
+								print(stage)
+								stage = "attacking"
+						sprite_timer = 0
+				charge += 0.1
+				if charge > 49:
+					charge = 0
+					cooldown = 0
+					sprite_change_counter = 0
+					_charge_attack()
+			if returning:
+				velocity.y = move_toward(velocity.y, 300, 12)
+				if global_position.y > 0:
+					move_lock = false
+					spinner_moving = false
+					returning = false
+					set_collision_mask_value(1, true)
+					set_collision_mask_value(2, true)
+					set_collision_layer_value(6, true)
+					Autoloads.tile_move[3] = 0
+			if move_lock:
+				velocity.y = move_toward(velocity.y, -300, 12)
+				if global_position.y < -300:
+					move_lock = false
+					_background_reside()
 		if defeated and not hitstopped:
 			Autoloads.tile_move[3] = -2
 			spinner_moving = true
@@ -375,39 +396,20 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 				previous_velocity = velocity
 			if area.is_in_group("player_attack"):
 				if not hitstopped:
-					health -= area.get_meta("damage")
+					queued_damage += area.get_meta("damage")
 				hitstop_time = area.get_meta("hitstop_time")
 				hitstopped = true
 			if area.is_in_group("player_possess_attack"):
-				if defeated:
-					possess_health -= area.get_meta("possess_damage")
-					hitstop_time = area.get_meta("hitstop_time")
-					hitstopped = true
-				else:
 					if not hitstopped:
-						health -= area.get_meta("damage")
+						queued_damage += area.get_meta("damage")
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 			if area.is_in_group("player_damaging"):
 				health -= 1
-		if health <= 10:
-			if not low_health:
-				_background_attack()
-				stage = "attacking"
-			low_health = true
 		if area.global_position > global_position:
 			knockback = -1
 		else:
 			knockback = 1
-		if health <= 0 and not defeated:
-			defeated = true
-			velocity = Vector2(0, 100)
-			set_collision_mask_value(1, false)
-			set_collision_mask_value(2, false)
-			set_collision_layer_value(6, false)
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot.png")
-			stage = "defeat"
-			$EnemyArea.remove_from_group("damage")
 func _possess_stop() -> void:
 	defeated = true
 	POSSESSED = false

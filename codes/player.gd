@@ -121,8 +121,11 @@ func _dash_hold_stop():
 		INVINCIBLE = false
 		$AnimatedSprite2D.visible = true
 		$Sprite2D.visible = false
-func _health_process(DAMAGE, knockback, way) -> void:
+func _health_process(DAMAGE:float, knockback: bool, way: float, inflicted_hitstop: float) -> void:
 	if not (INVINCIBLE or temporary_invincibility):
+		if inflicted_hitstop > 0:
+			hitstop_time = inflicted_hitstop
+			hitstopped = true
 		if DAMAGE > 0:
 			hurt_animation = true
 			$AnimatedSprite2D.play("hurt")
@@ -837,11 +840,8 @@ func _on_damage_collision_area_entered(area) -> void:
 				knockback = -1
 			else:
 				knockback = 1
-			if area.is_in_group("damage_2"):
-				INVINCIBLE = false
-				_health_process(5, true, knockback)
-			else:
-				_health_process(1, true, knockback)
+			INVINCIBLE = false
+			_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hitstop_time"))
 			print("damaged!")
 	if area.is_in_group("background_attack"):
 		_background_calculations()
