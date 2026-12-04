@@ -178,7 +178,7 @@ func _on_right_collision_check_body_entered(_body: Node2D) -> void:
 	else:
 		if is_on_floor():
 			velocity.y = -300
-func _on_enemy_area_area_entered(area) -> void:
+func _on_enemy_area_area_entered(area: Node2D) -> void:
 	if not INVINCIBLE:
 		if not hitstopped:
 			previous_velocity = velocity
@@ -193,7 +193,15 @@ func _on_enemy_area_area_entered(area) -> void:
 			hitstop_time = area.get_meta("hitstop_time")
 			hitstopped = true
 		if area.is_in_group("player_damaging"):
-			health -= 1
+			if area.has_meta("parent"):
+				if parent == self:
+					hitstop_time = area.get_meta("hit_lag")
+					hitstopped = true
+					queued_damage += area.get_meta("damage")
+			else:
+				hitstop_time = area.get_meta("hit_lag")
+				hitstopped = true
+				queued_damage += area.get_meta("damage")
 		velocity = Vector2(0, 0)
 func _possess_stop() -> void:
 	stunned = true

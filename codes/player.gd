@@ -122,7 +122,7 @@ func _dash_hold_stop():
 		INVINCIBLE = false
 		$AnimatedSprite2D.visible = true
 		$Sprite2D.visible = false
-func _health_process(DAMAGE:float, knockback: bool, way: float, inflicted_hitstop: float, knockback_direction: Vector2) -> void:
+func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitstop: float, knockback_direction: Vector2) -> void:
 	if not (INVINCIBLE or temporary_invincibility):
 		if not hitstopped:
 			previous_velocity = velocity
@@ -834,7 +834,7 @@ func _on_crouch_exit_test_area_body_exited(body) -> void:
 func _on_crouch_test_area_body_entered(body) -> void:
 	if body.is_in_group("tile"):
 		CROUCH_BLOCK = true
-func _on_damage_collision_area_entered(area) -> void:
+func _on_damage_collision_area_entered(area: Node2D) -> void:
 	if area.is_in_group("damage"):
 		var knockback: int
 		ENEMY_COLLISION = true
@@ -844,7 +844,10 @@ func _on_damage_collision_area_entered(area) -> void:
 			else:
 				knockback = 1
 			INVINCIBLE = false
-			_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200))
+			if area.has_meta("knockback_multiplier"):
+				_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200) * area.get_meta("knockback_multiplier"))
+			else:
+				_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200))
 			print("damaged!")
 	if area.is_in_group("background_attack"):
 		_background_calculations()

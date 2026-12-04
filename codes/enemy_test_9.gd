@@ -152,6 +152,7 @@ func _physics_process(delta: float) -> void:
 					attacking = false
 					attack_time = 0
 					drop = true
+					$EnemyArea.set_meta("knockback_multiplier", Vector2(0.25, -2))
 					$EnemyArea.set_meta("hit_lag", 1)
 					$EnemyArea.set_meta("damage", 2)
 			if not (defeated or attacking or drop or waiting or charge_attack ):
@@ -189,7 +190,7 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 				previous_velocity = velocity
 			if area.is_in_group("player_attack"):
 				if not hitstopped:
-					queued_damage += area.get_meta("damage")
+					queued_damage += area.get_meta("damage") * 0.8
 				hitstop_time = area.get_meta("hitstop_time")
 				hitstopped = true
 			if area.is_in_group("player_possess_attack"):
@@ -199,11 +200,13 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 					hitstopped = true
 				else:
 					if not hitstopped:
-						queued_damage += area.get_meta("damage")
+						queued_damage += area.get_meta("damage") * 0.8 
 					hitstop_time = area.get_meta("hitstop_time")
 					hitstopped = true
 			if area.is_in_group("player_damaging"):
-				health -= 1
+				hitstop_time = area.get_meta("hit_lag")
+				hitstopped = true
+				queued_damage += area.get_meta("damage") * 0.5
 		if area.global_position > global_position:
 			knockback = -1
 		else:
@@ -275,6 +278,7 @@ func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 			call_deferred("_stomp_attack", velocity.x)
 		if drop:
 			drop = false
+			$EnemyArea.set_meta("knockback_multiplier", Vector2(1, 1))
 			$EnemyArea.set_meta("hit_lag", 0.3)
 			$EnemyArea.set_meta("damage", 1)
 			call_deferred("_huge_stomp", velocity.x)
