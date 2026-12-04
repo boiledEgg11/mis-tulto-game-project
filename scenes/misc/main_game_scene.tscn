@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" uid="uid://ch0b75j42ipbv" path="res://assets/sprites/health_bar_border_player_low.png" id="30_4ay60"]
 [ext_resource type="FontFile" uid="uid://cgwdomnq3h6s2" path="res://assets/sprites/Mistultotest.ttf" id="31_1gm6l"]
 [ext_resource type="Texture2D" uid="uid://p5b0tf0malmn" path="res://assets/sprites/health_bar_base.png" id="31_024cb"]
+[ext_resource type="Script" uid="uid://8efb4j62k03y" path="res://codes/player_health.gd" id="32_6g6um"]
 [ext_resource type="Script" uid="uid://b45l2nto7dmhc" path="res://codes/text_box_main.gd" id="33_2uhwa"]
 [ext_resource type="Texture2D" uid="uid://cmngw7almf3bp" path="res://assets/sprites/ability_bar_border_player_charging.png" id="33_4ay60"]
 [ext_resource type="Texture2D" uid="uid://bpv4sritnurrv" path="res://assets/sprites/textbox_ui.png" id="34_mqlpm"]
@@ -46,7 +47,10 @@
 [ext_resource type="Texture2D" uid="uid://dousl5g0sl2aj" path="res://assets/sprites/player_move.png" id="41_wla53"]
 [ext_resource type="Texture2D" uid="uid://q2xiqq3jrf1v" path="res://assets/placeholders/placeholder_player_indicator.png" id="42_241n0"]
 [ext_resource type="Texture2D" uid="uid://2mcw6c75a0qw" path="res://assets/sprites/player_fall.png" id="42_crrov"]
+[ext_resource type="Texture2D" uid="uid://boh830lhsike5" path="res://assets/sprites/player_dash.png" id="42_hq71a"]
+[ext_resource type="Texture2D" uid="uid://du48dsldqf7fu" path="res://assets/sprites/player_dash_diagonal.png" id="43_3kghw"]
 [ext_resource type="Script" uid="uid://bb5icce710kjn" path="res://codes/collision_shape_2d.gd" id="43_clpeo"]
+[ext_resource type="Texture2D" uid="uid://b82704dwmt7im" path="res://assets/sprites/player_dash_vertical.png" id="44_6g6um"]
 [ext_resource type="Texture2D" uid="uid://by0xtcu6q3j2l" path="res://assets/placeholders/placeholder_player.png" id="44_8r1ph"]
 [ext_resource type="Texture2D" uid="uid://cs8xk0ud1nj5h" path="res://assets/placeholders/placeholder_explosion.png" id="45_d30cp"]
 
@@ -1947,6 +1951,9 @@ cache/0/36/0/underline_position = 5.375
 cache/0/36/0/underline_thickness = 1.796875
 cache/0/36/0/scale = 1.0
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_3kghw"]
+load_path = "res://.godot/imported/health_bar_base.png-8d7a97e24560d90b9659487f6360a54b.ctex"
+
 [sub_resource type="InputEventKey" id="InputEventKey_wt704"]
 device = -1
 keycode = 90
@@ -1970,6 +1977,54 @@ region = Rect2(32, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_ebxd8"]
 atlas = ExtResource("38_64an7")
 region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r78fe"]
+atlas = ExtResource("42_hq71a")
+region = Rect2(0, 0, 26, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sn6l0"]
+atlas = ExtResource("42_hq71a")
+region = Rect2(26, 0, 26, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1nnau"]
+atlas = ExtResource("42_hq71a")
+region = Rect2(52, 0, 26, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_58ltx"]
+atlas = ExtResource("42_hq71a")
+region = Rect2(78, 0, 26, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_brrle"]
+atlas = ExtResource("42_hq71a")
+region = Rect2(104, 0, 26, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xahqq"]
+atlas = ExtResource("42_hq71a")
+region = Rect2(130, 0, 26, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gtqlg"]
+atlas = ExtResource("42_hq71a")
+region = Rect2(104, 0, 26, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oxea4"]
+atlas = ExtResource("43_3kghw")
+region = Rect2(0, 0, 22, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s2p5w"]
+atlas = ExtResource("43_3kghw")
+region = Rect2(22, 0, 22, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wcx5q"]
+atlas = ExtResource("44_6g6um")
+region = Rect2(0, 0, 23, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mit1"]
+atlas = ExtResource("44_6g6um")
+region = Rect2(23, 0, 23, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4g5f"]
+atlas = ExtResource("44_6g6um")
+region = Rect2(46, 0, 23, 22)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hq71a"]
 atlas = ExtResource("42_crrov")
@@ -2066,9 +2121,55 @@ animations = [{
 "name": &"crouch",
 "speed": 2.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r78fe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sn6l0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1nnau")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_58ltx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_brrle")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xahqq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gtqlg")
+}],
 "loop": 1,
 "name": &"dash",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oxea4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s2p5w")
+}],
+"loop": 1,
+"name": &"dash_diagonal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wcx5q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3mit1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4g5f")
+}],
+"loop": 1,
+"name": &"dash_vertical",
 "speed": 5.0
 }, {
 "frames": [{
@@ -2203,6 +2304,7 @@ position_smoothing_speed = 25.0
 
 [node name="Control" type="Control" parent="Node2D2/Camera2D" unique_id=894299069]
 process_mode = 3
+visible = false
 z_index = 4
 z_as_relative = false
 layout_mode = 3
@@ -2448,12 +2550,14 @@ vertical = true
 [node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer" unique_id=70873337]
 layout_mode = 2
 max_value = 10.0
-value = 5.0
+step = 0.01
+value = 10.0
 texture_under = ExtResource("29_crrov")
 texture_over = ExtResource("30_4ay60")
 texture_progress = ExtResource("31_024cb")
 tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
 tint_progress = Color(1, 0.3567974, 0.3146116, 1)
+script = ExtResource("32_6g6um")
 
 [node name="Label" type="Label" parent="Node2D2/Camera2D/BoxContainer/PlayerHealth" unique_id=1454425555]
 clip_contents = true
@@ -2467,6 +2571,19 @@ theme_override_constants/shadow_outline_size = 0
 theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 24
 text = "HP"
+
+[node name="HeathLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer/PlayerHealth" unique_id=1739441153]
+z_index = 4
+layout_mode = 0
+offset_right = 85.0
+offset_bottom = 12.0
+max_value = 10.0
+step = 0.01
+value = 1.0
+fill_mode = 1
+texture_progress = SubResource("CompressedTexture2D_3kghw")
+tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
+tint_progress = Color(0.71881014, 0.56567717, 0.5273015, 1)
 
 [node name="DashRecover" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer" unique_id=1347781942]
 layout_mode = 2
@@ -2493,6 +2610,7 @@ theme_override_font_sizes/font_size = 12
 text = "abilit"
 
 [node name="TextBox" type="Control" parent="Node2D2/Camera2D" unique_id=29907146]
+visible = false
 z_index = 6
 layout_mode = 3
 anchors_preset = 0
@@ -2562,7 +2680,7 @@ parent = NodePath("..")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=138163576]
 sprite_frames = SubResource("SpriteFrames_flsbt")
-animation = &"dash"
+animation = &"dash_diagonal"
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=455612914]
 texture = ExtResource("42_241n0")
@@ -2581,6 +2699,7 @@ debug_color = Color(0, 0.6509804, 0.07450981, 1)
 script = ExtResource("43_clpeo")
 
 [node name="Sprite2D" type="Sprite2D" parent="Node2D2/Player" unique_id=59755674]
+visible = false
 texture = ExtResource("44_8r1ph")
 
 [node name="CrouchTestArea" type="Area2D" parent="Node2D2/Player" unique_id=2024700752]
@@ -2597,25 +2716,33 @@ collision_mask = 81
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D2/Player/CrouchExitTestArea" unique_id=401028110]
 shape = SubResource("RectangleShape2D_expbb")
 
-[node name="AttackCollision" type="Area2D" parent="Node2D2/Player" unique_id=1783189583]
+[node name="AttackCollision" type="Area2D" parent="Node2D2/Player" unique_id=1783189583 groups=["player_attack"]]
 collision_layer = 8
 collision_mask = 8
+metadata/damage = 0.0
+metadata/hitstop_time = 0.0
+metadata/player_hitstop_time = 0.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D2/Player/AttackCollision" unique_id=20180108]
 shape = SubResource("RectangleShape2D_k3t84")
 debug_color = Color(0.42352942, 0, 0.6039216, 0.5882353)
 
-[node name="PossessArea" type="Area2D" parent="Node2D2/Player" unique_id=1823736565]
+[node name="PossessArea" type="Area2D" parent="Node2D2/Player" unique_id=1823736565 groups=["player_possess_attack"]]
 collision_layer = 8
 collision_mask = 8
+metadata/damage = 0.0
+metadata/possess_damage = 0.0
+metadata/hitstop_time = 0.0
+metadata/player_hitstop_time = 0.0
 
 [node name="PossessShape" type="CollisionShape2D" parent="Node2D2/Player/PossessArea" unique_id=684364836]
 shape = SubResource("RectangleShape2D_5l3b4")
 debug_color = Color(3.465414e-06, 0.6276734, 0.50268704, 0.41960785)
 
-[node name="ExtraAttack" type="Area2D" parent="Node2D2/Player" unique_id=997712189 groups=["tile_break"]]
+[node name="ExtraAttack" type="Area2D" parent="Node2D2/Player" unique_id=997712189 groups=["player_attack", "tile_break"]]
 collision_layer = 8
 collision_mask = 9
+metadata/damage = 0.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D2/Player/ExtraAttack" unique_id=1536021881]
 shape = SubResource("CircleShape2D_bjvff")
@@ -2668,6 +2795,7 @@ shape = SubResource("RectangleShape2D_1ys7u")
 [connection signal="area_exited" from="Node2D2/Player/CrouchExitTestArea" to="Node2D2/Player" method="_on_crouch_exit_test_area_area_exited"]
 [connection signal="body_entered" from="Node2D2/Player/CrouchExitTestArea" to="Node2D2/Player" method="_on_crouch_exit_test_area_body_entered"]
 [connection signal="body_exited" from="Node2D2/Player/CrouchExitTestArea" to="Node2D2/Player" method="_on_crouch_exit_test_area_body_exited"]
+[connection signal="area_shape_entered" from="Node2D2/Player/AttackCollision" to="Node2D2/Player" method="_on_attack_collision_area_shape_entered"]
 [connection signal="area_shape_entered" from="Node2D2/Player/PossessArea" to="Node2D2/Player" method="_on_possess_area_area_shape_entered"]
 [connection signal="body_entered" from="Node2D2/Player/ExtraAttack" to="Node2D2/Player" method="_on_extra_attack_body_entered"]
 [connection signal="body_shape_entered" from="Node2D2/Player/ExtraAttack" to="Node2D2/Player" method="_on_extra_attack_body_shape_entered"]

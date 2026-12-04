@@ -848,7 +848,6 @@ func _on_damage_collision_area_entered(area: Node2D) -> void:
 				_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200) * area.get_meta("knockback_multiplier"))
 			else:
 				_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200))
-			print("damaged!")
 	if area.is_in_group("background_attack"):
 		_background_calculations()
 func _background_calculations():
