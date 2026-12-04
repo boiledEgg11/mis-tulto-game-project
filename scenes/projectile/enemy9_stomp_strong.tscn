@@ -25,6 +25,8 @@ texture = ExtResource("3_ke8ta")
 [node name="Area2D" type="Area2D" parent="CharacterBody2D" unique_id=1461310788 groups=["damage"]]
 collision_layer = 59
 collision_mask = 59
+metadata/hit_lag = 0.6
+metadata/damage = 1.5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/Area2D" unique_id=64571141]
 rotation = 1.5707964

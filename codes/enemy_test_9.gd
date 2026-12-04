@@ -152,6 +152,8 @@ func _physics_process(delta: float) -> void:
 					attacking = false
 					attack_time = 0
 					drop = true
+					$EnemyArea.set_meta("hit_lag", 1)
+					$EnemyArea.set_meta("damage", 2)
 			if not (defeated or attacking or drop or waiting or charge_attack ):
 				if not is_on_floor():
 					velocity.x = direction * stats.air_speed * 1.5
@@ -273,6 +275,8 @@ func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 			call_deferred("_stomp_attack", velocity.x)
 		if drop:
 			drop = false
+			$EnemyArea.set_meta("hit_lag", 0.3)
+			$EnemyArea.set_meta("damage", 1)
 			call_deferred("_huge_stomp", velocity.x)
 			waiting = true
 			wait_time = 5

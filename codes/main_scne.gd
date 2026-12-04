@@ -53,7 +53,6 @@ func _erase_finish():
 	call_deferred("_load", load_file)
 func _reset(file):
 	player_shape.call_deferred("set_disabled", true)
-	Player.INVINCIBLE = true
 	Player.POSSESS_END = false
 	load_file = file
 	_force_erase()
@@ -145,7 +144,7 @@ func _enemy_set():
 			POSSESS_ENEMY.child.call_deferred("_stun_start", 480)
 			POSSESS_ENEMY.global_position = designated_position_player
 			Player.call_deferred("_load_possess_movement")
-			Player.INVINCIBLE = false
+		Player.INVINCIBLE = false
 func _set_data():
 	$ObjectPlacement._read_data(false, -1)
 func _on_texture_button_pressed() -> void:
@@ -270,6 +269,8 @@ func _player_health(value, setting):
 		$Camera2D/BoxContainer/PlayerHealth.value = value
 	else:
 		$Camera2D/BoxContainer/PlayerHealth.value += value
+	if $Camera2D/BoxContainer/PlayerHealth.value <= 0:
+		Player.call_deferred("_death")
 func _dash_recover(value, setting):
 	if setting:
 		$Camera2D/BoxContainer/DashRecover.value = value

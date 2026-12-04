@@ -1,7 +1,7 @@
 extends CharacterBody2D
 @export var DASHING = false
-@export var direction = 1
-@export var health = 10
+@export var direction: int = 1
+@export var health: float = 10
 @export var ENEMY_COLLISION = false
 @export var DASH_Y_CHANGE = 0
 @export var CROUCH = false
@@ -85,6 +85,7 @@ extends CharacterBody2D
 @onready var hurt_animation: bool = false
 @onready var hurt_time: float = 0
 @onready var timer_temporary_invincibility: float = 0
+@onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
 func _gravity(multiplier: float, value: float):
 	velocity += get_gravity() * value * multiplier
@@ -121,8 +122,10 @@ func _dash_hold_stop():
 		INVINCIBLE = false
 		$AnimatedSprite2D.visible = true
 		$Sprite2D.visible = false
-func _health_process(DAMAGE:float, knockback: bool, way: float, inflicted_hitstop: float) -> void:
+func _health_process(DAMAGE:float, knockback: bool, way: float, inflicted_hitstop: float, knockback_direction: Vector2) -> void:
 	if not (INVINCIBLE or temporary_invincibility):
+		if not hitstopped:
+			previous_velocity = velocity
 		if inflicted_hitstop > 0:
 			hitstop_time = inflicted_hitstop
 			hitstopped = true
@@ -132,12 +135,10 @@ func _health_process(DAMAGE:float, knockback: bool, way: float, inflicted_hitsto
 			next_animation = "hurt"
 			hurt_time = 2
 			if knockback:
-				velocity = Vector2(100 * way, -200)
+				previous_velocity = knockback_direction
 				KNOCKBACK_DURATION = 2
 				print("knockbacked!")
-			parent.call("_player_health", DAMAGE * stats.damage_multiplier, false)
-		if parent.call("_get_player_health") <= 0:
-			_death()
+			queued_damage = DAMAGE * stats.damage_multiplier
 		INVINCIBLE = true
 		invincible_timer = 7.5
 		invincible_count = true
@@ -691,9 +692,11 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2(0, 0)
 		hitstop_time -= 0.1
 		if hitstop_time <= 0:
+			hitstopped = false
 			temporary_invincibility = false
 			velocity = previous_velocity
-			hitstopped = false
+			parent.call_deferred("_player_health", queued_damage, false)
+			queued_damage = 0
 	if bounce_attack and not hitstopped:
 		velocity += get_gravity() * delta * 1.5
 		if is_on_floor():
@@ -841,7 +844,7 @@ func _on_damage_collision_area_entered(area) -> void:
 			else:
 				knockback = 1
 			INVINCIBLE = false
-			_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hitstop_time"))
+			_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200))
 			print("damaged!")
 	if area.is_in_group("background_attack"):
 		_background_calculations()
