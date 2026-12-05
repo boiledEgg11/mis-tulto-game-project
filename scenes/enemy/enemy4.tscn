@@ -13,16 +13,20 @@ size = Vector2(0.1, 15)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lbsx0"]
 size = Vector2(15.5, 15.5)
 
-[node name="Node2D" type="Node2D" unique_id=1005217645]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_odtfn"]
+size = Vector2(16, 0.1)
+
+[node name="Node2D" type="Node2D" unique_id=1005217645 node_paths=PackedStringArray("child")]
 process_mode = 3
 script = ExtResource("1_odtfn")
+child = NodePath("EnemyTest4")
 
-[node name="EnemyTest4" type="CharacterBody2D" parent="." unique_id=231193582 groups=["is_on_screen"]]
+[node name="EnemyTest4" type="CharacterBody2D" parent="." unique_id=231193582 node_paths=PackedStringArray("parent") groups=["is_on_screen"]]
 process_mode = 1
-position = Vector2(300, 0)
 collision_layer = 0
 collision_mask = 3
 script = ExtResource("2_x1eru")
+parent = NodePath("..")
 
 [node name="Sprite2D" type="Sprite2D" parent="EnemyTest4" unique_id=573225733]
 texture = ExtResource("3_87hsf")
@@ -42,9 +46,11 @@ position = Vector2(8.2, 0)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest4/RightCollisionCheck" unique_id=1382762995]
 shape = SubResource("RectangleShape2D_ag805")
 
-[node name="EnemyArea" type="Area2D" parent="EnemyTest4" unique_id=36729329 groups=["damage"]]
-collision_layer = 2
-collision_mask = 8
+[node name="EnemyArea" type="Area2D" parent="EnemyTest4" unique_id=36729329 groups=["damage", "player_damagable"]]
+collision_layer = 10
+collision_mask = 10
+metadata/damage = 0.8
+metadata/hit_lag = 0.1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest4/EnemyArea" unique_id=388003403]
 shape = SubResource("RectangleShape2D_lbsx0")
@@ -56,6 +62,12 @@ collision_mask = 16
 [node name="groundchecker" type="RayCast2D" parent="EnemyTest4" unique_id=1728323499]
 target_position = Vector2(0, 90)
 collision_mask = 16
+
+[node name="GroundExistingChecker" type="Area2D" parent="EnemyTest4" unique_id=1399385340]
+position = Vector2(0, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest4/GroundExistingChecker" unique_id=1508014853]
+shape = SubResource("RectangleShape2D_odtfn")
 
 [connection signal="body_entered" from="EnemyTest4/LeftCollisionCheck" to="EnemyTest4" method="_on_left_collision_check_body_entered"]
 [connection signal="body_entered" from="EnemyTest4/RightCollisionCheck" to="EnemyTest4" method="_on_right_collision_check_body_entered"]

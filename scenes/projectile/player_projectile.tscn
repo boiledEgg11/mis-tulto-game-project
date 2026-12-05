@@ -10,6 +10,8 @@ radius = 8.0
 collision_layer = 9
 collision_mask = 43
 script = ExtResource("1_0gc0p")
+metadata/damage = 1.0
+metadata/hitstop_time = 0.3
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1320052415]
 texture = ExtResource("2_73r22")
