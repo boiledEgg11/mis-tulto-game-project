@@ -3,16 +3,19 @@ extends TextureProgressBar
 @onready var health_loss_value: float = 0
 @onready var current_queued_pos: float = 0
 @export var parent: Node2D
+@onready var string = "current health is %s, and queued damage is %s."
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
 	pass
 func _health_loss(loss_value):
-	$HeathLoss.value = loss_value * -1
-	health_loss_value = (value - 10) * 8.1 
-	$HeathLoss.texture_progress_offset.x = health_loss_value
-	current_queued_pos = abs(health_loss_value / 8.1) + loss_value
-	if value < current_queued_pos and loss_value != 0:
+	health_loss_value = abs(value - 10)
+	$HeathLoss.texture_progress_offset.x = health_loss_value * -8.1
+	current_queued_pos = health_loss_value + abs(loss_value)
+	var show_health = string % [value, current_queued_pos]
+	if (value <= abs(current_queued_pos) and loss_value != 0):
 		$HeathLoss.value = value
+	else:
+		if current_queued_pos == 10.0:
+			$HeathLoss.value = 0
+		else:
+			$HeathLoss.value = loss_value * -1

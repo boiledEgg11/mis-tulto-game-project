@@ -8,7 +8,6 @@ extends BoxContainer
 func _ready() -> void:
 	pass # Replace with function body.
 func _queued_damage(loss_value: float):
-	print(loss_value)
 	$EnemyHealthBar/EnemyHealthLoss.value = loss_value * -1
 	health_loss_value = ($EnemyHealthBar.value - 10) * 8.1
 	$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = health_loss_value
