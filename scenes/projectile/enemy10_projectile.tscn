@@ -12,6 +12,9 @@ height = 25.0
 z_index = -2
 rotation = 1.5707964
 script = ExtResource("1_nebsu")
+metadata/damage = 6.0
+metadata/hit_lag = 2.0
+metadata/knockback_multiplier = Vector2(2, 2)
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=989910786]
 script = ExtResource("2_56wg7")

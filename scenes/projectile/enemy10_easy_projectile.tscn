@@ -14,10 +14,16 @@ script = ExtResource("1_6cpk8")
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=989910786]
 script = ExtResource("2_6cpk8")
+metadata/knockback_multiplier = Vector2(1.25, 1)
+metadata/damage = 1.5
+metadata/hit_lag = 0.2
 
 [node name="Area2D" type="Area2D" parent="CharacterBody2D" unique_id=1381736514 groups=["damage"]]
 collision_layer = 186
 collision_mask = 186
+metadata/damage = 1.5
+metadata/hit_lag = 0.2
+metadata/knockback_multiplier = Vector2(1.5, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/Area2D" unique_id=2017369951]
 rotation = 1.5707964

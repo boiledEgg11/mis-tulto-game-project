@@ -234,6 +234,8 @@ func _physics_process(delta: float) -> void:
 				possess_health -= queued_possess_damage
 				queued_damage = 0
 				queued_possess_damage = 0
+				if Autoloads.tracked_health == self:
+					Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
 				if health <= 10:
 					if not low_health:
 						_background_attack()
@@ -410,6 +412,8 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 			knockback = -1
 		else:
 			knockback = 1
+		if Autoloads.tracked_health == self:
+			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
 func _possess_stop() -> void:
 	defeated = true
 	POSSESSED = false
