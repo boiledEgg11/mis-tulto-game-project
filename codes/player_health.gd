@@ -10,11 +10,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	pass
 func _health_loss(loss_value):
-	print(loss_value)
 	$HeathLoss.value = loss_value * -1
 	health_loss_value = (value - 10) * 8.1 
 	$HeathLoss.texture_progress_offset.x = health_loss_value
 	current_queued_pos = abs(health_loss_value / 8.1) + loss_value
-	if value < current_queued_pos:
-		print("changed!")
+	if value < current_queued_pos and loss_value != 0:
 		$HeathLoss.value = value

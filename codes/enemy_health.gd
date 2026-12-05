@@ -2,12 +2,22 @@ extends BoxContainer
 @onready var max_health = 0
 @onready var health = 0
 @onready var defeated_texture: bool = false
+@onready var health_loss_value: float
+@onready var current_queued_pos: float
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass # Replace with function body.
-
+func _queued_damage(loss_value: float):
+	print(loss_value)
+	$EnemyHealthBar/EnemyHealthLoss.value = loss_value * -1
+	health_loss_value = ($EnemyHealthBar.value - 10) * 8.1
+	$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = health_loss_value
+	current_queued_pos = abs(health_loss_value / 8.1) + loss_value
+	if $EnemyHealthBar.value < current_queued_pos and loss_value != 0:
+		$EnemyHealthBar/EnemyHealthLoss.value = $EnemyHealthBar.value
 func _physics_process(delta: float) -> void:
 	if is_instance_valid(Autoloads.tracked_health):
+		_queued_damage(Autoloads.tracked_health.queued_damage)
 		if not visible:
 			visible = true
 		max_health = Autoloads.tracked_health.max_health
