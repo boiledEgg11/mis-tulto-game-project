@@ -282,6 +282,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			parent.call("_ability_label", "")
 		if POSSESS_START:
+			next_animation = "idle"
 			$AnimatedSprite2D.visible = false
 			$Sprite2D.visible = true
 			$Sprite2D.texture = load(stats.sprite)
