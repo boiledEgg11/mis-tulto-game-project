@@ -115,8 +115,6 @@ func _physics_process(delta: float) -> void:
 				possess_health -= queued_possess_damage
 				velocity = previous_velocity
 				hitstopped = false
-				if Autoloads.tracked_health == self:
-					Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 				if defeated:
 					defeat_time -= queued_damage * 6
 				if health <= 0 and not defeated:
@@ -126,6 +124,8 @@ func _physics_process(delta: float) -> void:
 					$EnemyArea.remove_from_group("damage")
 				queued_damage = 0
 				queued_possess_damage = 0
+				if Autoloads.tracked_health == self:
+					Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 		if not stunned and not hitstopped:
 			if not attacking or not charge_attack:
 				cooldown += 0.1
@@ -209,8 +209,8 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 				hitstop_time = area.get_meta("hit_lag")
 				hitstopped = true
 				queued_damage += area.get_meta("damage") * 0.5
-			if Autoloads.tracked_health == self:
-				Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
+		if Autoloads.tracked_health == self:
+			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
 		if area.global_position > global_position:
 			knockback = -1
 		else:

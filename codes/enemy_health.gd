@@ -4,20 +4,27 @@ extends BoxContainer
 @onready var defeated_texture: bool = false
 @onready var health_loss_value: float
 @onready var current_queued_pos: float
+@onready var show_damage_string = "current health is %s, queued damage is %s, and the change is %s."
+@onready var show_health: String
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	Autoloads.enemy_health_bar = self
 func _queued_damage(loss_value: float):
-	health_loss_value = abs($EnemyHealthBar.value - 10)
+	health_loss_value = abs($EnemyHealthBar.value - max_health)
 	$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = health_loss_value * -8.1
 	current_queued_pos = health_loss_value + abs(loss_value)
 	if ($EnemyHealthBar.value <= abs(current_queued_pos) and loss_value != 0):
 		$EnemyHealthBar/EnemyHealthLoss.value = $EnemyHealthBar.value
+		show_health = show_damage_string % [$EnemyHealthBar.value, health_loss_value, "Limited"]
 	else:
-		if current_queued_pos == 10.0:
+		if current_queued_pos >= max_health:
+			print("number erased!")
 			$EnemyHealthBar/EnemyHealthLoss.value = 0
+			show_health = show_damage_string % [$EnemyHealthBar.value, health_loss_value, "Over Max"]
 		else:
 			$EnemyHealthBar/EnemyHealthLoss.value = loss_value * -1
+			show_health = show_damage_string % [$EnemyHealthBar.value, health_loss_value, "none"]
+	print(show_health)
 func _physics_process(delta: float) -> void:
 	if is_instance_valid(Autoloads.tracked_health):
 		if not visible:
