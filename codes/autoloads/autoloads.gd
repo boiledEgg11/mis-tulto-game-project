@@ -6,7 +6,14 @@ extends Node
 @onready var progression: Array = [0]
 @export var progression_side = [0, 0]
 @export var player: Node2D
-@export var tile_move: int = 0
+@export var tile_move: Array[float] = [
+	0,
+	0,
+	0,
+	0
+]
+@onready var tracked_health: Node
+@export var enemy_health_bar: Node
 var tiles: Array
 var RESET:bool = false
 var PLAYER_POSITION_X: float = 0
@@ -19,14 +26,16 @@ var location
 var tile
 var SAVE_SCREEN
 var PLAYER_ATTACK = false
-var move_amount = false
+var move_amount: float = 0
 var CAMERA_LOCATION = Vector2i(0, 0)
 var PAUSE = false
 var LAST_LOADED = 1
 var play_time = 0
 var recorded_time = 0
-var is_moving: bool
-var is_moving_2: bool
+var is_moving: Array = [
+	false,
+	false
+]
 var spin_moving = false
 var FOUND_TREASURE = [false, false, false, false, false]
 var played_time: Dictionary = {
@@ -50,6 +59,8 @@ var CURRENT_STATE = "home"
 }
 var START_TIME: int
 @onready var center 
+func _enemy_health():
+	pass
 func _load_game(file):
 	LAST_LOADED = file
 	var SAVE_FILE
