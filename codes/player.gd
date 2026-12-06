@@ -28,6 +28,7 @@ extends CharacterBody2D
 @onready var bounce_attack: bool = false
 @export var health_bar: Node
 @export var ability_bar: Node
+@export var text_box: Node
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -873,7 +874,7 @@ func _on_crouch_exit_test_area_body_entered(body) -> void:
 		treasure_gettable = true
 		treasure = body
 func _goal():
-	parent.call("_open_text", 4, true)
+	text_box.call_deferred("text_open", 4, true)
 	Progressions.progression.map_1_box = true
 func _on_detect_shape_body_entered(body: Node2D) -> void:
 	if HAS_TARGET == 0:
