@@ -1,5 +1,5 @@
 extends BoxContainer
-@onready var max_health = 0
+@onready var max_health: float = 0
 @onready var health = 0
 @onready var defeated_texture: bool = false
 @onready var health_loss_value: float
@@ -45,7 +45,10 @@ func _physics_process(delta: float) -> void:
 		if health_down:
 			$EnemyHealthBar/EnemyHealthLoss.value -= queued_health / 10
 			if $EnemyHealthBar/EnemyHealthLoss.value <= 0:
+				$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = 0
 				health_down = false
+			else:
+				$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x += (queued_health / 10) * (-81 / max_health)
 		if not visible:
 			visible = true
 		max_health = Autoloads.tracked_health.max_health
