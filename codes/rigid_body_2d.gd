@@ -18,8 +18,7 @@ extends enemy_normal
 	"species": "Slimy",
 	"tag": ["no_recover_usage"]
 }
-func _ready() -> void:
-	var added_entry: Dictionary = {
+@export var added_entry: Dictionary = {
 		"speed": 60,
 		"jump": -250,
 		"slide": 60,
@@ -34,6 +33,9 @@ func _ready() -> void:
 		"species": "Slimy",
 		"tag": ["no_recover_usage"]
 	}
+func _ready() -> void:
+	health = 1
+	possess_health = 1
 	stats.merge(added_entry, true)
 	$EnemyArea/CollisionShape2D.disabled = false
 func _physics_process(delta: float) -> void:
