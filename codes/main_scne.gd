@@ -265,12 +265,9 @@ func _camera_position(x_value, y_value, global: bool):
 		else:
 			$Camera2D.global_position = Vector2(x_value, $Camera2D.global_position.y)
 func _player_health(value, setting):
-	if setting:
-		$Camera2D/BoxContainer/PlayerHealth.value = value
-	else:
-		$Camera2D/BoxContainer/PlayerHealth.value += value
-	if $Camera2D/BoxContainer/PlayerHealth.value <= 0:
-		Player.call_deferred("_death")
+	$Camera2D/BoxContainer/PlayerHealth.call_deferred("_health_value", value, setting)
+func _death():
+	$Player.call_deferred("_death")
 func _dash_recover(value, setting):
 	if setting:
 		$Camera2D/BoxContainer/DashRecover.value = value

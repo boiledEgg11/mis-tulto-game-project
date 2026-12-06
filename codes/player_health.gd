@@ -19,3 +19,8 @@ func _health_loss(loss_value):
 			$HeathLoss.value = 0
 		else:
 			$HeathLoss.value = loss_value * -1
+func _health_value(amount: float, setting: bool):
+	if setting:
+		value = amount
+	else:
+		value += amount
