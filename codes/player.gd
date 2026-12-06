@@ -89,7 +89,6 @@ extends CharacterBody2D
 @onready var timer_temporary_invincibility: float = 0
 @onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
-@export var healthbar: Control
 func _gravity(multiplier: float, value: float):
 	velocity += get_gravity() * value * multiplier
 func _movement(value: float, facing: int, air: bool):
@@ -111,7 +110,7 @@ func _ready() -> void:
 	owner.add_child.call_deferred(MAP)
 	$ExtraAttack/Sprite2D.visible = false
 	$CrouchTestArea/CollisionShape2D.shape.size = Vector2(15.5, 15.5)
-	parent.call("_player_health", 10, true)
+	health_bar.call_deferred("_health_value", 10, true)
 	$AttackCollision/CollisionShape2D.disabled = true
 	$PossessArea/PossessShape.disabled = true
 	$DamageCollision/PlayerDamageCollision.disabled = false
@@ -142,7 +141,7 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 				KNOCKBACK_DURATION = 2
 				print("knockbacked!")
 			queued_damage = DAMAGE * stats.damage_multiplier
-			healthbar.call_deferred("_health_loss", queued_damage)
+			health_bar.call_deferred("_health_loss", queued_damage)
 		INVINCIBLE = true
 		invincible_timer = 7.5
 		invincible_count = true
@@ -152,7 +151,7 @@ func _queued_damage():
 	return queued_damage
 func _death():
 	CROUCH = false
-	parent.call("_player_health", 10, true)
+	health_bar.call_deferred("_health_value", 10, true)
 	parent.call("_reset", Autoloads.LAST_LOADED)
 func _shoot():
 	var SHOOT_BULLET = preload("res://scenes/projectile/player_projectile.tscn").instantiate()
@@ -181,7 +180,7 @@ func _whistledash():
 func _ability_use(ability):
 	print(ability)
 	if stats.tag.has("no_recover_usage"):
-		parent.call("_dash_recover", 0, true)
+		ability_bar.call("_ability_value", 0, true)
 	match ability:
 		"BigSlimy":
 			Autoloads.POSSESS_ENEMY.call_deferred("_stomp_stop")
@@ -191,7 +190,7 @@ func _ability_use(ability):
 				Autoloads.POSSESS_ENEMY.call_deferred("_summon_projectile", 3, false)
 			else:
 				Autoloads.POSSESS_ENEMY.call_deferred("_call_fly",get_global_mouse_position())
-				parent.call("_dash_recover", 30, true)
+				ability_bar.call("_ability_value", 30, true)
 		"Crystaline":
 			Autoloads.POSSESS_ENEMY.call("_attack")
 			Autoloads.PLAYER_ATTACK = true
@@ -224,7 +223,7 @@ func _ability_use(ability):
 			$ExtraAttack.position = Vector2(0, 0)
 			ABILITY_LOCK = false
 	if not stats.tag.has("no_recover_usage"):
-		parent.call_deferred("_dash_recover", 0, true)
+		ability_bar.call_deferred("_ability_value", 0, true)
 func _physics_process(delta: float) -> void:
 	if invincible_count:
 		invincible_timer -= 0.1
@@ -271,7 +270,7 @@ func _physics_process(delta: float) -> void:
 			parent.call("_sprite_change", "BoxContainer", "visible")
 			Autoloads.SAVE_SCREEN = true
 			parent.get_parent().call("_pause")
-			parent.call("_player_health", 10, true)
+			health_bar.call_deferred("_health_value", 10, true)
 		if treasure_gettable:
 			treasure.call_deferred("_found", self)
 	if position.y > 175:
@@ -280,9 +279,9 @@ func _physics_process(delta: float) -> void:
 	if Autoloads.PLAYER_POSSESSING:
 		current_state = "normal"
 		if stats.ability_display != "None":
-			parent.call("_ability_label", stats.ability_display)
+			ability_bar.call("_ability_label", stats.ability_display)
 		else:
-			parent.call("_ability_label", "")
+			ability_bar.call("_ability_label", "")
 		if POSSESS_START:
 			$AnimatedSprite2D.play("idle")
 			next_animation = "idle"
@@ -298,8 +297,9 @@ func _physics_process(delta: float) -> void:
 		if INVINCIBLE:
 			$DamageCollision/PlayerDamageCollision.shape.size = Vector2(0, 0)
 		if not DASH_MOVE:
-			if Input.is_action_just_pressed("space") and parent.call("_get_dash_recover_value") == 60:
-				_ability_use(stats.ability)
+			if Input.is_action_just_pressed("space"):
+				if ability_bar.value == 60:
+					_ability_use(stats.ability)
 		match stats.species:
 			"BigSlimy":
 				if ABILITY_LOCK:
@@ -393,10 +393,10 @@ func _physics_process(delta: float) -> void:
 					_gravity(2.5, delta)
 				if not Input.is_action_pressed("space"):
 					DASH_LOCK = true
-					if parent.call("_get_dash_recover_value") >= 60:
+					if ability_bar.value >= 60:
 						_ability_use(stats.ability)
 					else:
-						parent.call("_dash_recover", 0, true)
+						ability_bar.call("_ability_value", 0, true)
 				else:
 					DASH_LOCK = false
 			"Bouncer":
@@ -449,10 +449,10 @@ func _physics_process(delta: float) -> void:
 				if $groundchecker.is_colliding():
 					CHARGE = 0
 				if not Input.is_action_pressed("space"):
-					if parent.call("_get_dash_recover_value") == 60:
+					if ability_bar.value == 60:
 						_ability_use(stats.ability)
 					else:
-						parent.call("_dash_recover", 0, true)
+						ability_bar.call("_ability_value", 0, true)
 					SPEED_MULTIPLIER = 1
 					DASH_LOCK = true
 				else:
@@ -552,7 +552,7 @@ func _physics_process(delta: float) -> void:
 						else:
 							velocity.y = move_toward(velocity.y, 0, 30)
 			"Pyrofighto":
-				if parent.call("_get_dash_recover_value") == 0:
+				if ability_bar.value == 0:
 					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
 				if not is_on_floor():
 					stats.slide = 2
@@ -570,10 +570,10 @@ func _physics_process(delta: float) -> void:
 				if not Input.is_action_pressed("space"):
 					SPEED_MULTIPLIER = 1
 					DASH_LOCK = true
-					if parent.call("_get_dash_recover_value") >= 60:
+					if ability_bar.value >= 60:
 						_ability_use(stats.ability)
 					else:
-						parent.call("_dash_recover", 0, true)
+						ability_bar.call("_ability_value", 0, true)
 				else:
 					SPEED_MULTIPLIER = 0.25
 					DASH_LOCK = false
@@ -634,7 +634,7 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				current_state = "normal"
 				$PossessArea/PossessShape.disabled  = true
-		parent.call("_ability_label", stats.ability_display)
+		ability_bar.call_deferred("_ability_label", stats.ability_display)
 		$PlayerIndicator.visible = false
 		if INVINCIBLE:
 			$DamageCollision/PlayerDamageCollision.shape.size = Vector2(0, 0)
@@ -682,7 +682,7 @@ func _physics_process(delta: float) -> void:
 				velocity.x = move_toward(velocity.x, 0, stats.slide)
 				direction = 0
 			if current_state == "normal":
-				if parent.call("_get_dash_recover_value") == 60 and (abs(direction) + abs(y_direction)) != 0:
+				if ability_bar.value == 60 and (abs(direction) + abs(y_direction)) != 0:
 					if Input.is_action_just_pressed("space"): 
 						_tulto_dash_fixed()
 			if hurt_animation:
@@ -702,9 +702,9 @@ func _physics_process(delta: float) -> void:
 			hitstopped = false
 			temporary_invincibility = false
 			velocity = previous_velocity
-			parent.call_deferred("_player_health", queued_damage, false)
+			health_bar.call_deferred("_health_value", queued_damage, false)
 			queued_damage = 0
-			healthbar.call_deferred("_health_loss", 0)
+			health_bar.call_deferred("_health_loss", 0)
 	if bounce_attack and not hitstopped:
 		velocity += get_gravity() * delta * 1.5
 		if is_on_floor():
@@ -771,7 +771,7 @@ func _management():
 func _tulto_dash_fixed():
 	hurt_animation = false
 	hurt_time = 0
-	parent.call_deferred("_dash_recover", 0, true)
+	ability_bar.call_deferred("_ability_value", 0, true)
 	DASH_LOCK = true
 	DASH_MOVE = true
 	INVINCIBLE = true
@@ -805,14 +805,14 @@ func _tulto_dash_fixed():
 func _process(_delta: float) -> void:
 	if map_changable > 0:
 		map_changable -= 1
-	if parent.call("_get_dash_recover_value") == 60:
+	if ability_bar.value == 60:
 		parent.call("_sprite_change", "DashRecover", "max_dash")
 	else:
 		if stats.tag.has("charge"):
 			parent.call("_sprite_change", "DashRecover", "charge_dash")
 		else:
 			parent.call("_sprite_change", "DashRecover", "normal")
-	health = parent.call("_get_player_health")
+	health = health_bar.value
 	if health <= 2.5:
 		parent.call("_sprite_change", "PlayerHealth", "low_health")
 	else:
@@ -829,7 +829,7 @@ func _process(_delta: float) -> void:
 		$PossessArea/PossessShape.disabled = true
 func _dash_recover_process(delta:float) -> void:
 	if not DASH_LOCK:
-		parent.call("_dash_recover", delta, false)
+		ability_bar.call("_ability_value", delta, false)
 func _on_crouch_exit_test_area_body_exited(body) -> void:
 	if body.is_in_group("tile"):
 		CROUCH_BLOCK = false

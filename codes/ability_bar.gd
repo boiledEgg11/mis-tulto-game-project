@@ -14,3 +14,5 @@ func _ability_value(amount: float, setting:bool):
 		value = amount
 	else:
 		value += amount
+func _ability_label(label: String):
+	$Label.text = label
