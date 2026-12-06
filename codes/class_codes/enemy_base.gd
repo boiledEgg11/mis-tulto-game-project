@@ -20,6 +20,7 @@ class_name enemy_base
 @onready var possessable: bool = false
 @export var stats: Dictionary
 @export var parent: Node
+@export var state: String = "idle"
 # Called when the node enters the scene tree for the first time.
 func _basic_management():
 	if direction < 0:
@@ -30,7 +31,10 @@ func _basic_management():
 		_possess_start()
 	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
 		_possess_end()
+	if global_position.y < 195:
+		parent.call_deferred("_erase")
 func _possess_end():
+	state = "possess_released"
 	stunned = true
 	stun_time = 24
 	global_position = Autoloads.player.global_position
@@ -47,6 +51,7 @@ func _possess_end():
 	INVINCIBLE_COUNTER = 0
 	Autoloads.player.call_deferred("_end_possess")
 func _possess_start():
+	state = "possessed"
 	get_parent().call_deferred("_possessed")
 	Autoloads.POSSESS_AMOUNT += 1
 	Autoloads.player.stats_possess = stats
@@ -74,13 +79,16 @@ func _damage_calculation(amount: float, type: String, hitstop: float, knockback_
 					queued_possess_damage += amount
 				else:
 					queued_damage += amount
+		INVINCIBLE = true
 func _stun_management():
 	stun_time -= 0.1
 	velocity = Vector2(0, 0)
 	if stun_time <= 0:
+		velocity = previous_velocity
 		stunned = false
 		health -= queued_damage
 		possess_health = queued_possess_damage
+		state = "stun_jump"
 func _stun_jump():
 	velocity.y -= 200
 func _process(delta: float) -> void:

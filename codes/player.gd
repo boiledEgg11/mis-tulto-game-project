@@ -30,6 +30,7 @@ extends CharacterBody2D
 @export var ability_bar: Node
 @export var text_box: Node
 @export var camera: Node
+@export var stats_possess: Dictionary
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
