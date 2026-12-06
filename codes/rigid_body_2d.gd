@@ -39,7 +39,6 @@ func _ready() -> void:
 	stats.merge(added_entry, true)
 	$EnemyArea/CollisionShape2D.disabled = false
 func _physics_process(delta: float) -> void:
-	await ready
 	if START:
 		match stats.individual:
 			1:
@@ -55,6 +54,7 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
+		print("hi")
 		if hitstopped:
 			velocity = Vector2(0, 0)
 			hitstop_time -= 0.1
@@ -89,6 +89,7 @@ func _physics_process(delta: float) -> void:
 					direction *= -1
 					ground_exist = true
 				_movement(delta)
+		_gravity(delta)
 	if possess_health == -1:
 		INVINCIBLE = true
 		POSSESSED = true
@@ -109,6 +110,8 @@ func _on_enemy_area_area_entered(area) -> void:
 		else:
 			_damage_calculation(area.get_meta("damage"), "possess", area.get_meta("hitstop_time"), false, Vector2(0,0))
 func _process(_delta: float) -> void:
+	if stunned:
+		_stun_management()
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
 		if INVINCIBLE_COUNTER > 6:
@@ -120,6 +123,9 @@ func _process(_delta: float) -> void:
 	$LeftCollisionCheck.position.x = 8 * direction
 	$GroundExistingChecker.position.x = 9 * direction
 	_basic_management()
+	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
+		_possess_end()
+		$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_stun.png")
 	_health_management()
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if stats.individual == 3:

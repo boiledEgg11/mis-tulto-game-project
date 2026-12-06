@@ -6,7 +6,7 @@ class_name enemy_base
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
 @export var POSSESSED: bool = false
-@export var standing: Array[Node]
+@export var standing: Array[Node2D]
 @export var ground_exist: bool = true
 @onready var INVINCIBLE_COUNT: bool = false
 @onready var INVINCIBLE_COUNTER: float = 0
@@ -29,9 +29,7 @@ func _basic_management():
 		$Sprite2D.flip_h = false
 	if possess_health <= 0:
 		_possess_start()
-	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
-		_possess_end()
-	if global_position.y < 195:
+	if global_position.y > 195:
 		parent.call_deferred("_erase")
 func _possess_end():
 	state = "possess_released"
