@@ -29,6 +29,7 @@ extends CharacterBody2D
 @export var health_bar: Node
 @export var ability_bar: Node
 @export var text_box: Node
+@export var camera: Node
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -236,7 +237,7 @@ func _physics_process(delta: float) -> void:
 		print(Autoloads.POSSESS_AMOUNT)
 		print(POSSESS_END)
 	if not fixed_camera:
-		parent.call("_camera_position", position.x, position.y, false)
+		camera.call("_camera_position", position.x, position.y, false)
 	if INVINCIBLE_HOLD:
 		if is_on_floor():
 			_dash_hold_stop()
@@ -493,9 +494,9 @@ func _physics_process(delta: float) -> void:
 					Autoloads.tile_move[stats.individual - 1] = 0
 				if not fixed_camera and stats.tag.has("camera_move"):
 					if not Input.is_action_pressed("space"):
-						parent.call("_camera_position", Autoloads.CAMERA_LOCATION.x, Autoloads.CAMERA_LOCATION.y, true)
+						camera.call("_camera_position", Autoloads.CAMERA_LOCATION.x, Autoloads.CAMERA_LOCATION.y, true)
 					else:
-						parent.call("_camera_position", position.x, position.y, false)
+						camera.call("_camera_position", position.x, position.y, false)
 				velocity.x = 0
 				velocity.y = 0
 				global_position = Autoloads.POSSESS_ENEMY.global_position
@@ -911,8 +912,8 @@ func _on_crouch_exit_test_area_area_entered(body) -> void:
 		_goal()
 		body.remove_from_group("goal")
 func _change_map(next_map, location):
-	parent.call("_set_data")
-	parent.call("_erase_enemies")
+	parent.call("call_parent", "_set_data", false)
+	parent.call("call_parent", "_erase_enemies", false)
 	match next_map:
 		"test_level_map_1":
 			MAP.call_deferred("_erase")
@@ -923,7 +924,7 @@ func _change_map(next_map, location):
 				1:
 					global_position = Vector2(912, -208)
 			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
+			parent.call("call_parent", "_erase_enemies", false)
 			parent.call("_add_enemies", 0)
 		"test_level_map_2":
 			MAP.call_deferred("_erase")
@@ -938,7 +939,7 @@ func _change_map(next_map, location):
 				_:
 					global_position = Vector2(0, 0)
 			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
+			parent.call("call_parent", "_erase_enemies", false)
 			parent.call("_add_enemies", 1)
 		"test_level_map_3":
 			MAP.call_deferred("_erase")
@@ -951,7 +952,7 @@ func _change_map(next_map, location):
 				_:
 					global_position = Vector2(0, 0)
 			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
+			parent.call("call_parent", "_erase_enemies", false)
 			parent.call("_add_enemies", 2)
 		"test_level_map_4":
 			MAP.call_deferred("_erase")
@@ -964,7 +965,7 @@ func _change_map(next_map, location):
 				2:
 					global_position = Vector2(-1608, -64)
 			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
+			parent.call("call_parent", "_erase_enemies", false)
 			parent.call("_add_enemies", 3)
 		"test_level_map_5":
 			MAP.call_deferred("_erase")
@@ -975,7 +976,7 @@ func _change_map(next_map, location):
 				1:
 					global_position = Vector2(-8, 0)
 			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
+			parent.call("call_parent", "_erase_enemies", false)
 			parent.call("_add_enemies", 4)
 func _on_extra_attack_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int) -> void:
 	if body.is_in_group("tile_breakable"):

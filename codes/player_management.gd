@@ -1,16 +1,30 @@
 extends Node2D
 @export var main_node: Node
-
+@export var Player: Node
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass # Replace with function body.
-
-
+func _reset(file):
+	main_node.call_deferred("_reset", file)
+func _add_enemies(level):
+	main_node.call_deferred("_add_enemies", level)
+func call_parent(function: String, deferred: bool):
+	if deferred:
+		main_node.call_deferred(function)
+	else:
+		main_node.call(function)
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
-func _reset():
-	main_node.call_deferred("_reset")
+func _variable_set():
+	for i in Autoloads.tile_move.size():
+		Autoloads.tile_move[i] = 0
+	Player.POSSESS_START = true
+	Player.velocity = Vector2(0, 0)
+	Player.DASH_LOCK = false
+	Player.ABILITY_LOCK = false
+	$Camera2D/BoxContainer/DashRecover.value = 30
+	$Camera2D/BoxContainer/PlayerHealth.value = 10
 func _sprite_change(object, texture):
 	match object:
 		"Camera2D/BoxContainer":

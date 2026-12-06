@@ -35,7 +35,7 @@ func _remove_previous_enemy(file):
 		POSSESS_ENEMY.queue_free()
 	call_deferred("_reset_previous", file)
 func _reset_previous(file):
-	_variable_set()
+	$Player._variable_set()
 	reset = true
 	Autoloads.RESET = true
 	_enemy_set()
@@ -45,26 +45,16 @@ func _load_data(file):
 func _enemy_read(file):
 	$ObjectPlacement.call_deferred("_read_data", false, null)
 	_force_erase()
-	player_shape.call_deferred("set_disabled", true)
 	call_deferred("_load_data", file)
 func _erase_finish():
 	$ObjectPlacement.call_deferred("_read_data", false, null)
 	call_deferred("_variable_set")
 	call_deferred("_load", load_file)
 func _reset(file):
-	player_shape.call_deferred("set_disabled", true)
 	Player.POSSESS_END = false
 	load_file = file
 	_force_erase()
-func _variable_set():
-	for i in Autoloads.tile_move.size():
-		Autoloads.tile_move[i] = 0
-	Player.POSSESS_START = true
-	Player.velocity = Vector2(0, 0)
-	Player.DASH_LOCK = false
-	Player.ABILITY_LOCK = false
-	$Camera2D/BoxContainer/DashRecover.value = 30
-	$Camera2D/BoxContainer/PlayerHealth.value = 10
+
 func _erase_enemies():
 	$ObjectPlacement._erase_enemy()
 func _add_enemies(level):
@@ -251,19 +241,7 @@ func _on_texture_button_6_pressed() -> void:
 
 func _on_home_return_pressed() -> void:
 	pass
-func _open_text(number, pause):
-	$Camera2D/TextBox._text_open(number, pause)
-func _camera_position(x_value, y_value, global: bool):
-	if global:
-		if y_value < 100 and y_value > -268:
-			$Camera2D.global_position = Vector2(x_value, y_value)
-		else:
-			$Camera2D.global_position = Vector2(x_value, $Camera2D.global_position.y)
-	if not global:
-		if y_value < 100 and y_value > -268:
-			$Camera2D.position = Vector2(x_value, y_value)
-		else:
-			$Camera2D.global_position = Vector2(x_value, $Camera2D.global_position.y)
+
 func _player_health(value, setting):
 	$Camera2D/BoxContainer/PlayerHealth.call_deferred("_health_value", value, setting)
 func _death():
@@ -285,13 +263,11 @@ func _raid(map, area):
 	match map:
 		"test_map_4":
 			print("attack!")
-			_camera_position(-1064, -87, true)
 			await get_tree().create_timer(0.5).timeout
 			$ObjectPlacement._set_enemy("raid_1")
 			$ObjectPlacement._raid_area(area)
 		"test_map_5":
 			print("attack!")
-			_camera_position(312, -28, true)
 			await get_tree().create_timer(0.5).timeout
 			$ObjectPlacement._set_enemy("raid_2")
 			$ObjectPlacement._raid_area(area)
