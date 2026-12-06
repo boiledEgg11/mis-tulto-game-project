@@ -1,0 +1,87 @@
+extends CharacterBody2D
+class_name enemy_base
+@export var health: float = 0
+@export var possess_health: float = 0
+@export var direction: int = 0
+@export var START: bool = false
+@export var INVINCIBLE: bool = false
+@export var POSSESSED: bool = false
+@export var standing: Array[Node]
+@export var ground_exist: bool = true
+@onready var INVINCIBLE_COUNT: bool = false
+@onready var INVINCIBLE_COUNTER: float = 0
+@onready var stunned: bool = false
+@onready var stun_time: float = 0
+@onready var hitstop_time: float = 0
+@onready var hitstopped: bool = false
+@onready var previous_velocity: Vector2
+@onready var queued_damage: float = 0
+@onready var queued_possess_damage: float = 0
+@onready var possessable: bool = false
+@export var stats: Dictionary
+@export var parent: Node
+# Called when the node enters the scene tree for the first time.
+func _basic_management():
+	if direction < 0:
+		$Sprite2D.flip_h = true
+	else:
+		$Sprite2D.flip_h = false
+	if possess_health <= 0:
+		_possess_start()
+	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
+		_possess_end()
+func _possess_end():
+	stunned = true
+	stun_time = 24
+	global_position = Autoloads.player.global_position
+	parent.global_position = global_position
+	call_deferred("reparent", parent)
+	Autoloads.PLAYER_POSSESS_STOP = false
+	possess_health = 1
+	velocity.y = -100
+	velocity.x = 0
+	health = 1
+	$Sprite2D.visible = true
+	INVINCIBLE = true
+	INVINCIBLE_COUNT = true
+	INVINCIBLE_COUNTER = 0
+	Autoloads.player.call_deferred("_end_possess")
+func _possess_start():
+	get_parent().call_deferred("_possessed")
+	Autoloads.POSSESS_AMOUNT += 1
+	Autoloads.player.stats_possess = stats
+	Autoloads.POSSESS_ENEMY = self
+	possess_health = -1
+	Autoloads.PLAYER_POSSESSING = true
+	global_position = Autoloads.player.global_position
+	velocity = Vector2(0, 0)
+	call_deferred("reparent", Autoloads.player)
+func _damage_calculation(amount: float, type: String, hitstop: float, knockback_present: bool, knockback: Vector2):
+	if not INVINCIBLE:
+		if not hitstopped:
+			if not knockback_present:
+				previous_velocity = velocity
+			else:
+				previous_velocity = knockback
+			velocity = Vector2(0, 0)
+		hitstop_time += hitstop
+		hitstopped = true
+		match type:
+			"normal":
+				queued_damage += amount
+			"possess":
+				if possessable:
+					queued_possess_damage += amount
+				else:
+					queued_damage += amount
+func _stun_management():
+	stun_time -= 0.1
+	velocity = Vector2(0, 0)
+	if stun_time <= 0:
+		stunned = false
+		health -= queued_damage
+		possess_health = queued_possess_damage
+func _stun_jump():
+	velocity.y -= 200
+func _process(delta: float) -> void:
+	pass
