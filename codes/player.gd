@@ -26,6 +26,8 @@ extends CharacterBody2D
 @onready var dash_time: float = false
 @onready var y_direction: float
 @onready var bounce_attack: bool = false
+@export var health_bar: Node
+@export var ability_bar: Node
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -282,6 +284,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			parent.call("_ability_label", "")
 		if POSSESS_START:
+			$AnimatedSprite2D.play("idle")
 			next_animation = "idle"
 			$AnimatedSprite2D.visible = false
 			$Sprite2D.visible = true

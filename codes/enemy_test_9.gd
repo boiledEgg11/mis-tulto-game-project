@@ -210,6 +210,7 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 				hitstopped = true
 				queued_damage += area.get_meta("damage") * 0.5
 		if Autoloads.tracked_health == self:
+			Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
 		if area.global_position > global_position:
 			knockback = -1

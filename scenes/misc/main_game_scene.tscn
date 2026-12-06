@@ -1951,9 +1951,6 @@ cache/0/36/0/underline_position = 5.375
 cache/0/36/0/underline_thickness = 1.796875
 cache/0/36/0/scale = 1.0
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_3kghw"]
-load_path = "res://.godot/imported/health_bar_base.png-8d7a97e24560d90b9659487f6360a54b.ctex"
-
 [sub_resource type="InputEventKey" id="InputEventKey_wt704"]
 device = -1
 keycode = 90
@@ -1961,6 +1958,9 @@ unicode = 122
 
 [sub_resource type="Shortcut" id="Shortcut_wt704"]
 events = [SubResource("InputEventKey_wt704")]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_6g6um"]
+load_path = "res://.godot/imported/health_bar_base.png-8d7a97e24560d90b9659487f6360a54b.ctex"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2u7jv"]
 atlas = ExtResource("38_64an7")
@@ -2304,7 +2304,6 @@ position_smoothing_speed = 25.0
 
 [node name="Control" type="Control" parent="Node2D2/Camera2D" unique_id=894299069]
 process_mode = 3
-visible = false
 z_index = 4
 z_as_relative = false
 layout_mode = 3
@@ -2547,17 +2546,19 @@ offset_right = -50.0
 offset_bottom = 80.5
 vertical = true
 
-[node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer" unique_id=70873337]
+[node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer" unique_id=70873337 node_paths=PackedStringArray("parent")]
 layout_mode = 2
 max_value = 10.0
 step = 0.01
-value = 10.0
+value = 9.0
 texture_under = ExtResource("29_crrov")
 texture_over = ExtResource("30_4ay60")
 texture_progress = ExtResource("31_024cb")
+texture_progress_offset = Vector2(2, 2)
 tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
-tint_progress = Color(1, 0.3567974, 0.3146116, 1)
+tint_progress = Color(1, 1, 0.4392157, 1)
 script = ExtResource("32_6g6um")
+parent = NodePath("../../../Player")
 
 [node name="Label" type="Label" parent="Node2D2/Camera2D/BoxContainer/PlayerHealth" unique_id=1454425555]
 clip_contents = true
@@ -2575,15 +2576,17 @@ text = "HP"
 [node name="HeathLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer/PlayerHealth" unique_id=1739441153]
 z_index = 4
 layout_mode = 0
-offset_right = 85.0
-offset_bottom = 12.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 83.0
+offset_bottom = 10.0
 max_value = 10.0
 step = 0.01
-value = 1.0
 fill_mode = 1
-texture_progress = SubResource("CompressedTexture2D_3kghw")
+texture_progress = ExtResource("31_024cb")
+texture_progress_offset = Vector2(-8.1, 0)
 tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
-tint_progress = Color(0.71881014, 0.56567717, 0.5273015, 1)
+tint_progress = Color(0.73825485, 0.62727374, 9.62615e-07, 1)
 
 [node name="DashRecover" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer" unique_id=1347781942]
 layout_mode = 2
@@ -2592,6 +2595,7 @@ value = 60.0
 texture_under = ExtResource("29_crrov")
 texture_over = ExtResource("33_4ay60")
 texture_progress = ExtResource("31_024cb")
+texture_progress_offset = Vector2(2, 2)
 tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
 tint_progress = Color(0.9999998, 0.5738596, 0.2482692, 1)
 
@@ -2610,7 +2614,6 @@ theme_override_font_sizes/font_size = 12
 text = "abilit"
 
 [node name="TextBox" type="Control" parent="Node2D2/Camera2D" unique_id=29907146]
-visible = false
 z_index = 6
 layout_mode = 3
 anchors_preset = 0
@@ -2648,12 +2651,12 @@ script = ExtResource("38_4ay60")
 
 [node name="EnemyHealthBar" type="TextureProgressBar" parent="Node2D2/Camera2D/EnemyHealth" unique_id=1607623602]
 layout_mode = 2
-max_value = 10.0
+max_value = 0.0
 step = 0.01
-value = 5.0
 texture_under = ExtResource("29_crrov")
 texture_over = ExtResource("39_crrov")
 texture_progress = ExtResource("31_024cb")
+texture_progress_offset = Vector2(2, 2)
 tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
 tint_progress = Color(0.8901961, 0.2901961, 0.9882353, 1)
 
@@ -2670,13 +2673,28 @@ theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 24
 text = "HP"
 
-[node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1766782133 node_paths=PackedStringArray("parent") groups=["Player_collisoin", "SAVE", "player"]]
+[node name="EnemyHealthLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/EnemyHealth/EnemyHealthBar" unique_id=2021681991]
+z_index = 4
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 83.0
+offset_bottom = 10.0
+max_value = 10.0
+step = 0.01
+fill_mode = 1
+texture_progress = SubResource("CompressedTexture2D_6g6um")
+tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
+tint_progress = Color(1, 0.68191093, 0.5304904, 1)
+
+[node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1766782133 node_paths=PackedStringArray("parent", "healthbar") groups=["Player_collisoin", "SAVE", "player"]]
 process_mode = 1
 z_index = 1
 collision_layer = 16
 collision_mask = 261
 script = ExtResource("38_1ys7u")
 parent = NodePath("..")
+healthbar = NodePath("../Camera2D/BoxContainer/PlayerHealth")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=138163576]
 sprite_frames = SubResource("SpriteFrames_flsbt")
@@ -2742,7 +2760,8 @@ debug_color = Color(3.465414e-06, 0.6276734, 0.50268704, 0.41960785)
 [node name="ExtraAttack" type="Area2D" parent="Node2D2/Player" unique_id=997712189 groups=["player_attack", "tile_break"]]
 collision_layer = 8
 collision_mask = 9
-metadata/damage = 0.0
+metadata/damage = 5.0
+metadata/hitstop_time = 2.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D2/Player/ExtraAttack" unique_id=1536021881]
 shape = SubResource("CircleShape2D_bjvff")

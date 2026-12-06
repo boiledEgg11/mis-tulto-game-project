@@ -11,12 +11,14 @@ extends BoxContainer
 @onready var health_down: bool = false
 @onready var health_rising: bool = false
 @onready var health_rise_timer: float = 0
-# Called when the node enters the scene tree for the first time.
+@onready var per_health_amount: float = 0
+func _per_health_offset(amount):
+	per_health_amount = amount
 func _ready() -> void:
 	Autoloads.enemy_health_bar = self
 func _queued_damage(loss_value: float):
 	health_loss_value = abs($EnemyHealthBar.value - max_health)
-	$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = health_loss_value * (-81.0 / max_health) 
+	$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = health_loss_value * per_health_amount * -1
 	current_queued_pos = health_loss_value + abs(loss_value)
 	if loss_value == 0:
 		if $EnemyHealthBar/EnemyHealthLoss.value > 0:
@@ -35,7 +37,6 @@ func _queued_damage(loss_value: float):
 			else:
 				$EnemyHealthBar/EnemyHealthLoss.value = loss_value
 				show_health = show_damage_string % [$EnemyHealthBar.value, loss_value, current_queued_pos, "none"]
-	print(show_health)
 func _physics_process(delta: float) -> void:
 	if is_instance_valid(Autoloads.tracked_health):
 		if health_rising:
@@ -48,7 +49,11 @@ func _physics_process(delta: float) -> void:
 				$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = 0
 				health_down = false
 			else:
-				$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x += (queued_health / 10) * (-81 / max_health)
+				$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x -= (queued_health / 10) * per_health_amount
+				if $EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x - $EnemyHealthBar/EnemyHealthLoss.value * per_health_amount <= -81:
+					$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = -81
+					health_down = false
+					$EnemyHealthBar/EnemyHealthLoss.value = 0
 		if not visible:
 			visible = true
 		max_health = Autoloads.tracked_health.max_health
