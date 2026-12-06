@@ -13,16 +13,20 @@ size = Vector2(0.1, 15)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1elri"]
 size = Vector2(15.5, 15.5)
 
-[node name="Node2D" type="Node2D" unique_id=158777101]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eby80"]
+size = Vector2(16, 0.1)
+
+[node name="Node2D" type="Node2D" unique_id=158777101 node_paths=PackedStringArray("child") groups=["player_damagable"]]
 process_mode = 3
 script = ExtResource("1_mhmjl")
+child = NodePath("EnemyTest2")
 
-[node name="EnemyTest2" type="CharacterBody2D" parent="." unique_id=1693072703 groups=["is_on_screen"]]
+[node name="EnemyTest2" type="CharacterBody2D" parent="." unique_id=1693072703 node_paths=PackedStringArray("parent") groups=["is_on_screen"]]
 process_mode = 1
-position = Vector2(250, 0)
 collision_layer = 32
 collision_mask = 3
 script = ExtResource("1_3neu4")
+parent = NodePath("..")
 
 [node name="Sprite2D" type="Sprite2D" parent="EnemyTest2" unique_id=27702114]
 texture = ExtResource("2_mhmjl")
@@ -36,15 +40,23 @@ position = Vector2(-8, 0)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest2/LeftCollisionCheck" unique_id=920646626]
 shape = SubResource("RectangleShape2D_cp8lj")
 
-[node name="EnemyArea" type="Area2D" parent="EnemyTest2" unique_id=2080149154 groups=["damage"]]
+[node name="EnemyArea" type="Area2D" parent="EnemyTest2" unique_id=2080149154 groups=["damage", "player_damagable"]]
 collision_layer = 10
 collision_mask = 8
+metadata/damage = 1.0
+metadata/hit_lag = 0.15
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest2/EnemyArea" unique_id=350041541]
 shape = SubResource("RectangleShape2D_1elri")
 
 [node name="groundchecker" type="RayCast2D" parent="EnemyTest2" unique_id=174436221]
 target_position = Vector2(0, 90)
+
+[node name="GroundExistingChecker" type="Area2D" parent="EnemyTest2" unique_id=104719118]
+position = Vector2(0, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest2/GroundExistingChecker" unique_id=1720661512]
+shape = SubResource("RectangleShape2D_eby80")
 
 [connection signal="body_entered" from="EnemyTest2/LeftCollisionCheck" to="EnemyTest2" method="_on_left_collision_check_body_entered"]
 [connection signal="area_entered" from="EnemyTest2/EnemyArea" to="EnemyTest2" method="_on_enemy_area_area_entered"]

@@ -912,8 +912,8 @@ func _on_crouch_exit_test_area_area_entered(body) -> void:
 		_goal()
 		body.remove_from_group("goal")
 func _change_map(next_map, location):
-	parent.call("call_parent", "_set_data", false)
-	parent.call("call_parent", "_erase_enemies", false)
+	parent.call("_set_data")
+	parent.call("_erase_enemies")
 	match next_map:
 		"test_level_map_1":
 			MAP.call_deferred("_erase")
@@ -924,7 +924,7 @@ func _change_map(next_map, location):
 				1:
 					global_position = Vector2(912, -208)
 			owner.add_child.call_deferred(MAP)
-			parent.call("call_parent", "_erase_enemies", false)
+			parent.call("_erase_enemies")
 			parent.call("_add_enemies", 0)
 		"test_level_map_2":
 			MAP.call_deferred("_erase")
@@ -939,7 +939,7 @@ func _change_map(next_map, location):
 				_:
 					global_position = Vector2(0, 0)
 			owner.add_child.call_deferred(MAP)
-			parent.call("call_parent", "_erase_enemies", false)
+			parent.call("_erase_enemies")
 			parent.call("_add_enemies", 1)
 		"test_level_map_3":
 			MAP.call_deferred("_erase")
@@ -952,7 +952,7 @@ func _change_map(next_map, location):
 				_:
 					global_position = Vector2(0, 0)
 			owner.add_child.call_deferred(MAP)
-			parent.call("call_parent", "_erase_enemies", false)
+			parent.call("_erase_enemies")
 			parent.call("_add_enemies", 2)
 		"test_level_map_4":
 			MAP.call_deferred("_erase")
@@ -965,7 +965,7 @@ func _change_map(next_map, location):
 				2:
 					global_position = Vector2(-1608, -64)
 			owner.add_child.call_deferred(MAP)
-			parent.call("call_parent", "_erase_enemies", false)
+			parent.call("_erase_enemies")
 			parent.call("_add_enemies", 3)
 		"test_level_map_5":
 			MAP.call_deferred("_erase")
@@ -976,7 +976,7 @@ func _change_map(next_map, location):
 				1:
 					global_position = Vector2(-8, 0)
 			owner.add_child.call_deferred(MAP)
-			parent.call("call_parent", "_erase_enemies", false)
+			parent.call("_erase_enemies")
 			parent.call("_add_enemies", 4)
 func _on_extra_attack_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int) -> void:
 	if body.is_in_group("tile_breakable"):

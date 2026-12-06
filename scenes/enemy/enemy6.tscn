@@ -16,16 +16,20 @@ size = Vector2(15.5, 15.5)
 [sub_resource type="CircleShape2D" id="CircleShape2D_74dig"]
 radius = 50.0
 
-[node name="Node2D" type="Node2D" unique_id=1523048410]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ifw5g"]
+size = Vector2(16, 0.1)
+
+[node name="Node2D" type="Node2D" unique_id=1523048410 node_paths=PackedStringArray("child")]
 process_mode = 3
 script = ExtResource("1_6uec7")
+child = NodePath("EnemyTest6")
 
-[node name="EnemyTest6" type="CharacterBody2D" parent="." unique_id=644890121]
+[node name="EnemyTest6" type="CharacterBody2D" parent="." unique_id=644890121 node_paths=PackedStringArray("parent")]
 process_mode = 1
-position = Vector2(0, 112)
 collision_layer = 32
 collision_mask = 3
 script = ExtResource("1_le1et")
+parent = NodePath("..")
 
 [node name="Sprite2D" type="Sprite2D" parent="EnemyTest6" unique_id=96382412]
 texture = ExtResource("2_6uec7")
@@ -45,9 +49,11 @@ position = Vector2(8.2, 0)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest6/RightCollisionCheck" unique_id=1280839272]
 shape = SubResource("RectangleShape2D_j3gvq")
 
-[node name="EnemyArea" type="Area2D" parent="EnemyTest6" unique_id=1647668927 groups=["damage"]]
+[node name="EnemyArea" type="Area2D" parent="EnemyTest6" unique_id=1647668927 groups=["damage", "player_damagable"]]
 collision_layer = 10
 collision_mask = 8
+metadata/damage = 1.5
+metadata/hit_lag = 0.15
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest6/EnemyArea" unique_id=450548226]
 shape = SubResource("RectangleShape2D_3ug83")
@@ -69,6 +75,12 @@ shape = SubResource("CircleShape2D_74dig")
 
 [node name="groundchecker" type="RayCast2D" parent="EnemyTest6" unique_id=1746194639]
 target_position = Vector2(0, 90)
+
+[node name="GroundExistingChecker" type="Area2D" parent="EnemyTest6" unique_id=1369444773]
+position = Vector2(0, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyTest6/GroundExistingChecker" unique_id=1121281687]
+shape = SubResource("RectangleShape2D_ifw5g")
 
 [connection signal="body_entered" from="EnemyTest6/LeftCollisionCheck" to="EnemyTest6" method="_on_left_collision_check_body_entered"]
 [connection signal="body_entered" from="EnemyTest6/RightCollisionCheck" to="EnemyTest6" method="_on_right_collision_check_body_entered"]
