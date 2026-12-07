@@ -56,6 +56,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if possess_health > 0:
 		if state == "stun_jump":
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy.png")
 			_stun_jump()
 		if hitstopped:
 			_hit_lag_management()
@@ -79,10 +80,11 @@ func _physics_process(delta: float) -> void:
 				stun_time = 0
 		if not hitstopped:
 			if not stunned:
-				if not ground_exist:
-					direction *= -1
-					ground_exist = true
-				_movement(delta)
+				if not state == "stun_jump":
+					if not ground_exist:
+						direction *= -1
+						ground_exist = true
+					_movement(delta)
 		_gravity(delta)
 	if possess_health == -1:
 		INVINCIBLE = true
@@ -107,9 +109,15 @@ func _on_enemy_area_area_entered(area) -> void:
 		if area.is_in_group("player_attack"):
 			print(area.get_meta("damage"))
 			if area.has_meta("knockback"):
-				_damage_calculation(area.get_meta("damage"), "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"))
+				_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hitstop_time"), true, area.get_meta("knockback"))
 			else:
-				_damage_calculation(area.get_meta("damage"), "possess", area.get_meta("hitstop_time"), false, Vector2(0,0))
+				_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hitstop_time"), false, Vector2(0,0))
+		else:
+			if area.is_in_group("player_damaging"):
+				if area.has_meta("knockback"):
+					_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"))
+				else:
+					_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hit_lag"), false, Vector2(0,0))
 func _process(_delta: float) -> void:
 	if stunned:
 		_stun_management()

@@ -21,7 +21,6 @@ class_name enemy_base
 @export var stats: Dictionary
 @export var parent: Node
 @export var state: String = "idle"
-# Called when the node enters the scene tree for the first time.
 func _basic_management():
 	if direction < 0:
 		$Sprite2D.flip_h = true
@@ -54,7 +53,6 @@ func _possess_start():
 	parent.call_deferred("_possessed")
 	Autoloads.POSSESS_AMOUNT += 1
 	POSSESSED = true
-	print(Autoloads.POSSESS_AMOUNT)
 	Autoloads.player.stats = stats
 	Autoloads.POSSESS_ENEMY = self
 	possess_health = -1
@@ -96,6 +94,7 @@ func _stun_management():
 	if stun_time <= 0:
 		stunned = false
 		state = "stun_jump"
+		velocity.y -= 200
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"

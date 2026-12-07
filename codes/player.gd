@@ -738,6 +738,8 @@ func _physics_process(delta: float) -> void:
 				velocity = Vector2(0, 0)
 			else:
 				if is_on_floor() and y_direction > 0:
+					$PossessArea/PossessShape.disabled = true
+					$AttackCollision/CollisionShape2D.disabled = false
 					$AttackCollision.set_meta("player_hitstop_time", 0.5)
 					$AttackCollision.set_meta("hitstop_time", 0.5)
 					$AttackCollision.set_meta("damage", 1)
@@ -745,7 +747,6 @@ func _physics_process(delta: float) -> void:
 					bounce_attack = true
 					dash_time = 0
 					ATTACK_COLLISION = true
-					$PossessArea/PossessShape.disabled = true
 					velocity = Vector2(300 * direction, -250)
 func _management():
 			if not TEXTURE_LOCK:
