@@ -11,7 +11,6 @@ func _ready() -> void:
 	pass
 func _health_loss(loss_value):
 	health_loss_value = abs(value - 10)
-	$HeathLoss.texture_progress_offset.x = health_loss_value * -8.1
 	current_queued_pos = health_loss_value + abs(loss_value)
 	var show_health = string % [value, current_queued_pos]
 	if loss_value == 0:
@@ -21,6 +20,7 @@ func _health_loss(loss_value):
 		else:
 			$HeathLoss.value = 0
 	else:
+		$HeathLoss.texture_progress_offset.x = health_loss_value * -8.1
 		if (value <= abs(loss_value) and loss_value != 0):
 			$HeathLoss.value = value
 		else:

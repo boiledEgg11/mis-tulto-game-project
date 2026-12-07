@@ -103,6 +103,13 @@ func _on_enemy_area_area_entered(area) -> void:
 			_damage_calculation(area.get_meta("possess_damage"), "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"))
 		else:
 			_damage_calculation(area.get_meta("possess_damage"), "possess", area.get_meta("hitstop_time"), false, Vector2(0,0))
+	else:
+		if area.is_in_group("player_attack"):
+			print(area.get_meta("damage"))
+			if area.has_meta("knockback"):
+				_damage_calculation(area.get_meta("damage"), "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"))
+			else:
+				_damage_calculation(area.get_meta("damage"), "possess", area.get_meta("hitstop_time"), false, Vector2(0,0))
 func _process(_delta: float) -> void:
 	if stunned:
 		_stun_management()

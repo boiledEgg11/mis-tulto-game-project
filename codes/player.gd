@@ -692,7 +692,6 @@ func _physics_process(delta: float) -> void:
 				next_animation = "hurt"
 				hurt_time -= 0.1
 				if hurt_time <= 0:
-					print("hurt end")
 					hurt_animation = false
 					next_animation = "idle"
 	if not Autoloads.PLAYER_POSSESSING:
