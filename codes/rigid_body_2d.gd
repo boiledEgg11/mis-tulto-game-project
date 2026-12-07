@@ -34,6 +34,7 @@ extends enemy_normal
 		"tag": ["no_recover_usage"]
 	}
 func _ready() -> void:
+	possessable = true
 	health = 1
 	possess_health = 1
 	stats.merge(added_entry, true)
@@ -54,7 +55,6 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
-		print("hi")
 		if hitstopped:
 			velocity = Vector2(0, 0)
 			hitstop_time -= 0.1
@@ -88,6 +88,7 @@ func _physics_process(delta: float) -> void:
 				if not ground_exist:
 					direction *= -1
 					ground_exist = true
+				print("moving..")
 				_movement(delta)
 		_gravity(delta)
 	if possess_health == -1:
@@ -106,9 +107,9 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area) -> void:
 	if area.is_in_group("player_possess_attack"):
 		if area.has_meta("knockback"):
-			_damage_calculation(area.get_meta("damage"), "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"))
+			_damage_calculation(area.get_meta("possess_damage"), "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"))
 		else:
-			_damage_calculation(area.get_meta("damage"), "possess", area.get_meta("hitstop_time"), false, Vector2(0,0))
+			_damage_calculation(area.get_meta("possess_damage"), "possess", area.get_meta("hitstop_time"), false, Vector2(0,0))
 func _process(_delta: float) -> void:
 	if stunned:
 		_stun_management()

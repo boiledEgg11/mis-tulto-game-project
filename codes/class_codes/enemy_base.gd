@@ -2,7 +2,7 @@ extends CharacterBody2D
 class_name enemy_base
 @export var health: float = 0
 @export var possess_health: float = 0
-@export var direction: int = 0
+@export var direction: int = 1
 @export var START: bool = false
 @export var INVINCIBLE: bool = false
 @export var POSSESSED: bool = false
@@ -32,6 +32,7 @@ func _basic_management():
 	if global_position.y > 195:
 		parent.call_deferred("_erase")
 func _possess_end():
+	POSSESSED = false
 	state = "possess_released"
 	stunned = true
 	stun_time = 24
@@ -50,9 +51,10 @@ func _possess_end():
 	Autoloads.player.call_deferred("_end_possess")
 func _possess_start():
 	state = "possessed"
-	get_parent().call_deferred("_possessed")
+	parent.call_deferred("_possessed")
 	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats_possess = stats
+	POSSESSED = true
+	Autoloads.player.stats = stats
 	Autoloads.POSSESS_ENEMY = self
 	possess_health = -1
 	Autoloads.PLAYER_POSSESSING = true
@@ -78,14 +80,18 @@ func _damage_calculation(amount: float, type: String, hitstop: float, knockback_
 				else:
 					queued_damage += amount
 		INVINCIBLE = true
-func _stun_management():
-	stun_time -= 0.1
+func _hit_lag_management():
 	velocity = Vector2(0, 0)
-	if stun_time <= 0:
+	hitstop_time -= 0.1
+	if hitstop_time <= 0:
+		hitstopped = false
 		velocity = previous_velocity
-		stunned = false
 		health -= queued_damage
 		possess_health = queued_possess_damage
+func _stun_management():
+	stun_time -= 0.1
+	if stun_time <= 0:
+		stunned = false
 		state = "stun_jump"
 func _stun_jump():
 	velocity.y -= 200
