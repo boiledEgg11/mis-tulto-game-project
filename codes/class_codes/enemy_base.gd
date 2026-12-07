@@ -1,6 +1,6 @@
-extends CharacterBody2D
-class_name enemy_base
+class_name enemy_base extends CharacterBody2D
 @export var health: float = 0
+@export var max_health: float = 0
 @export var possess_health: float = 0
 @export var direction: int = 1
 @export var START: bool = false
@@ -20,6 +20,7 @@ class_name enemy_base
 @onready var possessable: bool = false
 @export var stats: Dictionary
 @export var parent: Node
+@onready var knockback_direction: float = 0
 @export var state: String = "idle"
 func _basic_management():
 	if direction < 0:
@@ -60,7 +61,11 @@ func _possess_start():
 	global_position = Autoloads.player.global_position
 	velocity = Vector2(0, 0)
 	call_deferred("reparent", Autoloads.player)
-func _damage_calculation(amount: float, type: String, hitstop: float, knockback_present: bool, knockback: Vector2):
+func _damage_calculation(amount: float, type: String, hitstop: float, knockback_present: bool, knockback: Vector2, area: Node2D):
+	if area.global_position > global_position:
+		knockback_direction = -1
+	else:
+		knockback_direction = 1
 	if not INVINCIBLE:
 		if not hitstopped:
 			if not knockback_present:
@@ -78,6 +83,9 @@ func _damage_calculation(amount: float, type: String, hitstop: float, knockback_
 					queued_possess_damage += amount
 				else:
 					queued_damage += amount
+		if Autoloads.tracked_health == self:
+			Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
+			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
 		INVINCIBLE = true
 func _hit_lag_management():
 	velocity = Vector2(0, 0)
@@ -89,6 +97,8 @@ func _hit_lag_management():
 		possess_health -= queued_possess_damage
 		queued_damage = 0
 		queued_possess_damage = 0
+		if Autoloads.tracked_health == self:
+			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 func _stun_management():
 	stun_time -= 0.1
 	if stun_time <= 0:
@@ -98,6 +108,5 @@ func _stun_management():
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"
-		
 func _process(delta: float) -> void:
 	pass
