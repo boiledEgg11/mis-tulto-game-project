@@ -18,7 +18,6 @@ func _ready() -> void:
 	Autoloads.enemy_health_bar = self
 func _queued_damage(loss_value: float):
 	health_loss_value = abs($EnemyHealthBar.value - max_health)
-	$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = health_loss_value * per_health_amount * -1
 	current_queued_pos = health_loss_value + abs(loss_value)
 	if loss_value == 0:
 		if $EnemyHealthBar/EnemyHealthLoss.value > 0:
@@ -27,6 +26,7 @@ func _queued_damage(loss_value: float):
 		else:
 			$EnemyHealthBar/EnemyHealthLoss.value = 0
 	else:
+		$EnemyHealthBar/EnemyHealthLoss.texture_progress_offset.x = health_loss_value * per_health_amount * -1
 		if ($EnemyHealthBar.value <= abs(loss_value) and loss_value != 0):
 			$EnemyHealthBar/EnemyHealthLoss.value = $EnemyHealthBar.value
 			show_health = show_damage_string % [$EnemyHealthBar.value, loss_value, current_queued_pos, "Limited"]

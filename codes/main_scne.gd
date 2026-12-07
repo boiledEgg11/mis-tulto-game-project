@@ -51,6 +51,7 @@ func _erase_finish():
 	call_deferred("_variable_set")
 	call_deferred("_load", load_file)
 func _reset(file):
+	player_shape.disabled = true
 	Player.POSSESS_END = false
 	_variable_set()
 	load_file = file

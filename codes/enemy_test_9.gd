@@ -187,7 +187,6 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 			direction *= -1
 func _on_enemy_area_area_entered(area:Node2D) -> void:
 	if not INVINCIBLE:
-		if not defeated:
 			if not hitstopped:
 				previous_velocity = velocity
 			if area.is_in_group("player_attack"):
@@ -196,6 +195,7 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 				hitstop_time = area.get_meta("hitstop_time")
 				hitstopped = true
 			if area.is_in_group("player_possess_attack"):
+				print("hit!")
 				if defeated or possessable or stunned:
 					queued_possess_damage += area.get_meta("possess_damage")
 					hitstop_time = area.get_meta("hitstop_time")
@@ -209,13 +209,13 @@ func _on_enemy_area_area_entered(area:Node2D) -> void:
 				hitstop_time = area.get_meta("hit_lag")
 				hitstopped = true
 				queued_damage += area.get_meta("damage") * 0.5
-		if Autoloads.tracked_health == self:
-			Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
-			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
-		if area.global_position > global_position:
-			knockback = -1
-		else:
-			knockback = 1
+			if Autoloads.tracked_health == self:
+					Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
+					Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
+			if area.global_position > global_position:
+				knockback = -1
+			else:
+				knockback = 1
 func _possess_stop() -> void:
 	defeated = true
 	stunned = true

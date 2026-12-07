@@ -991,9 +991,11 @@ func _raid(map, area):
 	match map:
 		"test_level_4":
 			fixed_camera = true
+			camera.call_deferred("_camera_position", -1064.0, -87, false)
 			parent.call_deferred("_raid", "test_map_4", area)
 		"test_level_5":
 			fixed_camera = true
+			camera.call_deferred("_camera_position", 312.0, -28, false)
 			parent.call_deferred("_raid", "test_map_5", area)
 func _end_possess():
 	print("ending possess...")
