@@ -1,4 +1,4 @@
-extends CharacterBody2D
+extends enemy_normal
 @export var direction: int = -1
 @export var health: float = 1
 @export var possess_health: float = 1

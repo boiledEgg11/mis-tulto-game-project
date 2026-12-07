@@ -21,7 +21,21 @@ class_name enemy_base extends CharacterBody2D
 @export var stats: Dictionary
 @export var parent: Node
 @onready var knockback_direction: float = 0
+@onready var defeat_state: int = 0
 @export var state: String = "idle"
+enum defeat {
+	FALSE,
+	QUEUED,
+	DEFEATED,
+	POSSESS_WAITING
+}
+func _movement():
+	if is_on_floor():
+		velocity.x = stats.speed * direction
+	else:
+		velocity.x = stats.air_speed * direction
+func _gravity(delta, strength):
+	velocity += get_gravity() * strength * delta
 func _basic_management():
 	if direction < 0:
 		$Sprite2D.flip_h = true
@@ -67,12 +81,11 @@ func _damage_calculation(amount: float, type: String, hitstop: float, knockback_
 	else:
 		knockback_direction = 1
 	if not INVINCIBLE:
-		if not hitstopped:
-			if not knockback_present:
-				previous_velocity = velocity
-			else:
-				previous_velocity = knockback
-			velocity = Vector2(0, 0)
+		if not (hitstopped or knockback_present):
+			previous_velocity = velocity
+		else:
+			previous_velocity = knockback
+		velocity = Vector2(0, 0)
 		hitstop_time += hitstop
 		hitstopped = true
 		match type:
@@ -86,6 +99,8 @@ func _damage_calculation(amount: float, type: String, hitstop: float, knockback_
 		if Autoloads.tracked_health == self:
 			Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
+		if queued_damage > health:
+			defeat_state = defeat.QUEUED
 		INVINCIBLE = true
 func _hit_lag_management():
 	velocity = Vector2(0, 0)
@@ -99,6 +114,8 @@ func _hit_lag_management():
 		queued_possess_damage = 0
 		if Autoloads.tracked_health == self:
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
+		if health <= 0:
+			defeat_state = defeat.DEFEATED
 func _stun_management():
 	stun_time -= 0.1
 	if stun_time <= 0:
@@ -108,5 +125,3 @@ func _stun_management():
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"
-func _process(delta: float) -> void:
-	pass

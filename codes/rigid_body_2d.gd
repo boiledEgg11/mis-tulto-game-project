@@ -37,6 +37,7 @@ func _ready() -> void:
 	possessable = true
 	health = 1
 	possess_health = 1
+	max_health = 1
 	stats.merge(added_entry, true)
 	$EnemyArea/CollisionShape2D.disabled = false
 func _physics_process(delta: float) -> void:
@@ -84,7 +85,7 @@ func _physics_process(delta: float) -> void:
 					if not ground_exist:
 						direction *= -1
 						ground_exist = true
-					_movement(delta)
+					_movement()
 		_gravity(delta, 1.5)
 	if possess_health == -1:
 		INVINCIBLE = true
