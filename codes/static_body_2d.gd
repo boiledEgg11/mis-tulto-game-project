@@ -123,7 +123,6 @@ func _set_enemy(level):
 					characters[i].global_position = Vector2(-1160, -56)
 				"raid_2":
 					characters[i].global_position = Vector2(416, 0)
-					print(characters[i])
 			raid_enemy.append(characters[i])
 			raid_enemies.resize(raid_enemy.size())
 			for m in raid_enemy:
@@ -137,7 +136,6 @@ func _force_erase():
 					characters[i].call_deferred("_erase")
 			match enemies[i]:
 				"enemy":
-					print(typeof(characters[i]))
 					if is_instance_valid(characters[i]):
 						characters[i].call_deferred("_erase")
 				"save":
@@ -160,7 +158,6 @@ func _erase_enemy():
 									characters[i].call_deferred("_erase")
 			match enemies[i]:
 				"enemy":
-					print(typeof(characters[i]))
 					if is_instance_valid(characters[i]):
 						print("erased!")
 						if characters[i].get_child_count() > 0:

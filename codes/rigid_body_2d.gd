@@ -55,16 +55,10 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
+		if state == "stun_jump":
+			_stun_jump()
 		if hitstopped:
-			velocity = Vector2(0, 0)
-			hitstop_time -= 0.1
-			if hitstop_time <= 0:
-				health -= queued_damage
-				possess_health -= queued_possess_damage
-				queued_damage = 0
-				queued_possess_damage = 0 
-				velocity = previous_velocity
-				hitstopped = false
+			_hit_lag_management()
 		standing = $GroundExistingChecker2.get_overlapping_bodies()
 		for body in standing:
 				if body.is_in_group("tile_move"):
@@ -88,7 +82,6 @@ func _physics_process(delta: float) -> void:
 				if not ground_exist:
 					direction *= -1
 					ground_exist = true
-				print("moving..")
 				_movement(delta)
 		_gravity(delta)
 	if possess_health == -1:
@@ -119,15 +112,14 @@ func _process(_delta: float) -> void:
 			INVINCIBLE = false
 			INVINCIBLE_COUNT = false
 			INVINCIBLE_COUNTER = 0
-	if not is_instance_valid(parent):
-		print("dead...")
 	$LeftCollisionCheck.position.x = 8 * direction
 	$GroundExistingChecker.position.x = 9 * direction
 	_basic_management()
+	_health_management()
 	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
 		_possess_end()
+		Autoloads.player.velocity = Vector2(0, 0)
 		$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_stun.png")
-	_health_management()
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if stats.individual == 3:
 		if body.is_in_group("tile") and is_on_floor():

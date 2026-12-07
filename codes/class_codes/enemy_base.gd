@@ -27,7 +27,7 @@ func _basic_management():
 		$Sprite2D.flip_h = true
 	else:
 		$Sprite2D.flip_h = false
-	if possess_health <= 0:
+	if possess_health == 0:
 		_possess_start()
 	if global_position.y > 195:
 		parent.call_deferred("_erase")
@@ -54,6 +54,7 @@ func _possess_start():
 	parent.call_deferred("_possessed")
 	Autoloads.POSSESS_AMOUNT += 1
 	POSSESSED = true
+	print(Autoloads.POSSESS_AMOUNT)
 	Autoloads.player.stats = stats
 	Autoloads.POSSESS_ENEMY = self
 	possess_health = -1
@@ -87,13 +88,17 @@ func _hit_lag_management():
 		hitstopped = false
 		velocity = previous_velocity
 		health -= queued_damage
-		possess_health = queued_possess_damage
+		possess_health -= queued_possess_damage
+		queued_damage = 0
+		queued_possess_damage = 0
 func _stun_management():
 	stun_time -= 0.1
 	if stun_time <= 0:
 		stunned = false
 		state = "stun_jump"
 func _stun_jump():
-	velocity.y -= 200
+	if is_on_floor():
+		state = "idle"
+		
 func _process(delta: float) -> void:
 	pass
