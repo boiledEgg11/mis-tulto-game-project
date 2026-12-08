@@ -1,28 +1,12 @@
-extends CharacterBody2D
-@export var direction: int = -1
-@export var health: float = 1
-@export var possess_health: float = 1
-@export var START: bool = false
-@export var INVINCIBLE: bool = false
-@export var POSSESSED: bool = false
+class_name pyrofighto extends enemy_normal
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
-@export var parent: Node2D
 @export var parent_parent: Node2D
-@onready var INVINCIBLE_COUNT: bool = false
-@onready var INVINCIBLE_COUNTER: float = 0
-@onready var stunned: bool = false
-@onready var stun_time: float = 0
 @onready var sprite_change: float = 0
 @onready var current_sprite: String = "normal"
 @onready var attack_sprite_duration: float = 0
 @onready var attack_sprite_appear: bool = false
-@onready var hitstopped: bool = false
-@onready var hitstop_time: float = 0
-@onready var previous_velocity: Vector2
-@onready var queued_damage: float = 0
-@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 80,
 	"jump": -350,
@@ -38,7 +22,7 @@ extends CharacterBody2D
 	"species": "Pyrofighto",
 	"tag": ["charge"]
 }
-@export var stats: Dictionary = {
+@export var added_entry: Dictionary = {
 	"speed": 80,
 	"jump": -350,
 	"slide": 60,
@@ -54,6 +38,7 @@ extends CharacterBody2D
 	"tag": ["charge"]
 }
 func _ready() -> void:
+	stats.merge(added_entry, false)
 	parent_parent = get_parent().get_parent()
 	$Area2D/Sprite2D.visible = false
 	$EnemyArea/CollisionShape2D.disabled = false

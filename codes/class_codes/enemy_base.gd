@@ -104,7 +104,7 @@ func _damage_calculation(amount: float, type: String, hitstop: float, knockback_
 		if Autoloads.tracked_health == self:
 			Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
-		if queued_damage > health:
+		if queued_damage >= health:
 			defeat_state = defeat.QUEUED
 		INVINCIBLE = true
 func _hit_lag_management():
@@ -169,5 +169,3 @@ func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_
 					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
 				else:
 					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)
-	print(queued_damage)
-	print(queued_possess_damage)
