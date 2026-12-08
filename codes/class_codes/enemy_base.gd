@@ -36,21 +36,21 @@ func _movement():
 		velocity.x = stats.air_speed * direction
 func _gravity(delta, strength):
 	velocity += get_gravity() * strength * delta
-func _basic_management():
+func _basic_management(sprite):
 	if direction < 0:
-		$Sprite2D.flip_h = true
+		sprite.flip_h = true
 	else:
-		$Sprite2D.flip_h = false
+		sprite.flip_h = false
 	if possess_health == 0:
 		_possess_start()
 	if global_position.y > 195:
 		parent.call_deferred("_erase")
-func _physics_check():
-	standing = $GroundExistingChecker.get_overlapping_bodies()
+func _physics_check(ground_checker):
+	standing = ground_checker.get_overlapping_bodies()
 	for body in standing:
 		if body.is_in_group("tile_move"):
 			position += body.tile_move_value
-func _possess_end():
+func _possess_end(sprite):
 	POSSESSED = false
 	state = "possess_released"
 	stunned = true
@@ -63,7 +63,7 @@ func _possess_end():
 	velocity.y = -100
 	velocity.x = 0
 	health = 1
-	$Sprite2D.visible = true
+	sprite.visible = true
 	INVINCIBLE = true
 	INVINCIBLE_COUNT = true
 	INVINCIBLE_COUNTER = 0
@@ -137,7 +137,7 @@ func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"
-func _process_full(sprite):
+func _process_full(sprite, sprite_path):
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
 		if INVINCIBLE_COUNTER > 6:
@@ -146,11 +146,11 @@ func _process_full(sprite):
 			INVINCIBLE_COUNTER = 0
 	$LeftCollisionCheck.position.x = 8 * direction
 	$GroundExistingChecker.position.x = 9 * direction
-	_basic_management()
+	_basic_management(sprite)
 	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
-		_possess_end()
+		_possess_end(sprite)
 		Autoloads.player.velocity = Vector2(0, 0)
-		$Sprite2D.texture = load(sprite)
+		sprite.texture = load(sprite_path)
 func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_multiplier: float):
 	if area.is_in_group("player_possess_attack"):
 		if area.has_meta("knockback"):

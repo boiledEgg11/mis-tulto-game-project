@@ -61,10 +61,7 @@ func _physics_process(delta: float) -> void:
 			_stun_jump()
 		if hitstopped:
 			_hit_lag_management()
-		standing = $GroundExistingChecker2.get_overlapping_bodies()
-		for body in standing:
-				if body.is_in_group("tile_move"):
-					position += body.tile_move_value
+		_physics_check($GroundExistingChecker2)
 		POSSESSED = false
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
@@ -95,7 +92,7 @@ func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
 	_health_management()
-	_process_full("res://assets/placeholders/placeholder_enemy_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_stun.png")
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if stats.individual == 3:
 		if body.is_in_group("tile") and is_on_floor():

@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 						charge = 0
 						velocity.y = stats.jump
 			_gravity(delta, 1.5)
-		_physics_check()
+		_physics_check($GroundExistingChecker)
 	if possess_health == -1:
 		INVINCIBLE = true
 		POSSESSED = true
@@ -91,7 +91,7 @@ func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1.0, 1.0)
 func _process(_delta: float) -> void:
 	_health_management()
-	_process_full("res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
 func _stun_start(time):
 	stunned = true
 	stun_time = time
