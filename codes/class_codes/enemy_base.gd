@@ -45,6 +45,11 @@ func _basic_management():
 		_possess_start()
 	if global_position.y > 195:
 		parent.call_deferred("_erase")
+func _physics_check():
+	standing = $GroundExistingChecker.get_overlapping_bodies()
+	for body in standing:
+		if body.is_in_group("tile_move"):
+			position += body.tile_move_value
 func _possess_end():
 	POSSESSED = false
 	state = "possess_released"
@@ -125,3 +130,38 @@ func _stun_management():
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"
+func _process_full(sprite):
+	if stunned:
+		_stun_management()
+	if INVINCIBLE_COUNT:
+		INVINCIBLE_COUNTER += 0.1
+		if INVINCIBLE_COUNTER > 6:
+			INVINCIBLE = false
+			INVINCIBLE_COUNT = false
+			INVINCIBLE_COUNTER = 0
+	$LeftCollisionCheck.position.x = 8 * direction
+	$GroundExistingChecker.position.x = 9 * direction
+	_basic_management()
+	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
+		_possess_end()
+		Autoloads.player.velocity = Vector2(0, 0)
+		$Sprite2D.texture = load(sprite)
+func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_multiplier: float):
+	if area.is_in_group("player_possess_attack"):
+		if area.has_meta("knockback"):
+			_damage_calculation(area.get_meta("possess_damage") * possess_damage_multiplier, "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"), area)
+		else:
+			_damage_calculation(area.get_meta("possess_damage") * possess_damage_multiplier, "possess", area.get_meta("hitstop_time"), false, Vector2(0,0), area)
+	else:
+		if area.is_in_group("player_attack"):
+			print(area.get_meta("damage"))
+			if area.has_meta("knockback"):
+				_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hitstop_time"), true, area.get_meta("knockback"), area)
+			else:
+				_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hitstop_time"), false, Vector2(0,0), area)
+		else:
+			if area.is_in_group("player_damaging"):
+				if area.has_meta("knockback"):
+					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
+				else:
+					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)

@@ -101,41 +101,10 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 			else:
 				direction *= -1
 func _on_enemy_area_area_entered(area) -> void:
-	if area.is_in_group("player_possess_attack"):
-		if area.has_meta("knockback"):
-			_damage_calculation(area.get_meta("possess_damage"), "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"), area)
-		else:
-			_damage_calculation(area.get_meta("possess_damage"), "possess", area.get_meta("hitstop_time"), false, Vector2(0,0), area)
-	else:
-		if area.is_in_group("player_attack"):
-			print(area.get_meta("damage"))
-			if area.has_meta("knockback"):
-				_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hitstop_time"), true, area.get_meta("knockback"), area)
-			else:
-				_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hitstop_time"), false, Vector2(0,0), area)
-		else:
-			if area.is_in_group("player_damaging"):
-				if area.has_meta("knockback"):
-					_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
-				else:
-					_damage_calculation(area.get_meta("damage"), "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)
+	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
-	if stunned:
-		_stun_management()
-	if INVINCIBLE_COUNT:
-		INVINCIBLE_COUNTER += 0.1
-		if INVINCIBLE_COUNTER > 6:
-			INVINCIBLE = false
-			INVINCIBLE_COUNT = false
-			INVINCIBLE_COUNTER = 0
-	$LeftCollisionCheck.position.x = 8 * direction
-	$GroundExistingChecker.position.x = 9 * direction
-	_basic_management()
 	_health_management()
-	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
-		_possess_end()
-		Autoloads.player.velocity = Vector2(0, 0)
-		$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_stun.png")
+	_process_full("res://assets/placeholders/placeholder_enemy_stun.png")
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if stats.individual == 3:
 		if body.is_in_group("tile") and is_on_floor():
