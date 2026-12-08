@@ -20,7 +20,6 @@ func _physics_process(delta: float) -> void:
 			Autoloads.PLAYER_ATTACK = false
 	if 0 == 0:
 		if not is_colliding():
-			print(get_parent().stats.individual)
 			target_position.x = move_toward(target_position.x, max_length.x, speed * delta)
 			target_position.y = move_toward(target_position.y, max_length.y, speed * delta)
 			laser_end_position = target_position

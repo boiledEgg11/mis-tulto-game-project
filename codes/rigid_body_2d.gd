@@ -69,16 +69,7 @@ func _physics_process(delta: float) -> void:
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 		if stunned:
-			$EnemyArea.remove_from_group("damage")
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_stun.png")
-			stun_time -= 0.1
-			velocity.x = move_toward(velocity.x, 0, 30)
-			if stun_time < 0:
-				velocity.y = -200
-				$EnemyArea.add_to_group("damage")
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy.png")
-				stunned = false
-				stun_time = 0
+			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy.png", "res://assets/placeholders/placeholder_enemy_stun.png")
 		if not hitstopped:
 			if not stunned:
 				if not state == "stun_jump":
@@ -86,7 +77,7 @@ func _physics_process(delta: float) -> void:
 						direction *= -1
 						ground_exist = true
 					_movement()
-		_gravity(delta, 1.5)
+			_gravity(delta, 1.5)
 	if possess_health == -1:
 		INVINCIBLE = true
 		POSSESSED = true

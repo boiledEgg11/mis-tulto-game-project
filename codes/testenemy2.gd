@@ -55,24 +55,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if possess_health > 0:
 		if state == "stun_jump":
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy.png")
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_bouncy.png")
 			_stun_jump()
 		if hitstopped:
+			print("managing hit lag")
 			_hit_lag_management()
 		POSSESSED = false
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 		if stunned:
-			$EnemyArea.remove_from_group("damage")
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_bouncystun.png")
-			stun_time -= 0.1
-			velocity.x = move_toward(velocity.x, 0, 30)
-			if stun_time < 0:
-				velocity.y = -200
-				$EnemyArea.add_to_group("damage")
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_bouncy.png")
-				stunned = false
-				stun_time = 0
+			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy_bouncy.png", "res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
 		if not hitstopped:
 			if not stunned:
 				if not state == "stun_jump":
@@ -85,7 +77,7 @@ func _physics_process(delta: float) -> void:
 					if charge > 30:
 						charge = 0
 						velocity.y = stats.jump
-		_gravity(delta, 1.5)
+			_gravity(delta, 1.5)
 		_physics_check()
 	if possess_health == -1:
 		INVINCIBLE = true
@@ -96,31 +88,10 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	if not stunned:
 		direction *= -1
 func _on_enemy_area_area_entered(area) -> void:
-	_damage_management(area, 1, 1)
+	print(area.name)
+	_damage_management(area, 1.0, 1.0)
 func _process(_delta: float) -> void:
 	_process_full("res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
-func _possess_start():
-	get_parent().call_deferred("_possessed")
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.POSSESS_ENEMY = self
-	Autoloads.PLAYER_POSSESSING = true
-	global_position = Autoloads.player.global_position
-	velocity = Vector2(0, 0)
-	call_deferred("reparent", Autoloads.player)
-func _load_possess():
-	possess_maintain = true
-	possess_maintain_timer = 1
-	get_parent().call_deferred("_possessed")
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.POSSESS_ENEMY = self
-	Autoloads.PLAYER_POSSESSING = true
-	global_position = Autoloads.player.global_position
-	velocity = Vector2(0, 0)
-	call_deferred("reparent", Autoloads.player)
 func _stun_start(time):
 	stunned = true
 	stun_time = time

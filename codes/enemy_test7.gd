@@ -70,8 +70,6 @@ func _attack():
 	$Enemy7Laser.attacking = true
 	CHARGE_LOW = true
 func _physics_process(delta: float) -> void:
-	if CHARGE_LOCK and stats.individual == 3:
-		print("is shooting")
 	if START:
 		match stats.individual:
 			1:

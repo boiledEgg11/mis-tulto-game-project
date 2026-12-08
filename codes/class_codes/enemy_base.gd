@@ -121,18 +121,23 @@ func _hit_lag_management():
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 		if health <= 0:
 			defeat_state = defeat.DEFEATED
-func _stun_management():
-	stun_time -= 0.1
-	if stun_time <= 0:
-		stunned = false
-		state = "stun_jump"
-		velocity.y -= 200
+func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_path: String, sprite_stun_path: String):
+			area.remove_from_group("damage")
+			sprite.texture = load(sprite_stun_path)
+			stun_time -= 0.1
+			velocity.x = move_toward(velocity.x, 0, 30)
+			if stun_time < 0:
+				state = "stun_jumping"
+				if jump:
+					velocity.y = -200
+				area.add_to_group("damage")
+				sprite.texture = load(sprite_normal_path)
+				stunned = false
+				stun_time = 0
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"
 func _process_full(sprite):
-	if stunned:
-		_stun_management()
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
 		if INVINCIBLE_COUNTER > 6:
@@ -154,7 +159,6 @@ func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_
 			_damage_calculation(area.get_meta("possess_damage") * possess_damage_multiplier, "possess", area.get_meta("hitstop_time"), false, Vector2(0,0), area)
 	else:
 		if area.is_in_group("player_attack"):
-			print(area.get_meta("damage"))
 			if area.has_meta("knockback"):
 				_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hitstop_time"), true, area.get_meta("knockback"), area)
 			else:
@@ -165,3 +169,5 @@ func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_
 					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
 				else:
 					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)
+	print(queued_damage)
+	print(queued_possess_damage)
