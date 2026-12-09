@@ -93,14 +93,16 @@ func _physics_process(delta: float) -> void:
 			if attacking:
 				charge += 0.1
 				sprite_change += 0.1
-				if sprite_change > 3:
+				if sprite_change > 1.5:
 					sprite_change = 0
 					if current_sprite == sprite.NORMAL:
 						current_sprite = sprite.CHARGE
 						$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosive_charge.png")
-					if current_sprite == sprite.CHARGE:
+					elif current_sprite == sprite.CHARGE:
 						current_sprite = sprite.NORMAL
 						$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
+					else:
+						current_sprite = sprite.NORMAL
 				if charge > 12:
 					sprite_change = 0
 					attack_sprite_appear = true
@@ -113,8 +115,6 @@ func _physics_process(delta: float) -> void:
 					attacking = false
 					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
 					direction *= -1
-			if attacking:
-				charge += 0.1
 		if attack_sprite_appear:
 			attack_sprite_duration -= 0.1
 			if attack_sprite_duration <= 0:

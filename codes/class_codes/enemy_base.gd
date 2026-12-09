@@ -165,8 +165,8 @@ func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_
 				_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hitstop_time"), false, Vector2(0,0), area)
 		else:
 			if area.is_in_group("player_damaging"):
-				if area.is_in_group("no_self_damage"):
-					if area.get_meta("parent") != self.get_path():
+				if "safe_attack" in area:
+					if area.safe_attack != self:
 						if area.has_meta("knockback"):
 							_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
 						else:
