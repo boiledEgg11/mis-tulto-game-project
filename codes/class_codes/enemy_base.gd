@@ -29,11 +29,11 @@ enum defeat {
 	DEFEATED,
 	POSSESS_WAITING
 }
-func _movement():
+func _movement(speed_multiplier, air_speed_multiplier):
 	if is_on_floor():
-		velocity.x = stats.speed * direction
+		velocity.x = stats.speed * direction * speed_multiplier
 	else:
-		velocity.x = stats.air_speed * direction
+		velocity.x = stats.air_speed * direction * air_speed_multiplier
 func _gravity(delta, strength):
 	velocity += get_gravity() * strength * delta
 func _basic_management(sprite):
@@ -165,7 +165,14 @@ func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_
 				_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hitstop_time"), false, Vector2(0,0), area)
 		else:
 			if area.is_in_group("player_damaging"):
-				if area.has_meta("knockback"):
-					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
+				if area.is_in_group("no_self_damage"):
+					if area.get_meta("parent") != self.get_path():
+						if area.has_meta("knockback"):
+							_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
+						else:
+							_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)
 				else:
-					_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)
+					if area.has_meta("knockback"):
+						_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
+					else:
+						_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)
