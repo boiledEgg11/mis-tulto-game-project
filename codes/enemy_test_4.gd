@@ -64,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
+
 		if state == "stun_jump":
 			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_shoot.png")
 			_stun_jump()
