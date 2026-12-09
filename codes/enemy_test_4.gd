@@ -65,23 +65,37 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if possess_health > 0:
 		if state == "stun_jump":
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy.png")
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_shoot.png")
 			_stun_jump()
 		if hitstopped:
 			_hit_lag_management()
-		_physics_check($GroundExistingChecker2)
+		_physics_check($GroundExistingChecker)
 		POSSESSED = false
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 		if stunned:
-			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy.png", "res://assets/placeholders/placeholder_enemy_stun.png")
+			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy_shoot.png", "res://assets/placeholders/placeholder_enemy_shoot_stun.png")
 		if not hitstopped:
 			if not stunned:
+				if $RayCast2D.is_colliding():
+					CHARGING = true
+				if CHARGING:
+					charge += 0.1
+					if charge > 6:
+						_charging()
+						charge = 0
+						CHARGING = false
 				if not state == "stun_jump":
+					if not is_on_floor():
+						if position.y > initial_y:
+							velocity.y = stats.jump / 4
 					if not ground_exist:
 						direction *= -1
 						ground_exist = true
-					_movement(1, 1)
+					if CHARGING:
+						_movement(0.25, 0.25)
+					else:
+						_movement(1, 1)
 			if stun_jumping:
 				_gravity(delta, 1.0 / 3)
 			else:
@@ -100,26 +114,6 @@ func _physics_process(delta: float) -> void:
 		$Sprite2D.visible = true
 		$EnemyTestCollision.disabled = false
 		POSSESSED = false
-		if not stunned and not stun_jumping and not hitstopped:
-			if $RayCast2D.is_colliding():
-				CHARGING = true
-			if CHARGING:
-				charge += 0.1
-				if charge > 6:
-					_charging()
-					charge = 0
-					CHARGING = false
-			if is_on_floor():
-				velocity.y = stats.jump
-			if not is_on_floor():
-				if position.y > initial_y:
-					velocity.y = stats.jump / 4
-				if CHARGING:
-					velocity.x = direction * stats.air_speed / 4
-				else:
-					velocity.x = direction * stats.air_speed
-			if not is_on_floor():
-				velocity += get_gravity() * delta / 12
 	if possess_health == -1:
 		INVINCIBLE = true
 		POSSESSED = true
@@ -130,69 +124,10 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 		direction *= -1
 		$Sprite2D.flip_h = false
 func _on_enemy_area_area_entered(area) -> void:
-	if not INVINCIBLE:
-		if not hitstopped:
-			previous_velocity = velocity
-		if area.is_in_group("player_attack"):
-			if not hitstopped:
-				queued_damage += area.get_meta("damage")
-			hitstop_time = area.get_meta("hitstop_time")
-			hitstopped = true
-		if area.is_in_group("player_possess_attack"):
-			if not hitstopped:
-				queued_possess_damage += area.get_meta("possess_damage")
-			hitstop_time = area.get_meta("hitstop_time")
-			hitstopped = true
-		if area.is_in_group("player_damaging"):
-			health -= 1
-		velocity = Vector2(0, 0)
-func _possess_stop() -> void:
-	stunned = true
-	stun_time = 24
-	call_deferred("reparent", parent)
-	global_position = Autoloads.player.global_position
-	if is_instance_valid(parent):
-		parent.call_deferred("_possess_end")
-		parent.global_position = global_position
-	Autoloads.PLAYER_POSSESS_STOP = false
-	possess_health = 1
-	velocity.y = -100
-	velocity.x = 0
-	initial_y = position.y
-	health = 1
-	$Sprite2D.visible = true
-	INVINCIBLE = true
-	INVINCIBLE_COUNT = true
-	INVINCIBLE_COUNTER = 0
-	Autoloads.player.call_deferred("_end_possess")
+	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
-	$LeftCollisionCheck.position.x = direction * 8
-	if INVINCIBLE_COUNT:
-		INVINCIBLE_COUNTER += 0.1
-		if INVINCIBLE_COUNTER > 6:
-			INVINCIBLE_COUNT = false
-			INVINCIBLE = false
-			INVINCIBLE_COUNTER = 0
-	if direction > 0:
-		$Sprite2D.flip_h = false
-	if direction < 0:
-		$Sprite2D.flip_h = true
-	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
-		_possess_stop()
-	if health <= 0:
-		parent.call_deferred("_erase")
-	if possess_health == 0:
-		_possess_start()
-func _possess_start():
-	get_parent().call_deferred("_possessed")
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.POSSESS_ENEMY = self
-	Autoloads.PLAYER_POSSESSING = true
-	global_position = Autoloads.player.global_position
-	velocity = Vector2(0, 0)
-	call_deferred("reparent", Autoloads.player)
+	_health_management()
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_shoot_stun.png")
 func _stun_start(time):
 	stunned = true
 	stun_time = time

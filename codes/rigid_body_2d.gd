@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 					if not ground_exist:
 						direction *= -1
 						ground_exist = true
-					_movement()
+					_movement(1, 1)
 			_gravity(delta, 1.5)
 	if possess_health == -1:
 		INVINCIBLE = true
@@ -91,6 +91,7 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
+	$GroundExistingChecker.position.x = 9 * direction
 	_health_management()
 	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_stun.png")
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
