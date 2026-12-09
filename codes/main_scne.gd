@@ -181,6 +181,8 @@ func _set_data():
 func _on_texture_button_pressed() -> void:
 	$Camera2D/Control.FILE_OPEN = true
 	SAVE_READY = true
+func _open_text(text_selected, pause):
+	$Camera2D/TextBox.call_deferred("_text_open", text_selected, pause)
 func _on_texture_button_3_pressed() -> void:
 	if $Camera2D/Control.FILE_OPEN:
 		$Camera2D/Control.FILE_OPEN = false

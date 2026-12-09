@@ -89,6 +89,7 @@ func _physics_process(delta: float) -> void:
 				if HAS_TARGET == 2:
 					charge += 0.1
 					if charge > 3:
+						charge = 0
 						initial_y = global_position.y
 						HAS_TARGET = 0
 						$SearchArea/CollisionShape2D.call_deferred("set_disabled", false)
@@ -107,12 +108,15 @@ func _process(_delta: float) -> void:
 	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_dash_stun.png")
 func _on_search_area_body_shape_entered(_body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
 	if HAS_TARGET == 0:
+		if body.global_position > global_position:
+			direction = 1
+		elif body.global_position < global_position:
+			direction = -1
 		charge = 0
 		$SearchArea/CollisionShape2D.call_deferred("set_disabled", true)
 		HAS_TARGET = 1
 		velocity = Vector2(0, 0)
 		TARGET_POS = global_position - body.global_position
-		TARGET_POS += Vector2(0, -10)
 func _on_enemy_area_area_entered(area: Area2D) -> void:
 	_damage_management(area, 1, 1)
 func _stun_start(time):
