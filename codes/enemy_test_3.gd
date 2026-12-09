@@ -44,6 +44,7 @@ enum sprite {
 }
 func _ready() -> void:
 	health = 1
+	possessable = true
 	max_health = 1
 	possess_health = 1
 	stats.merge(added_entry, false)
@@ -89,32 +90,32 @@ func _physics_process(delta: float) -> void:
 						_movement(0.25, 0.5)
 					else:
 						_movement(1, 1)
-			_gravity(delta, 1.5)
-			if attacking:
-				charge += 0.1
-				sprite_change += 0.1
-				if sprite_change > 1.5:
-					sprite_change = 0
-					if current_sprite == sprite.NORMAL:
-						current_sprite = sprite.CHARGE
-						$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosive_charge.png")
-					elif current_sprite == sprite.CHARGE:
-						current_sprite = sprite.NORMAL
+				if attacking:
+					charge += 0.1
+					sprite_change += 0.1
+					if sprite_change > 1.5:
+						sprite_change = 0
+						if current_sprite == sprite.NORMAL:
+							current_sprite = sprite.CHARGE
+							$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosive_charge.png")
+						elif current_sprite == sprite.CHARGE:
+							current_sprite = sprite.NORMAL
+							$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
+						else:
+							current_sprite = sprite.NORMAL
+					if charge > 12:
+						sprite_change = 0
+						attack_sprite_appear = true
+						attack_sprite_duration = 1
+						$Area2D.position = Vector2i(10 * direction, 0)
+						velocity.x = 0
+						charge = 0
+						$Area2D/CollisionShape2D.disabled = false
+						$Area2D/Sprite2D.visible = true
+						attacking = false
 						$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
-					else:
-						current_sprite = sprite.NORMAL
-				if charge > 12:
-					sprite_change = 0
-					attack_sprite_appear = true
-					attack_sprite_duration = 1
-					$Area2D.position = Vector2i(10 * direction, 0)
-					velocity.x = 0
-					charge = 0
-					$Area2D/CollisionShape2D.disabled = false
-					$Area2D/Sprite2D.visible = true
-					attacking = false
-					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
-					direction *= -1
+						direction *= -1
+			_gravity(delta, 1.5)
 		if attack_sprite_appear:
 			attack_sprite_duration -= 0.1
 			if attack_sprite_duration <= 0:
@@ -145,6 +146,7 @@ func _physics_process(delta: float) -> void:
 		POSSESSED = true
 		$EnemyArea/CollisionShape2D.disabled = true
 		$Sprite2D.visible = false
+	
 func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	if not attacking:
 		direction = 1
@@ -161,7 +163,7 @@ func _on_enemy_area_area_entered(area: Node2D) -> void:
 	_damage_management(area, 1.0, 1.0)
 func _process(_delta: float) -> void:
 	_health_management()
-	_basic_management($Sprite2D)
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_explosion_stun.png")
 func _on_player_detection_area_body_entered(body: Node2D) -> void:
 	if not stunned:
 		if body.global_position.x > global_position.x:

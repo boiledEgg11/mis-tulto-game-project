@@ -1,25 +1,9 @@
-extends CharacterBody2D
-@export var direction: int = -1
-@export var health: float = 1
-@export var possess_health: float = 1
-@export var START: bool = false
-@export var INVINCIBLE: bool = false
-@export var POSSESSED: bool = false
+class_name dropper extends enemy_normal
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
-@export var parent: Node2D
-@onready var INVINCIBLE_COUNT: bool = false
-@onready var INVINCIBLE_COUNTER: float = 0
 @export var parent_parent: Node2D
-@onready var stunned: bool = false
-@onready var stun_time: float = 0
 @onready var stun_jumping: bool = false
-@onready var hitstopped: bool = false
-@onready var hitstop_time: float = 0
-@onready var previous_velocity: Vector2
-@onready var queued_damage: float = 0
-@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 30,
 	"jump": -300,
@@ -35,7 +19,7 @@ extends CharacterBody2D
 	"species": "Dropper",
 	"tag": ["charge"]
 }
-@export var stats: Dictionary = {
+@export var added_entry: Dictionary = {
 	"speed": 30,
 	"jump": -300,
 	"slide": 40,
@@ -54,6 +38,11 @@ var CHARGING = false
 var initial_y = 0
 var WAIT = 0
 func _ready() -> void:
+	health = 1
+	possess_health = 1
+	max_health = 1
+	possessable = true
+	stats.merge(added_entry)
 	parent_parent = parent.get_parent()
 	$EnemyArea/CollisionShape2D.disabled = false
 func _charging():
@@ -75,38 +64,28 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
+		if state == "stun_jump":
+			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy.png")
+			_stun_jump()
 		if hitstopped:
-			hitstop_time -= 0.1
-			velocity = Vector2(0, 0)
-			if hitstop_time <= 0:
-				hitstopped = false
-				velocity = previous_velocity
-				health -= queued_damage
-				possess_health -= queued_possess_damage
-				queued_damage = 0
-				queued_possess_damage = 0
-		if stunned and not hitstopped:
-			$EnemyArea.remove_from_group("damage")
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_shoot_stun.png")
-			stun_time -= 0.1
-			CHARGING = false
-			charge = 0
-			velocity.x = move_toward(velocity.x, 0, 30)
-			if not is_on_floor():
-				velocity += get_gravity() * delta / 3
-			if stun_time < 0:
-				stun_jumping = true
-				velocity.y = -200
-				$EnemyArea.add_to_group("damage")
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_shoot.png")
-				stunned = false
-				stun_time = 0
-		var standing = $GroundExistingChecker.get_overlapping_bodies()
-		for body in standing:
-				if body.is_in_group("tile_move"):
-					position += body.tile_move_value
-		if position.y > 175:
-			queue_free()
+			_hit_lag_management()
+		_physics_check($GroundExistingChecker2)
+		POSSESSED = false
+		$EnemyArea/CollisionShape2D.disabled = false
+		$Sprite2D.visible = true
+		if stunned:
+			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy.png", "res://assets/placeholders/placeholder_enemy_stun.png")
+		if not hitstopped:
+			if not stunned:
+				if not state == "stun_jump":
+					if not ground_exist:
+						direction *= -1
+						ground_exist = true
+					_movement(1, 1)
+			if stun_jumping:
+				_gravity(delta, 1.0 / 3)
+			else:
+				_gravity(delta, 1.0 / 12)
 		if not hitstopped:
 			if stun_jumping:
 				velocity += get_gravity() * delta / 3
