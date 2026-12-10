@@ -115,6 +115,8 @@ func _damage_calculation(amount: float, type: String, hitstop: float, knockback_
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
 		if queued_damage >= health:
 			defeat_state = defeat.QUEUED
+		INVINCIBLE_COUNTER = 2
+		INVINCIBLE_COUNT = true
 		INVINCIBLE = true
 func _hit_lag_management():
 	velocity = Vector2(0, 0)

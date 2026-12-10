@@ -81,23 +81,20 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
-		if defeated and not stunned:
+		if defeat_state == defeat.DEFEATED and not stunned:
 			velocity.x = move_toward(velocity.x, 0, 10)
 			velocity += get_gravity() * 1.5 * delta
 		if stunned:
 			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy_big.png", "res://assets/placeholders/placeholder_enemy_big_stun.png")
 		if hitstopped:
-			velocity = Vector2(0, 0)
-			hitstop_time -= 0.1
-			if hitstop_time <= 0:
-				_hit_lag_management()
+			_hit_lag_management()
 		if not stunned and not hitstopped:
 			if not attacking or not charge_attack:
 				cooldown += 0.1
 				if cooldown > 24:
 					charge_attack = true
 					cooldown = 0
-			if charge_attack and not defeated:
+			if charge_attack and defeat_state != defeat.DEFEATED:
 				charge += 0.1
 				if charge > 3:
 					_attack()
@@ -122,7 +119,7 @@ func _physics_process(delta: float) -> void:
 					$EnemyArea.set_meta("knockback_multiplier", Vector2(0.25, -2))
 					$EnemyArea.set_meta("hit_lag", 1)
 					$EnemyArea.set_meta("damage", 2)
-			if not (defeated or attacking or drop or waiting or charge_attack ):
+			if not (defeat_state == defeat.DEFEATED or attacking or drop or waiting or charge_attack ):
 				if not is_on_floor():
 					velocity.x = direction * stats.air_speed * 1.5
 				if is_on_floor():
@@ -131,16 +128,14 @@ func _physics_process(delta: float) -> void:
 					if charge > 30:
 						charge = 0
 						velocity.y = -150
-		if position.y > 175:
-			queue_free()
 		POSSESSED = false
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 		if not (is_on_floor() or attacking or waiting):
 			if drop:
-				velocity += get_gravity() * delta * 2.5
+				_gravity(delta, 2.5)
 			else:
-				velocity += get_gravity() * delta * 1.5
+				_gravity(delta, 1.5)
 	if possess_health == -1:
 		global_position = Autoloads.player.global_position
 		INVINCIBLE = true
@@ -151,58 +146,12 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	if $LeftCollisionCheck.area_entered:
 			direction *= -1
 func _on_enemy_area_area_entered(area:Node2D) -> void:
-	_damage_management($EnemyArea, 0.8, 1)
-func _possess_stop() -> void:
-	defeated = true
-	stunned = true
-	possessable = true
-	POSSESSED = false
-	global_position = Autoloads.player.global_position
-	if is_instance_valid(parent):
-		parent.global_position = global_position
-		call_deferred("reparent", parent)
-	Autoloads.PLAYER_POSSESS_STOP = false
-	possess_health = 1
-	velocity.y = -100
-	velocity.x = 0
-	health = 0
-	$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
-	$Sprite2D.visible = true
-	$EnemyArea.remove_from_group("damage")
-	INVINCIBLE = true
-	INVINCIBLE_COUNT = true
-	INVINCIBLE_COUNTER = 0
-	Autoloads.player.call_deferred("_end_possess")
+	_damage_management(area, 0.8, 1)
 func _process(_delta: float) -> void:
-	if INVINCIBLE_COUNT:
-		INVINCIBLE_COUNTER += 0.1
-		if INVINCIBLE_COUNTER > 6:
-			INVINCIBLE_COUNT = false
-			INVINCIBLE = false
-			INVINCIBLE_COUNTER = 0
-	if defeated and not POSSESSED:
-		defeat_time += 0.1
-	if defeat_time > 24 and not POSSESSED:
-		if Autoloads.tracked_health == self:
-			Autoloads.tracked_health = null
-		if is_instance_valid(parent):
-			parent.call_deferred("_erase")
-		else:
-			call_deferred("queue_free")
-	$LeftCollisionCheck.position.x = 12 * direction
-	if direction == 1:
-		$Sprite2D.flip_h = false
-	if direction == -1:
-		$Sprite2D.flip_h = true
-	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
-		_possess_stop()
-	if possess_health == 0:
-		_possess_start()
-func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
-	pass
+	_process_full($Sprite2D, sprite_stun)
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 	if body.is_in_group("tile"):
-		if not defeated and not drop and not no_stomp:
+		if defeat_state != defeat.DEFEATED and not drop and not no_stomp:
 			call_deferred("_stomp_attack", velocity.x)
 		if drop:
 			drop = false
