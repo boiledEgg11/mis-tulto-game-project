@@ -13,4 +13,5 @@ func _process(delta: float) -> void:
 func _defeat(area, sprite, stun_sprite_path: String, knockback):
 	sprite.texture = load(stun_sprite_path)
 	velocity = Vector2(300 * knockback, -500)
+	possessable = true
 	area.remove_from_group("damage")

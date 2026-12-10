@@ -43,6 +43,7 @@ enum sprite {
 	"tag": ["charge"]
 }
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D,"res://assets/placeholders/placeholder_enemy_explosion.png", "res://assets/placeholders/placeholder_enemy_explosion_stun.png")
 	health = 1
 	possessable = true
 	max_health = 1
@@ -162,7 +163,7 @@ func _on_right_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area: Node2D) -> void:
 	_damage_management(area, 1.0, 1.0)
 func _process(_delta: float) -> void:
-	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_explosion_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_explosion_stun.png", $LeftCollisionCheck, 8)
 func _on_player_detection_area_body_entered(body: Node2D) -> void:
 	if not stunned:
 		if body.global_position.x > global_position.x:

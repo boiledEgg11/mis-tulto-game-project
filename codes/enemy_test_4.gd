@@ -38,6 +38,7 @@ var CHARGING = false
 var initial_y = 0
 var WAIT = 0
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy_shoot.png", "res://assets/placeholders/placeholder_enemy_shoot_stun.png")
 	health = 1
 	possess_health = 1
 	max_health = 1
@@ -127,7 +128,7 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
-	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_shoot_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_shoot_stun.png", $LeftCollisionCheck, 8)
 func _stun_start(time):
 	stunned = true
 	stun_time = time

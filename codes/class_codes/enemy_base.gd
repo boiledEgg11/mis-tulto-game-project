@@ -149,14 +149,14 @@ func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"
-func _process_full(sprite: Sprite2D, stun_sprite_path: String):
+func _process_full(sprite: Sprite2D, stun_sprite_path: String, turn_check_area: Area2D, distance: float):
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
 		if INVINCIBLE_COUNTER > 6:
 			INVINCIBLE = false
 			INVINCIBLE_COUNT = false
 			INVINCIBLE_COUNTER = 0
-	$LeftCollisionCheck.position.x = 8 * direction
+	turn_check_area.position.x = distance * direction
 	_basic_management(sprite)
 	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
 		_possess_end(sprite)

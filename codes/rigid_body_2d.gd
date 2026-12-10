@@ -34,6 +34,7 @@ extends enemy_normal
 		"tag": ["no_recover_usage"]
 	}
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy.png", "res://assets/placeholders/placeholder_enemy_stun.png")
 	possessable = true
 	health = 1
 	possess_health = 1
@@ -92,7 +93,7 @@ func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
 	$GroundExistingChecker.position.x = 9 * direction
-	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_stun.png", $LeftCollisionCheck, 8)
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if stats.individual == 3:
 		if body.is_in_group("tile") and is_on_floor():

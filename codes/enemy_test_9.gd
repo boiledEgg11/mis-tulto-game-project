@@ -120,8 +120,7 @@ func _physics_process(delta: float) -> void:
 					$EnemyArea.set_meta("hit_lag", 1)
 					$EnemyArea.set_meta("damage", 2)
 			if not (defeat_state == defeat.DEFEATED or attacking or drop or waiting or charge_attack ):
-				if not is_on_floor():
-					velocity.x = direction * stats.air_speed * 1.5
+				_movement(0, 1)
 				if is_on_floor():
 					charge += 1
 					velocity.x = 0
@@ -148,7 +147,9 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area:Node2D) -> void:
 	_damage_management(area, 0.8, 1)
 func _process(_delta: float) -> void:
-	_process_full($Sprite2D, sprite_stun)
+	if defeat_state == defeat.DEFEATED:
+		health = 0
+	_process_full($Sprite2D, sprite_stun, $LeftCollisionCheck, 12)
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		if defeat_state != defeat.DEFEATED and not drop and not no_stomp:

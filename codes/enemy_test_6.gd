@@ -37,6 +37,7 @@ class_name enemy6 extends enemy_normal
 @export var HAS_TARGET = 0
 @onready var initial_y: float
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy_dash.png", "res://assets/placeholders/placeholder_enemy_dash_stun.png")
 	health = 1
 	max_health = 1
 	possessable = true
@@ -104,7 +105,7 @@ func _on_left_collision_check_body_entered(body: Node2D) -> void:
 		if not stunned:
 			direction *= -1
 func _process(_delta: float) -> void:
-	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_dash_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_dash_stun.png", $LeftCollisionCheck, 8)
 func _on_search_area_body_shape_entered(_body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
 	if HAS_TARGET == 0:
 		if body.global_position > global_position:

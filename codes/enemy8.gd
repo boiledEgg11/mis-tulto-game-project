@@ -44,6 +44,7 @@ class_name blade_shooter extends enemy_normal
 @export var projectile_exists: Array = [false, false, false, false, false]
 @export var projectile: Array = [preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate()]
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy_sword.png", "res://assets/placeholders/placeholder_enemy_sword_stun.png")
 	health = 1
 	max_health = 1
 	possess_health = 1
@@ -165,7 +166,7 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
-	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_sword_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_sword_stun.png", $LeftCollisionCheck, 8)
 func _forced_direction_fix():
 	await get_tree().create_timer(0.5).timeout
 	forced_direction = false

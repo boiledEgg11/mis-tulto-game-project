@@ -36,6 +36,7 @@ extends enemy_normal
 	"tag": []
 }
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy_bouncy.png", "res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
 	possessable = true
 	health = 1
 	possess_health = 1
@@ -90,7 +91,7 @@ func _on_enemy_area_area_entered(area) -> void:
 	print(area.name)
 	_damage_management(area, 1.0, 1.0)
 func _process(_delta: float) -> void:
-	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_bouncy_stun.png", $LeftCollisionCheck, 8)
 func _stun_start(time):
 	stunned = true
 	stun_time = time
