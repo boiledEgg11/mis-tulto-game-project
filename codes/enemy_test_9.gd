@@ -55,6 +55,12 @@ func _attack():
 	print(velocity.y)
 	cooldown = 0
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy_big.png", "res://assets/placeholders/placeholder_enemy_big_stun.png")
+	health = 10
+	possess_health = 1
+	possessable = false
+	max_health = 10
+	stats.merge(added_entry)
 	$EnemyArea/CollisionShape2D.disabled = false
 func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("5"):
@@ -145,36 +151,7 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	if $LeftCollisionCheck.area_entered:
 			direction *= -1
 func _on_enemy_area_area_entered(area:Node2D) -> void:
-	if not INVINCIBLE:
-			if not hitstopped:
-				previous_velocity = velocity
-			if area.is_in_group("player_attack"):
-				if not hitstopped:
-					queued_damage += area.get_meta("damage") * 0.8
-				hitstop_time = area.get_meta("hitstop_time")
-				hitstopped = true
-			if area.is_in_group("player_possess_attack"):
-				print("hit!")
-				if defeated or possessable or stunned:
-					queued_possess_damage += area.get_meta("possess_damage")
-					hitstop_time = area.get_meta("hitstop_time")
-					hitstopped = true
-				else:
-					if not hitstopped:
-						queued_damage += area.get_meta("damage") * 0.8 
-					hitstop_time = area.get_meta("hitstop_time")
-					hitstopped = true
-			if area.is_in_group("player_damaging"):
-				hitstop_time = area.get_meta("hit_lag")
-				hitstopped = true
-				queued_damage += area.get_meta("damage") * 0.5
-			if Autoloads.tracked_health == self:
-					Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
-					Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
-			if area.global_position > global_position:
-				knockback = -1
-			else:
-				knockback = 1
+	_damage_management($EnemyArea, 0.8, 1)
 func _possess_stop() -> void:
 	defeated = true
 	stunned = true

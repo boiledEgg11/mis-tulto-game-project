@@ -23,12 +23,21 @@ class_name enemy_base extends CharacterBody2D
 @onready var knockback_direction: float = 0
 @onready var defeat_state: int = 0
 @export var state: String = "idle"
+@export var self_sprite: Sprite2D
+@export var self_area: Area2D
+@export var sprite_normal: String
+@export var sprite_stun: String
 enum defeat {
 	FALSE,
 	QUEUED,
 	DEFEATED,
 	POSSESS_WAITING
 }
+func _initial_set(area: Area2D, sprite: Sprite2D, normal_sprite: String, stun_sprite: String):
+	self_area = area
+	self_sprite = sprite
+	sprite_normal = normal_sprite
+	sprite_stun = stun_sprite
 func _movement(speed_multiplier, air_speed_multiplier):
 	if is_on_floor():
 		velocity.x = stats.speed * direction * speed_multiplier
@@ -121,7 +130,7 @@ func _hit_lag_management():
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 		if health <= 0:
 			defeat_state = defeat.DEFEATED
-			self.call_deferred("_defeat")
+			self.call_deferred("_defeat", self_area, self_sprite, sprite_stun, knockback_direction)
 func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_path: String, sprite_stun_path: String):
 			area.remove_from_group("damage")
 			sprite.texture = load(sprite_stun_path)
