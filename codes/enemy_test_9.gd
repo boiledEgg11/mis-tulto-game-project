@@ -62,6 +62,9 @@ func _ready() -> void:
 	max_health = 10
 	stats.merge(added_entry)
 	$EnemyArea/CollisionShape2D.disabled = false
+func _defeat(area, sprite, stun_sprite_path: String, knockback):
+	defeat_time = 12
+	super(area, sprite, stun_sprite_path, knockback)
 func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("5"):
 		_attack()
@@ -81,7 +84,10 @@ func _physics_process(delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
-		if defeat_state == defeat.DEFEATED and not stunned:
+		if defeat_state == defeat.DEFEATED:
+			defeat_time -= 0.1
+			if defeat_time <= 0:
+				parent.call_deferred("_erase")
 			velocity.x = move_toward(velocity.x, 0, 10)
 			velocity += get_gravity() * 1.5 * delta
 		if stunned:
@@ -150,18 +156,37 @@ func _process(_delta: float) -> void:
 	if defeat_state == defeat.DEFEATED:
 		health = 0
 	_process_full($Sprite2D, sprite_stun, $LeftCollisionCheck, 12)
+func _possess_end(sprite):
+	defeat_time = 12
+	POSSESSED = false
+	state = "possess_released"
+	defeat_state = defeat.DEFEATED
+	global_position = Autoloads.player.global_position
+	parent.global_position = global_position
+	call_deferred("reparent", parent)
+	Autoloads.PLAYER_POSSESS_STOP = false
+	possess_health = 1
+	velocity.y = -50
+	velocity.x = 0
+	health = 0
+	sprite.visible = true
+	INVINCIBLE = true
+	INVINCIBLE_COUNT = true
+	INVINCIBLE_COUNTER = 0
+	Autoloads.player.call_deferred("_end_possess")
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 	if body.is_in_group("tile"):
-		if defeat_state != defeat.DEFEATED and not drop and not no_stomp:
-			call_deferred("_stomp_attack", velocity.x)
-		if drop:
-			drop = false
-			$EnemyArea.set_meta("knockback_multiplier", Vector2(1, 1))
-			$EnemyArea.set_meta("hit_lag", 0.3)
-			$EnemyArea.set_meta("damage", 1)
-			call_deferred("_huge_stomp", velocity.x)
-			waiting = true
-			wait_time = 5
+		if defeat_state != defeat.DEFEATED:
+			if not drop and not no_stomp:
+				call_deferred("_stomp_attack", velocity.x)
+			if drop:
+				drop = false
+				$EnemyArea.set_meta("knockback_multiplier", Vector2(1, 1))
+				$EnemyArea.set_meta("hit_lag", 0.3)
+				$EnemyArea.set_meta("damage", 1)
+				call_deferred("_huge_stomp", velocity.x)
+				waiting = true
+				wait_time = 5
 func _huge_stomp(speed):
 	var attack_1: Node2D = preload("res://scenes/projectile/enemy9_stomp_strong.tscn").instantiate()
 	var attack_2:Node2D = preload("res://scenes/projectile/enemy9_stomp_strong.tscn").instantiate()
