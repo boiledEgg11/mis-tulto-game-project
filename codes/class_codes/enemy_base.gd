@@ -121,6 +121,7 @@ func _hit_lag_management():
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 		if health <= 0:
 			defeat_state = defeat.DEFEATED
+			self.call_deferred("_defeat")
 func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_path: String, sprite_stun_path: String):
 			area.remove_from_group("damage")
 			sprite.texture = load(sprite_stun_path)
@@ -137,7 +138,7 @@ func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_
 func _stun_jump():
 	if is_on_floor():
 		state = "idle"
-func _process_full(sprite, sprite_path):
+func _process_full(sprite: Sprite2D, stun_sprite_path: String):
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
 		if INVINCIBLE_COUNTER > 6:
@@ -145,12 +146,11 @@ func _process_full(sprite, sprite_path):
 			INVINCIBLE_COUNT = false
 			INVINCIBLE_COUNTER = 0
 	$LeftCollisionCheck.position.x = 8 * direction
-	$GroundExistingChecker.position.x = 9 * direction
 	_basic_management(sprite)
 	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
 		_possess_end(sprite)
 		Autoloads.player.velocity = Vector2(0, 0)
-		sprite.texture = load(sprite_path)
+		sprite.texture = load(stun_sprite_path)
 func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_multiplier: float):
 	if area.is_in_group("player_possess_attack"):
 		if area.has_meta("knockback"):

@@ -127,7 +127,6 @@ func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
-	_health_management()
 	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_shoot_stun.png")
 func _stun_start(time):
 	stunned = true

@@ -1,21 +1,9 @@
-extends CharacterBody2D
-@export var direction: int = -1
-@export var health: float = 10
-@onready var max_health: float = 10
-@export var possess_health: float = 1
-@export var START: bool = false
-@export var INVINCIBLE: bool = false
-@export var POSSESSED: bool = false
+class_name slimy_big extends enemy_boss
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
-@export var parent: Node2D
 @export var parent_parent: Node2D
-@onready var INVINCIBLE_COUNT: bool = false
-@onready var INVINCIBLE_COUNTER: float = 0
 @onready var defeated: bool = false
-@export var ground_exist: bool = true
-@export var defeat_time: float = 0
 @export var cooldown: float = 0
 @export var charge_attack: bool = false
 @export var target_position: Vector2
@@ -27,15 +15,7 @@ extends CharacterBody2D
 @onready var after_wait: bool = false
 @onready var no_stomp: bool = false
 @onready var knockback: int = 0
-@onready var stunned: bool = false
-@onready var stun_time: float = 0
-@onready var possessable: bool = false
 @onready var possess_time: float = 0
-@onready var hitstop_time: float = 0
-@onready var hitstopped: bool = false
-@onready var previous_velocity: Vector2
-@onready var queued_damage: float = 0
-@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -51,7 +31,7 @@ extends CharacterBody2D
 	"species": "Slimy",
 	"tag": ["no_recover_usage"]
 }
-@export var stats: Dictionary = {
+@export var added_entry: Dictionary = {
 	"speed": 75,
 	"jump": -400,
 	"slide": 60,
@@ -99,33 +79,12 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0, 10)
 			velocity += get_gravity() * 1.5 * delta
 		if stunned:
-			$EnemyArea.remove_from_group("damage")
-			stun_time -= 0.1
-			velocity.x = move_toward(velocity.x, 0, 30)
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
-			if stun_time < 0:
-				$EnemyArea.add_to_group("damage")
-				stunned = false
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big.png")
+			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy_big.png", "res://assets/placeholders/placeholder_enemy_big_stun.png")
 		if hitstopped:
 			velocity = Vector2(0, 0)
 			hitstop_time -= 0.1
 			if hitstop_time <= 0:
-				health -= queued_damage
-				possess_health -= queued_possess_damage
-				velocity = previous_velocity
-				hitstopped = false
-				if defeated:
-					defeat_time -= queued_damage * 6
-				if health <= 0 and not defeated:
-					defeated = true
-					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
-					velocity = Vector2(300 * knockback, -500)
-					$EnemyArea.remove_from_group("damage")
-				queued_damage = 0
-				queued_possess_damage = 0
-				if Autoloads.tracked_health == self:
-					Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
+				_hit_lag_management()
 		if not stunned and not hitstopped:
 			if not attacking or not charge_attack:
 				cooldown += 0.1
@@ -262,19 +221,6 @@ func _process(_delta: float) -> void:
 		_possess_stop()
 	if possess_health == 0:
 		_possess_start()
-func _possess_start():
-	if Autoloads.tracked_health == self:
-		Autoloads.tracked_health = null
-	get_parent().call_deferred("_possessed")
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.POSSESS_ENEMY = self
-	Autoloads.PLAYER_POSSESSING = true
-	velocity = Vector2(0, 0)
-	defeated = false
-	defeat_time = 0
-	call_deferred("reparent", Autoloads.player)
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	pass
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:

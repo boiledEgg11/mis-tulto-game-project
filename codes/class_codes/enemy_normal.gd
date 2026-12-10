@@ -1,6 +1,6 @@
 class_name enemy_normal extends enemy_base
 var health_display: String = "%s is health, %s is possess health"
-func _health_management():
+func _defeat(area, sprite, stun_sprite_path: String, knockback):
 	if defeat_state == defeat.DEFEATED:
 		parent.call_deferred("_erase")
 func _physics_full(delta, sprite, sprite_path, ground_check_path, area_path):
@@ -25,5 +25,5 @@ func _physics_full(delta, sprite, sprite_path, ground_check_path, area_path):
 					if not ground_exist:
 						direction *= -1
 						ground_exist = true
-					_movement()
+					_movement(1, 1)
 			_gravity(delta, 1.5)

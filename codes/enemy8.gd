@@ -1,24 +1,8 @@
-extends CharacterBody2D
-@export var direction: int = -1
-@export var health: int = 1
-@export var possess_health: int = 1
-@export var START: bool = false
-@export var INVINCIBLE: bool = false
-@export var POSSESSED: bool = false
+class_name blade_shooter extends enemy_normal
 @export var attacking: bool = false
 @export var charge: float = 0.0
-@export var parent: Node2D
-@onready var INVINCIBLE_COUNT:bool = false
-@onready var INVINCIBLE_COUNTER: float = 0
 @export var parent_parent: Node2D
-@onready var stunned: bool = false
-@onready var stun_time: float = 0
 @onready var stun_jumping: bool = false
-@onready var hitstopped: bool = false
-@onready var hitstop_time: float = 0
-@onready var previous_velocity: Vector2
-@onready var queued_damage: float = 0
-@onready  var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 100,
 	"jump": -400,
@@ -34,7 +18,7 @@ extends CharacterBody2D
 	"species": "BladeShooter",
 	"tag": []
 }
-@export var stats: Dictionary = {
+@export var added_entry: Dictionary = {
 	"speed": 80,
 	"jump": -400,
 	"slide": 60,
@@ -50,7 +34,6 @@ extends CharacterBody2D
 	"tag": []
 }
 @export var projectile_cooldown = 0
-@export var ground_exist = true
 @export var forced_direction = false
 @export var collision_layers: Array
 @export var projectile_released = false
@@ -61,6 +44,11 @@ extends CharacterBody2D
 @export var projectile_exists: Array = [false, false, false, false, false]
 @export var projectile: Array = [preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate(), preload("res://scenes/misc/empty.tscn").instantiate()]
 func _ready() -> void:
+	health = 1
+	max_health = 1
+	possess_health = 1
+	possessable = true
+	stats.merge(added_entry)
 	parent_parent = parent.get_parent()
 	$EnemyArea/CollisionShape2D.disabled = false
 func _summon_projectile(summon_amount, attack_player: bool):
@@ -108,19 +96,6 @@ func _physics_process(delta: float) -> void:
 				position = Vector2(0, 0)
 		START = false
 	if not hitstopped:
-		if stunned:
-			$EnemyArea.remove_from_group("damage")
-			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_sword_stun.png")
-			stun_time -= 0.1
-			charge = 0
-			velocity.x = move_toward(velocity.x, 0, 30)
-			if stun_time < 0:
-				stun_jumping = true
-				velocity.y = -200
-				$EnemyArea.add_to_group("damage")
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_sword.png")
-				stunned = false
-				stun_time = 0
 		for i in range(3):
 			if is_instance_valid(projectile[i]):
 				if projectile[i].get_child(0).scale < Vector2(1, 1):
@@ -136,16 +111,10 @@ func _physics_process(delta: float) -> void:
 	if projectile_amount < 0:
 		projectile_amount = 0
 	if possess_health > 0:
+		if stunned:
+			_stun_management($EnemyArea, $Sprite2D, true, "res://assets/placeholders/placeholder_enemy_sword.png", "res://assets/placeholders/placeholder_enemy_sword_stun.png")
 		if hitstopped:
-			hitstop_time -= 0.1
-			velocity = Vector2(0, 0)
-			if hitstop_time <= 0:
-				hitstopped = false
-				velocity = previous_velocity
-				health -= queued_damage
-				possess_health -= queued_possess_damage
-				queued_damage = 0
-				queued_possess_damage = 0
+			_hit_lag_management()
 		if not hitstopped:
 			if stun_jumping:
 				if is_on_floor():
@@ -157,9 +126,9 @@ func _physics_process(delta: float) -> void:
 					stun_jumping = false
 			if not (stunned or stun_jumping):
 				if  $DetectionArea/CollisionShape2D.disabled:
-					velocity.x = direction * stats.speed / 1.25
+					_movement(0.75, 0.75)
 				if not $DetectionArea/CollisionShape2D.disabled:
-					velocity.x = direction * stats.speed
+					_movement(1, 1)
 				if not ground_exist:
 					forced_direction = true
 					direction *= -1
@@ -178,14 +147,8 @@ func _physics_process(delta: float) -> void:
 							direction = 1
 						if Autoloads.player.position.x < position.x:
 							direction = -1
-			if not is_on_floor():
-				velocity += get_gravity() * delta * 1.5
-		var standing = $GroundExistingChecker.get_overlapping_bodies()
-		for body in standing:
-			if body.is_in_group("tile_move"):
-				position += body.tile_move_value
-		if position.y > 175:
-			queue_free()
+			_gravity(delta, 1.5)
+		_physics_check($GroundExistingChecker)
 		POSSESSED = false
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
@@ -196,65 +159,16 @@ func _physics_process(delta: float) -> void:
 		$EnemyArea/CollisionShape2D.disabled = true
 		$Sprite2D.visible = false
 func _on_left_collision_check_body_entered(_body: Node2D) -> void:
-	if not (stunned or stun_jumping):
+	if not (stunned or stun_jumping or forced_direction):
 		if $LeftCollisionCheck.area_entered:
 			direction *= -1
 func _on_enemy_area_area_entered(area) -> void:
-	if not INVINCIBLE:
-		if not hitstopped:
-			previous_velocity = velocity
-		if area.is_in_group("player_attack"):
-			if not hitstopped:
-				queued_damage += area.get_meta("damage")
-			hitstop_time = area.get_meta("hitstop_time")
-			hitstopped = true
-		if area.is_in_group("player_possess_attack"):
-			if not hitstopped:
-				queued_possess_damage += area.get_meta("possess_damage")
-			hitstop_time = area.get_meta("hitstop_time")
-			hitstopped = true
-		if area.is_in_group("player_damaging"):
-			health -= 1
-		velocity = Vector2(0, 0)
-func _possess_stop() -> void:
-	velocity = Vector2(0, 0)
-	stunned = true
-	stun_time = 24
-	parent.call_deferred("reparent", parent_parent)
-	Autoloads.PLAYER_POSSESS_STOP = false
-	possess_health = 1
-	velocity.y = -100
-	velocity.x = 0
-	health = 1
-	$EnemyTestCollision.disabled = false
-	$Sprite2D.visible = true
-	INVINCIBLE = true
-	INVINCIBLE_COUNT = true
-	INVINCIBLE_COUNTER = 0
-	Autoloads.player.call_deferred("_end_possess")
+	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
-	if INVINCIBLE_COUNT:
-		INVINCIBLE_COUNTER += 0.1
-		if INVINCIBLE_COUNTER > 6:
-			INVINCIBLE_COUNT = false
-			INVINCIBLE = false
-			INVINCIBLE_COUNTER = 0
-	$LeftCollisionCheck.position.x = 8 * direction
-	$GroundExistingChecker.position.x = 9 * direction
-	if direction == 1:
-		$Sprite2D.flip_h = false
-	if direction == -1:
-		$Sprite2D.flip_h = true
-	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
-		_possess_stop()
-	if health <= 0:
-		queue_free()
-	if possess_health == 0:
-		_possess_start()
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_sword_stun.png")
 func _forced_direction_fix():
 	await get_tree().create_timer(0.5).timeout
 	forced_direction = false
-
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		ground_exist = false
@@ -269,20 +183,6 @@ func _enable_detect_collision():
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		ground_exist = true
-func _possess_start():
-	position = Vector2(0, 0)
-	_projectile_erase(3)
-	get_parent().call_deferred("_possessed")
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.PLAYER_POSSESSING = true
-	global_position = Autoloads.player.global_position
-	velocity = Vector2(0, 0)
-	parent.call_deferred("reparent", Autoloads.player)
-	Autoloads.POSSESS_ENEMY = self
-	$EnemyTestCollision.disabled = true
-	$DetectionArea/CollisionShape2D.disabled = true
 func _stun_start(time):
 	stunned = true
 	stun_time = time

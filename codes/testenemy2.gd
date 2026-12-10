@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 					if not ground_exist:
 						direction *= -1
 						ground_exist = true
-					_movement()
+					_movement(1, 1)
 					charge += 1
 					velocity.x = move_toward(velocity.x, 0, 15)
 					if charge > 30:
@@ -90,7 +90,6 @@ func _on_enemy_area_area_entered(area) -> void:
 	print(area.name)
 	_damage_management(area, 1.0, 1.0)
 func _process(_delta: float) -> void:
-	_health_management()
 	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_bouncy_stun.png")
 func _stun_start(time):
 	stunned = true

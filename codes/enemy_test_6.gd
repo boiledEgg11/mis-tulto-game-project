@@ -104,7 +104,6 @@ func _on_left_collision_check_body_entered(body: Node2D) -> void:
 		if not stunned:
 			direction *= -1
 func _process(_delta: float) -> void:
-	_health_management()
 	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_dash_stun.png")
 func _on_search_area_body_shape_entered(_body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
 	if HAS_TARGET == 0:

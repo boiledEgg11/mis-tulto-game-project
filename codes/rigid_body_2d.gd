@@ -92,7 +92,6 @@ func _on_enemy_area_area_entered(area) -> void:
 	_damage_management(area, 1, 1)
 func _process(_delta: float) -> void:
 	$GroundExistingChecker.position.x = 9 * direction
-	_health_management()
 	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_stun.png")
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if stats.individual == 3:
