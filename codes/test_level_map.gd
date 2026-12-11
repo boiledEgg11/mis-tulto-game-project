@@ -7,9 +7,6 @@ func _ready() -> void:
 	for i in get_children():
 		if i is TileMapLayer:
 			Autoloads.tiles.append(i)
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if Progressions.progression.map_1_box:
 		if $goal.is_in_group("goal"):

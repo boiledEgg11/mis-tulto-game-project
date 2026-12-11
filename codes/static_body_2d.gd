@@ -57,6 +57,7 @@ func _read_data(start, level):
 	if start:
 		_set_enemy(level)
 func _set_enemy(level):
+	return
 	raid = false
 	match  level:
 		0:

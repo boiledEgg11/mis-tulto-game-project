@@ -1,6 +1,7 @@
 extends Node2D
 @onready var possessed:bool = false
 @export var child: Node2D
+@export var individual: float
 func _erase():
 	if child:
 		child.queue_free()
@@ -28,5 +29,7 @@ func _possessed():
 func _possess_end():
 	possessed = false
 func _individual_set(individual_set):
-	child.stats.individual = individual_set
+	child.stats.individual = individual
 	child.START = true
+func _ready() -> void:
+	_individual_set(individual)
