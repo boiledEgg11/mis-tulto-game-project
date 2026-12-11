@@ -1,5 +1,8 @@
-extends Node2D
-var location
+extends object_base
+@export var location: String
+func _ready() -> void:
+	node_type = types.SAVE
+	Autoloads.center.call_deferred("_type_set", node_type, self)
 func _erase():
 	$Savepoint.call("_erase")
 	queue_free()

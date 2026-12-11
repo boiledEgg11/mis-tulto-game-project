@@ -13,7 +13,8 @@ var characters: Array[Node2D]
 @onready var raid_enemies: Array[bool]
 @onready var raid_target: Array[Node2D]
 @onready var current_raid_area: Node2D
-# Called when the node enters the scene tree for the first time.
+func _type_set(type: int, id: Node):
+	characters.append(id)
 func _ready() -> void:
 	Autoloads.center = self
 func _raid_area(area):
@@ -40,6 +41,7 @@ func _process(delta: float) -> void:
 			else:
 				raid_enemies[i] = true
 func _read_data(start, level):
+	return
 	loaded = true
 	var enemy_file = FileAccess.open("res://assets/text/enemy_placement.txt", FileAccess.READ)
 	var enemy_ids = FileAccess.open("res://assets/text/character_ids.txt", FileAccess.READ)
@@ -129,6 +131,16 @@ func _set_enemy(level):
 			for m in raid_enemy:
 				raid_target = raid_enemy
 func _force_erase():
+	for i in characters.size():
+		if is_instance_valid(characters[i]):
+			characters[i].call_deferred("_erase")
+	get_parent().call("_erase_finish")
+func _normal_erase():
+	for i in characters.size():
+		if is_instance_valid(characters[i]):
+			characters[i].call_deferred("_erase")
+	get_parent().call("_erase_finish")
+func _force_erase_():
 	if loaded:
 		print("force erased!")
 		for i in range(-1, enemies.size()):

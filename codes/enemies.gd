@@ -1,4 +1,4 @@
-extends Node2D
+extends object_base
 @onready var possessed:bool = false
 @export var child: Node2D
 @export var individual: float
@@ -32,4 +32,5 @@ func _individual_set(individual_set):
 	child.stats.individual = individual
 	child.START = true
 func _ready() -> void:
+	Autoloads.center.call_deferred("_type_set", node_type, self)
 	_individual_set(individual)

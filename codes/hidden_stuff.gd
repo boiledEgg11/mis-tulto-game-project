@@ -1,5 +1,8 @@
-extends Node2D
-@onready var treasure_id: int
+extends object_base
+@export var treasure_id: int
+func _ready() -> void:
+	node_type = types.TREASURE
+	Autoloads.center.call_deferred("_type_set", node_type, self)
 func _erase():
 	print("treasure deletion")
 	queue_free()
