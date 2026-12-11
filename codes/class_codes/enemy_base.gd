@@ -122,17 +122,7 @@ func _hit_lag_management():
 	velocity = Vector2(0, 0)
 	hitstop_time -= 0.1
 	if hitstop_time <= 0:
-		hitstopped = false
-		velocity = previous_velocity
-		health -= queued_damage
-		possess_health -= queued_possess_damage
-		queued_damage = 0
-		queued_possess_damage = 0
-		if Autoloads.tracked_health == self:
-			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
-		if health <= 0:
-			defeat_state = defeat.DEFEATED
-			self.call_deferred("_defeat")
+		_hit_lag_end()
 func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_path: String, sprite_stun_path: String):
 			area.remove_from_group("damage")
 			sprite.texture = load(sprite_stun_path)
@@ -187,3 +177,15 @@ func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_
 						_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), true, area.get_meta("knockback"), area)
 					else:
 						_damage_calculation(area.get_meta("damage") * damage_multiplier, "normal", area.get_meta("hit_lag"), false, Vector2(0,0), area)
+func _hit_lag_end():
+		hitstopped = false
+		velocity = previous_velocity
+		health -= queued_damage
+		possess_health -= queued_possess_damage
+		queued_damage = 0
+		queued_possess_damage = 0
+		if Autoloads.tracked_health == self:
+			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
+		if health <= 0:
+			defeat_state = defeat.DEFEATED
+			self.call_deferred("_defeat")

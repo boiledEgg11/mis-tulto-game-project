@@ -214,11 +214,7 @@ func _physics_process(delta: float) -> void:
 	if possess_health > 0:
 		if hitstopped:
 			_hit_lag_management()
-			if health <= 10:
-				if not low_health:
-					_background_attack()
-					stage = "attacking"
-				low_health = true
+
 		if not hitstopped:
 			if $RayCast2D.is_colliding():
 				if stage == "move":
@@ -290,11 +286,12 @@ func _physics_process(delta: float) -> void:
 				if global_position.y < -300:
 					move_lock = false
 					_background_reside()
-		if defeated and not hitstopped:
+		if defeat_state == defeat.DEFEATED and not hitstopped:
 			Autoloads.tile_move[3] = -2
 			spinner_moving = true
 			match stage:
 				"defeat":
+					print("defeated!!!!")
 					$EnemyTestCollision.disabled = true
 					velocity.y = move_toward(velocity.y, -300, 12)
 					if global_position.y < -300:
@@ -374,9 +371,26 @@ func _projectile_summon():
 func _stun_start(time):
 	stunned = true
 	stun_time = time
-func _hit_lag_management():
-	super()
-	if health <= 0:
-		stage = "defeat"
+func _hit_lag_end():
+	hitstopped = false
+	if defeat_state == defeat.DEFEATED:
+		defeat_time -= queued_damage * 6
+	else:
+		health -= queued_damage
+		if health <= 0:
+			stage = "defeat"
+			self.call_deferred("_defeat", self_area, self_sprite, sprite_stun, knockback_direction)
+		elif health <= 10:
+			if not low_health:
+				_background_attack()
+				stage = "attacking"
+			low_health = true
+	velocity = previous_velocity
+	possess_health -= queued_possess_damage
+	queued_damage = 0
+	queued_possess_damage = 0
+	if Autoloads.tracked_health == self:
+		Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 func _defeat(area, sprite, stun_sprite_path: String, knockback):
+	$EnemyTestCollision.disabled = true
 	super(area, $Sprite2D, "res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png", 0)
