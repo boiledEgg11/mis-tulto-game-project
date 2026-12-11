@@ -1,19 +1,10 @@
-extends CharacterBody2D
-@export var direction: int = -1
-@export var health: float = 20
-@export var possess_health: float = 1
-@export var START: bool = false
-@export var INVINCIBLE: bool = false
-@export var POSSESSED: bool = false
+class_name big_shooter extends enemy_boss
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
-@export var parent: Node2D
 @export var parent_parent: Node2D
 @onready var sprite: int = 0
 @onready var defeated: bool = false
-@export var ground_exist: bool = true
-@export var defeat_time: float = 0
 @onready var initial_position: Vector2
 @export var cooldown: float = 0
 @export var charge_attack: bool = false
@@ -34,18 +25,10 @@ extends CharacterBody2D
 @onready var projectile_cooldown: float = 0
 @onready var stage: String = "idle"
 @onready var shooting: bool = false
-@onready var max_health: float = 20
 @onready var low_health: bool = false
 @onready var attack_count: int = 0
 @onready var sprite_timer: float = 0
-@onready var stunned: bool = false
-@onready var stun_time: float = 0
 @onready var sprite_change_counter: float = 0
-@onready var hitstopped: bool = false
-@onready var hitstop_time: float = 0
-@onready var previous_velocity: Vector2
-@onready var queued_damage: float = 0
-@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -61,7 +44,7 @@ extends CharacterBody2D
 	"species": "Slimy",
 	"tag": ["no_recover_usage"]
 }
-@export var stats: Dictionary = {
+@export var added_entry: Dictionary = {
 	"speed": 75,
 	"jump": -400,
 	"slide": 60,
@@ -77,6 +60,11 @@ extends CharacterBody2D
 	"tag": []
 }
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy_big_shoot.png", "res://assets/placeholders/placeholder_enemy_big_shoot_stun.png")
+	health = 1
+	max_health = 20
+	possessable = false
+	possess_health = 1
 	$EnemyArea/CollisionShape2D.disabled = false
 func _background_attack():
 	velocity = Vector2(0, 0)
@@ -225,31 +213,12 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if possess_health > 0:
 		if hitstopped:
-			velocity = Vector2(0, 0)
-			hitstop_time -= 0.1
-			if hitstop_time <= 0:
-				velocity = previous_velocity
-				hitstopped = false
-				health -= queued_damage
-				possess_health -= queued_possess_damage
-				queued_damage = 0
-				queued_possess_damage = 0
-				if Autoloads.tracked_health == self:
-					Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
-				if health <= 10:
-					if not low_health:
-						_background_attack()
-						stage = "attacking"
-					low_health = true
-				if health <= 0 and not defeated:
-					defeated = true
-					velocity = Vector2(0, 100)
-					set_collision_mask_value(1, false)
-					set_collision_mask_value(2, false)
-					set_collision_layer_value(6, false)
-					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot.png")
-					stage = "defeat"
-					$EnemyArea.remove_from_group("damage")
+			_hit_lag_management()
+			if health <= 10:
+				if not low_health:
+					_background_attack()
+					stage = "attacking"
+				low_health = true
 		if not hitstopped:
 			if $RayCast2D.is_colliding():
 				if stage == "move":
@@ -326,6 +295,7 @@ func _physics_process(delta: float) -> void:
 			spinner_moving = true
 			match stage:
 				"defeat":
+					$EnemyTestCollision.disabled = true
 					velocity.y = move_toward(velocity.y, -300, 12)
 					if global_position.y < -300:
 						stage = "defeat_background"
@@ -372,8 +342,6 @@ func _physics_process(delta: float) -> void:
 						else:
 							queue_free()
 		if not (returning or move_lock or in_background or background_return or hitstopped):
-			if position.y > 175:
-				queue_free()
 			POSSESSED = false
 			if not (move_lock or defeated):
 				_movement_logic(delta)
@@ -385,88 +353,15 @@ func _physics_process(delta: float) -> void:
 		POSSESSED = true
 		$EnemyArea/CollisionShape2D.disabled = true
 		$Sprite2D.visible = false
-		if Autoloads.PLAYER_POSSESS_STOP:
-			_possess_stop()
 func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	if $LeftCollisionCheck.area_entered:
 		if not (move_lock or returning or in_background or background_return):
 			direction *= -1
 func _on_enemy_area_area_entered(area:Node2D) -> void:
-	if not INVINCIBLE:
-		if not defeated:
-			if not hitstopped:
-				previous_velocity = velocity
-			if area.is_in_group("player_attack"):
-				if not hitstopped:
-					queued_damage += area.get_meta("damage")
-				hitstop_time = area.get_meta("hitstop_time")
-				hitstopped = true
-			if area.is_in_group("player_possess_attack"):
-					if not hitstopped:
-						queued_damage += area.get_meta("damage")
-					hitstop_time = area.get_meta("hitstop_time")
-					hitstopped = true
-			if area.is_in_group("player_damaging"):
-				health -= 1
-		if area.global_position > global_position:
-			knockback = -1
-		else:
-			knockback = 1
-		if Autoloads.tracked_health == self:
-			Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
-			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
-func _possess_stop() -> void:
-	defeated = true
-	POSSESSED = false
-	global_position = Autoloads.player.global_position
-	if is_instance_valid(parent):
-		parent.global_position = global_position
-		call_deferred("reparent", parent)
-	Autoloads.PLAYER_POSSESS_STOP = false
-	possess_health = 1
-	velocity.y = -100
-	velocity.x = 0
-	health = 1
-	$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_stun.png")
-	$Sprite2D.visible = true
-	defeated = true
-	$EnemyArea.remove_from_group("damage")
-	await get_tree().create_timer(1).timeout
-	INVINCIBLE = false
+	_damage_management(area, 0.8, 1)
 func _process(_delta: float) -> void:
-	if defeated:
-		pass
-	if defeat_time > 24:
-		if is_instance_valid(parent):
-			parent.call_deferred("_erase")
-		else:
-			call_deferred("queue_free")
-	$LeftCollisionCheck.position.x = 12 * direction
 	$RayCast2D.target_position.x = 44 * direction
-	if direction == 1:
-		$Sprite2D.flip_h = false
-	if direction == -1:
-		$Sprite2D.flip_h = true
-	if not Autoloads.PLAYER_POSSESSING and POSSESSED:
-		_possess_stop()
-	if Autoloads.POSSESS_AMOUNT > 1:
-		_possess_stop()
-	if Autoloads.POSSESS_AMOUNT > 1:
-		_possess_stop()
-	if possess_health == 0:
-		_possess_start()
-func _possess_start():
-	if Autoloads.tracked_health == self:
-		Autoloads.tracked_health = null
-	get_parent().call_deferred("_possessed")
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.PLAYER_POSSESSING = true
-	velocity = Vector2(0, 0)
-	defeated = false
-	defeat_time = 0
-	call_deferred("reparent", Autoloads.player)
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_big_shoot_easy.png", $LeftCollisionCheck, 12)
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	pass
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
@@ -479,3 +374,9 @@ func _projectile_summon():
 func _stun_start(time):
 	stunned = true
 	stun_time = time
+func _hit_lag_management():
+	super()
+	if health <= 0:
+		stage = "defeat"
+func _defeat(area, sprite, stun_sprite_path: String, knockback):
+	super(area, $Sprite2D, "res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png", 0)

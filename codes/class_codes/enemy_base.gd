@@ -132,7 +132,7 @@ func _hit_lag_management():
 			Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 		if health <= 0:
 			defeat_state = defeat.DEFEATED
-			self.call_deferred("_defeat", self_area, self_sprite, sprite_stun, knockback_direction)
+			self.call_deferred("_defeat")
 func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_path: String, sprite_stun_path: String):
 			area.remove_from_group("damage")
 			sprite.texture = load(sprite_stun_path)
