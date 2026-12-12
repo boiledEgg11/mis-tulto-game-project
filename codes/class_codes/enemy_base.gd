@@ -66,9 +66,9 @@ func _possess_end(sprite):
 	state = "possess_released"
 	stunned = true
 	stun_time = 24
-	global_position = Autoloads.player.global_position
+	position = Vector2(0, 0)
 	parent.global_position = global_position
-	call_deferred("reparent", parent)
+	parent.call_deferred("reparent", Autoloads.current_map)
 	Autoloads.PLAYER_POSSESS_STOP = false
 	possess_health = 1
 	velocity.y = -100
@@ -88,9 +88,10 @@ func _possess_start():
 	Autoloads.POSSESS_ENEMY = self
 	possess_health = -1
 	Autoloads.PLAYER_POSSESSING = true
-	global_position = Autoloads.player.global_position
+	parent.global_position = Autoloads.player.global_position
+	position = Vector2(0, 0)
 	velocity = Vector2(0, 0)
-	call_deferred("reparent", Autoloads.player)
+	parent.call_deferred("reparent", Autoloads.player)
 func _damage_calculation(amount: float, type: String, hitstop: float, knockback_present: bool, knockback: Vector2, area: Node2D):
 	if area.global_position > global_position:
 		knockback_direction = -1
