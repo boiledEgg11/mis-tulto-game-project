@@ -5,7 +5,9 @@
 [ext_resource type="Texture2D" uid="uid://c7h8roegujphu" path="res://assets/sprites/object_door.png" id="4_paqml"]
 [ext_resource type="Script" uid="uid://b14jba433p4rf" path="res://codes/sword_detect.gd" id="5_2nd1j"]
 [ext_resource type="Texture2D" uid="uid://cr2bjl60lhkvw" path="res://assets/sprites/sword_wait_sprite.png" id="5_sxie4"]
+[ext_resource type="PackedScene" uid="uid://dd2gr0i3a5ybb" path="res://scenes/enemy/enemy2.tscn" id="8_d8u0u"]
 [ext_resource type="Texture2D" uid="uid://pggy7jlyvba8" path="res://assets/sprites/placeholder_tileset_improved.png" id="8_rnbfa"]
+[ext_resource type="PackedScene" uid="uid://b4fsnhorh7k8o" path="res://scenes/enemy/enemy8.tscn" id="9_nciwj"]
 [ext_resource type="Script" uid="uid://cbawct7d2ushg" path="res://codes/test_map_3_area_change.gd" id="9_rnbfa"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_neq3f"]
@@ -300,6 +302,18 @@ light_mask = 261
 tile_map_data = PackedByteArray("AADf/wUAAQAAAAIAAADg/wUAAQAAAAIAAADh/wUAAQAAAAIAAAA=")
 tile_set = SubResource("TileSet_ev5ba")
 physics_quadrant_size = 1
+
+[node name="EnemyTest2" parent="." unique_id=158777101 instance=ExtResource("8_d8u0u")]
+position = Vector2(-488, 72)
+individual = 1.0
+
+[node name="EnemyTest8 - 1" parent="." unique_id=848736696 instance=ExtResource("9_nciwj")]
+position = Vector2(-217, 24)
+individual = 1.0
+
+[node name="EnemyTest8 - 2" parent="." unique_id=1487224860 instance=ExtResource("9_nciwj")]
+position = Vector2(-504, -72)
+individual = 1.0
 
 [connection signal="body_entered" from="Door" to="Door" method="_on_body_entered"]
 [connection signal="body_exited" from="Door" to="Door" method="_on_body_exited"]

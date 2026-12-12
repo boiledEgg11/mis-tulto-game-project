@@ -10,6 +10,11 @@
 [ext_resource type="Script" uid="uid://cfp8g5pxitwyy" path="res://codes/test_tile_2_light.gd" id="9_10v2u"]
 [ext_resource type="Texture2D" uid="uid://b0rusxg4dqnk8" path="res://assets/sprites/dim_light_sprite.png" id="10_wqrh7"]
 [ext_resource type="Texture2D" uid="uid://pggy7jlyvba8" path="res://assets/sprites/placeholder_tileset_improved.png" id="11_g4b18"]
+[ext_resource type="PackedScene" uid="uid://b0pbyi5sfg0cs" path="res://scenes/enemy/enemy1.tscn" id="11_mrbf5"]
+[ext_resource type="PackedScene" uid="uid://bc40kkev2bwin" path="res://scenes/enemy/enemy7.tscn" id="12_g4b18"]
+[ext_resource type="PackedScene" uid="uid://tr7i0x86e1h1" path="res://scenes/enemy/enemy5.tscn" id="13_tgqvl"]
+[ext_resource type="PackedScene" uid="uid://cxvgf02hlwlvl" path="res://scenes/misc/hidden_stuff.tscn" id="14_6hped"]
+[ext_resource type="PackedScene" uid="uid://buytx816y8skj" path="res://scenes/misc/save.tscn" id="15_1qrig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_neq3f"]
 size = Vector2(16, 32)
@@ -262,6 +267,7 @@ tile_set = SubResource("TileSet_6hped")
 physics_quadrant_size = 1
 
 [node name="TileLayer2" type="TileMapLayer" parent="." unique_id=1205551584 groups=["Player_collisoin", "tile", "tile_move"]]
+process_mode = 1
 light_mask = 261
 tile_map_data = PackedByteArray("AADx//r/AQAKAAIAAADt//r/AQAKAAEAAADu//r/AQACAAAAAADv//r/AQACAAAAAADw//r/AQACAAAAAAA=")
 tile_set = SubResource("TileSet_6hped")
@@ -269,6 +275,7 @@ physics_quadrant_size = 1
 script = ExtResource("6_6hped")
 
 [node name="TileLayer3" type="TileMapLayer" parent="." unique_id=1976469486 groups=["Player_collisoin", "tile", "tile_spin"]]
+process_mode = 1
 light_mask = 261
 position = Vector2(-808, 0)
 tile_map_data = PackedByteArray("AAD/////AQAEAAAAAAAAAP//AQAEAAEAAAAAAAAAAQAEAAIAAAD//wAAAQAEAAMAAAA=")
@@ -277,6 +284,7 @@ physics_quadrant_size = 1
 script = ExtResource("7_1qrig")
 
 [node name="TileLayer4" type="TileMapLayer" parent="." unique_id=390618001 groups=["Player_collisoin", "tile", "tile_move"]]
+process_mode = 1
 light_mask = 261
 tile_map_data = PackedByteArray("AAAdAPn/AQAAAAAAAAA=")
 tile_set = SubResource("TileSet_6hped")
@@ -288,6 +296,41 @@ light_mask = 261
 tile_map_data = PackedByteArray("AAC7/wUAAQAAAAIAAAC7/wQAAQAAAAIAAAC7/wMAAQAAAAIAAAC8/wMAAQAAAAIAAAC8/wQAAQAAAAIAAAC8/wUAAQAAAAIAAAA=")
 tile_set = SubResource("TileSet_6hped")
 physics_quadrant_size = 1
+
+[node name="EnemyTest1" parent="." unique_id=2001351235 instance=ExtResource("11_mrbf5")]
+position = Vector2(-216, 24)
+individual = 3.0
+
+[node name="EnemyTest7 - 1" parent="." unique_id=1013304387 instance=ExtResource("12_g4b18")]
+position = Vector2(-264, -72)
+individual = 2.0
+
+[node name="EnemyTest7 - 2" parent="." unique_id=839932962 instance=ExtResource("12_g4b18")]
+position = Vector2(-800, -24)
+individual = 3.0
+
+[node name="EnemyTest7 - 3" parent="." unique_id=1678279761 instance=ExtResource("12_g4b18")]
+position = Vector2(-816, -24)
+individual = 4.0
+
+[node name="EnemyTest7 - 4" parent="." unique_id=33036797 instance=ExtResource("12_g4b18")]
+position = Vector2(488, -104)
+individual = 5.0
+
+[node name="EnemyTest5" parent="." unique_id=1912250218 instance=ExtResource("13_tgqvl")]
+position = Vector2(-1047, 77)
+
+[node name="HiddenStuff" parent="." unique_id=1033381685 instance=ExtResource("14_6hped")]
+position = Vector2(-1208, -72)
+treasure_id = 2
+
+[node name="Save" parent="." unique_id=77050750 instance=ExtResource("15_1qrig")]
+position = Vector2(8, 24)
+location = "test_3"
+
+[node name="Save2" parent="." unique_id=60721485 instance=ExtResource("15_1qrig")]
+position = Vector2(-1049, 24)
+location = "test_4"
 
 [connection signal="body_entered" from="Door" to="Door" method="_on_body_entered"]
 [connection signal="body_exited" from="Door" to="Door" method="_on_body_exited"]

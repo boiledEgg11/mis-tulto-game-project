@@ -35,4 +35,7 @@ func _ready() -> void:
 	Autoloads.center.call_deferred("_type_set", node_type, self)
 	_individual_set(individual)
 func _get_possess():
-	return child.call("_get_possess")
+	if is_instance_valid(child):
+		return child.call("_get_possess")
+	else:
+		return false
