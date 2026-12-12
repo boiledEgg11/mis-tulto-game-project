@@ -34,3 +34,5 @@ func _individual_set(individual_set):
 func _ready() -> void:
 	Autoloads.center.call_deferred("_type_set", node_type, self)
 	_individual_set(individual)
+func _get_possess_heatlh():
+	return child.possess_health

@@ -13,6 +13,7 @@ var characters: Array[Node2D]
 @onready var raid_enemies: Array[bool]
 @onready var raid_target: Array[Node2D]
 @onready var current_raid_area: Node2D
+@onready var saved_character: Node2D
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -134,12 +135,22 @@ func _force_erase():
 	for i in characters.size():
 		if is_instance_valid(characters[i]):
 			characters[i].call_deferred("_erase")
+	characters.clear()
 	get_parent().call("_erase_finish")
 func _normal_erase():
 	for i in characters.size():
 		if is_instance_valid(characters[i]):
-			characters[i].call_deferred("_erase")
-	get_parent().call("_erase_finish")
+			if characters[i].call("_get_type") != 0:
+				characters[i].call_deferred("_erase")
+			else:
+				if characters[i].call("_get_possess_heatlh") > 0:
+					characters[i].call_deferred("_erase")
+				else:
+					saved_character = characters[i]
+	characters.clear()
+	if saved_character != null:
+		characters.append(saved_character)
+		saved_character = null
 func _force_erase_():
 	if loaded:
 		print("force erased!")

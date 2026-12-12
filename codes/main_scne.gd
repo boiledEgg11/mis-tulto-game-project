@@ -88,7 +88,7 @@ func _sprite_change(object, texture):
 					$Camera2D/BoxContainer/DashRecover.texture_over = load("res://assets/sprites/ability_bar_border_player.png")
 					$Camera2D/BoxContainer/DashRecover.tint_progress = Color("816bfa")
 func _erase_enemies():
-	$ObjectPlacement._erase_enemy()
+	$ObjectPlacement._normal_erase()
 func _add_enemies(level):
 	print("adding enemies...")
 	$ObjectPlacement._read_data(true, level)
