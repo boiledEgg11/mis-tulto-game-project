@@ -62,11 +62,6 @@ func _charging():
 			$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosion.png")
 func _physics_process(delta: float) -> void:
 	if START:
-		match stats.individual:
-			1:
-				position = Vector2(250, 0)
-			_:
-				position = Vector2i(0, 0)
 		START = false
 	move_and_slide()
 	if possess_health > 0:

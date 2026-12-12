@@ -60,28 +60,21 @@ func _physics_process(delta: float) -> void:
 		match stats.individual:
 			1:
 				print("placed")
-				position = Vector2i(1016, -40)
 				$Enemy7Laser._placement(0, 0, 0, -200)
 			2:
 				rotation_degrees = 180
-				position = Vector2i(-248, -72)
 				$Enemy7Laser._placement(0, 0, 0, -200)
 				charge_type = "always"
 			3:
-				position = Vector2(-800, -24)
 				$Enemy7Laser._placement(0, 0, 0, -120)
 				charge_type = "always"
 			4:
-				position = Vector2(-816, -24)
 				$Enemy7Laser._placement(0, 0, 0, -120)
 				charge_type = "always"
 			5:
 				rotation_degrees = 90
-				position = Vector2(487, -104)
 				$Enemy7Laser._placement(0, 0, 0, -400)
 				charge_type = "always"
-			_:
-				position = Vector2i(0, 0)
 		START = false
 	move_and_slide()
 	standing = $GroundExistingChecker.get_overlapping_bodies()

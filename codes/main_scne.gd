@@ -90,7 +90,6 @@ func _sprite_change(object, texture):
 func _erase_enemies():
 	$ObjectPlacement._normal_erase()
 func _add_enemies(level):
-	print("adding enemies...")
 	$ObjectPlacement._read_data(true, level)
 func _variable_set():
 	for i in Autoloads.tile_move.size():

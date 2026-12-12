@@ -88,13 +88,6 @@ func _call_fly(position_target):
 			child_projectile.call("_fly", position_target)
 func _physics_process(delta: float) -> void:
 	if START:
-		match stats.individual:
-			1:
-				position = Vector2(-192, 0)
-			2:
-				position = Vector2(-504, -76)
-			_:
-				position = Vector2(0, 0)
 		START = false
 	if not hitstopped:
 		for i in range(3):

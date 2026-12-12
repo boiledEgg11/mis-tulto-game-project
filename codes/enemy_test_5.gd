@@ -45,18 +45,9 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if START:
 		match stats.individual:
-			1:
-				position = Vector2(512, -20)
-			2:
-				position = Vector2(1100, 30)
-			3:
-				position = Vector2i(-66 * 16, 80)
 			4:
-				position = Vector2(312, -64)
 				stats.tag.erase("camera_move")
 				set_collision_layer_value(1, false)
-			_:
-				position = Vector2i(0, 0)
 		Initial = position
 		START = false
 	move_and_slide()

@@ -46,12 +46,6 @@ func _ready() -> void:
 	$EnemyArea/CollisionShape2D.disabled = false
 func _physics_process(delta: float) -> void:
 	if START:
-		match stats.individual:
-			1:
-				position = Vector2(0, 112)
-				initial_y = 112
-			_:
-				position = Vector2i(0, 112)
 		START = false
 	move_and_slide()
 	if possess_health > 0:

@@ -1,4 +1,4 @@
-class_name slimy_big extends enemy_boss
+class_name slimy_big extends enemy_mini_boss
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
@@ -70,17 +70,8 @@ func _physics_process(delta: float) -> void:
 		_attack()
 	if START:
 		match stats.individual:
-			1:
-				position = Vector2(98, 0)
-			2:
-				position = Vector2(-20, 0)
-			3:
-				position = Vector2i(-208, 24)
 			-2:
-				position = Vector2(0, 0)
 				Autoloads.tracked_health = self
-			_:
-				position = Vector2i(0, 0)
 		START = false
 	move_and_slide()
 	if possess_health > 0:
@@ -158,22 +149,7 @@ func _process(_delta: float) -> void:
 	_process_full($Sprite2D, sprite_stun, $LeftCollisionCheck, 12)
 func _possess_end(sprite):
 	defeat_time = 12
-	POSSESSED = false
-	state = "possess_released"
-	defeat_state = defeat.DEFEATED
-	global_position = Autoloads.player.global_position
-	parent.global_position = global_position
-	call_deferred("reparent", parent)
-	Autoloads.PLAYER_POSSESS_STOP = false
-	possess_health = 1
-	velocity.y = -50
-	velocity.x = 0
-	health = 0
-	sprite.visible = true
-	INVINCIBLE = true
-	INVINCIBLE_COUNT = true
-	INVINCIBLE_COUNTER = 0
-	Autoloads.player.call_deferred("_end_possess")
+	super(sprite)
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		if defeat_state != defeat.DEFEATED:

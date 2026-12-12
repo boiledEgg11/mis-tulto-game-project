@@ -198,17 +198,8 @@ func _physics_process(delta: float) -> void:
 		Autoloads.tile_move[3] = 0
 	if START:
 		match stats.individual:
-			1:
-				position = Vector2(98, 0)
-			2:
-				position = Vector2(-20, 0)
-			3:
-				position = Vector2i(-208, 24)
 			-2:
-				position = Vector2(0, 0)
 				Autoloads.tracked_health = self
-			_:
-				position = Vector2i(0, 0)
 		START = false
 	move_and_slide()
 	if possess_health > 0:

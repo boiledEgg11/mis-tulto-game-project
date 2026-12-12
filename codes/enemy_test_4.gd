@@ -54,13 +54,6 @@ func _charging():
 		SHOOT_BULLET.global_position = global_position
 func _physics_process(delta: float) -> void:
 	if START:
-		match stats.individual:
-			1:
-				position = Vector2(300, 0)
-			2:
-				position = Vector2(-640, -80)
-			_:
-				position = Vector2i(0, 0)
 		initial_y = position.y
 		START = false
 	move_and_slide()
