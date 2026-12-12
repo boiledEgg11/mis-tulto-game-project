@@ -36,6 +36,7 @@ extends enemy_normal
 @export var Initial = Vector2(0, 0)
 var test_var: Array
 func _ready() -> void:
+	stats.merge(added_entry)
 	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_gear.png", "res://assets/placeholders/placeholder_gear_stun.png")
 	health = 1
 	max_health = 1
@@ -52,8 +53,10 @@ func _physics_process(_delta: float) -> void:
 		START = false
 	move_and_slide()
 	if possess_health > 0:
-		if position.y > 175:
-			queue_free()
+		if hitstopped:
+			_hit_lag_management()
+		if stunned:
+			_stun_management($EnemyArea, $Sprite2D, false, "res://assets/placeholders/placeholder_gear.png", "res://assets/placeholders/placeholder_gear_stun.png")
 		match stats.individual:
 			2:
 				Autoloads.tile_move[stats.individual - 1] = -0.5
@@ -98,37 +101,9 @@ func _on_right_collision_check_body_entered(_body: Node2D) -> void:
 	direction = -1
 	$Sprite2D.flip_h = true
 func _on_enemy_area_area_entered(area) -> void:
-	if not INVINCIBLE:
-		if area.name == "PossessArea":
-			possess_health -= 1
-func _possess_stop() -> void:
-	Autoloads.PLAYER_POSSESS_STOP = false
-	possess_health = 1
-	velocity.y = -100
-	velocity.x = 0
-	health = 1
-	INVINCIBLE = true
-	INVINCIBLE_COUNT = true
-	INVINCIBLE_COUNTER = 0
+	_damage_management(area, 0, 1)
 func _process(_delta: float) -> void:
-	if INVINCIBLE_COUNT:
-		INVINCIBLE_COUNTER += 0.1
-		if INVINCIBLE_COUNTER > 6:
-			INVINCIBLE_COUNT = false
-			INVINCIBLE = false
-			INVINCIBLE_COUNTER = 0
-	if Autoloads.POSSESS_AMOUNT != 1 and POSSESSED:
-		_possess_stop()
-	if health <= 0:
-		queue_free()
-	if possess_health == 0:
-		_possess_start()
-func _possess_start():
-	Autoloads.POSSESS_ENEMY = self
-	get_parent().call_deferred("_possessed")
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.PLAYER_POSSESSING = true
-	global_position = Autoloads.player.global_position
-	velocity = Vector2(0, 0)
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_gear_stun.png", $LeftCollisionCheck, 0)
+func _possess_end(sprite):
+	super(sprite)
+	Autoloads.tile_move[stats.individual - 1] = 0
