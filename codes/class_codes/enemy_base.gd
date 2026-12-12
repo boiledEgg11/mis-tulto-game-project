@@ -33,6 +33,8 @@ enum defeat {
 	DEFEATED,
 	POSSESS_WAITING
 }
+func _get_possess():
+	return POSSESSED
 func _initial_set(area: Area2D, sprite: Sprite2D, normal_sprite: String, stun_sprite: String):
 	self_area = area
 	self_sprite = sprite

@@ -1,16 +1,7 @@
-extends CharacterBody2D
-@export var direction: int = -1
-@export var health: int = 1
-@export var possess_health: int = 1
-@export var START: bool = false
-@export var INVINCIBLE: bool = false
-@export var POSSESSED: bool = false
-@onready var INVINCIBLE_COUNT: bool = false
-@onready var INVINCIBLE_COUNTER: float = 0
+extends enemy_normal
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
-@export var parent: Node2D
 @export var parent_parent: Node2D
 @export var default_stats: Dictionary = {
 	"speed": 0,
@@ -27,7 +18,7 @@ extends CharacterBody2D
 	"species": "Spinny",
 	"tag": ["no_recover_usage"]
 }
-@export var stats: Dictionary = {
+@export var added_entry: Dictionary = {
 	"speed": 0,
 	"jump": -0,
 	"slide": 200,
@@ -45,6 +36,11 @@ extends CharacterBody2D
 @export var Initial = Vector2(0, 0)
 var test_var: Array
 func _ready() -> void:
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_gear.png", "res://assets/placeholders/placeholder_gear_stun.png")
+	health = 1
+	max_health = 1
+	possessable = true
+	possess_health = 1
 	$EnemyArea/CollisionShape2D.disabled = false
 func _physics_process(_delta: float) -> void:
 	if START:

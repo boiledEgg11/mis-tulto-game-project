@@ -23,5 +23,3 @@ func _process(_delta: float) -> void:
 	if initial_pos.y < position.y:
 			position.y = initial_pos.y
 	tile_move_value.y = Autoloads.tile_move[1]
-	if Input.is_action_pressed("4"):
-		print(Autoloads.tile_move)

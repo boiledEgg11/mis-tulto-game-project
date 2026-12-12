@@ -1,7 +1,6 @@
 extends Node2D
 var START_TIME: int = 0
 var count_format = "x %s"
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	var SAVE_ACCESS_1 = FileAccess.open("user://save_1.save", FileAccess.READ)
 	var SAVE_ACCESS_2 = FileAccess.open("user://save_2.save", FileAccess.READ)

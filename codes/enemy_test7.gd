@@ -1,26 +1,9 @@
-extends CharacterBody2D
-@export var direction: int = -1
-@export var health: float = 1
-@export var possess_health: float = 1
-@export var START: bool = false
-@export var INVINCIBLE: bool = false
-@export var POSSESSED: bool = false
+extends enemy_normal
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
-@export var parent: Node2D
-@onready var INVINCIBLE_COUNT: bool = false
-@onready var INVINCIBLE_COUNTER: float = 0
 @export var parent_parent: Node2D
-@export var ground_exist: bool = true
 @export var charge_type: String = "Normal"
-@onready var stunned: bool = false
-@onready var stun_time: float = 0
-@onready var hitstopped: bool = false
-@onready var hitstop_time: float = 0
-@onready var previous_velocity: Vector2
-@onready var queued_damage: float = 0
-@onready var queued_possess_damage: float = 0
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -36,7 +19,7 @@ extends CharacterBody2D
 	"species": "Slimy",
 	"tag": [""]
 }
-@export var stats: Dictionary = {
+@export var added_entry: Dictionary = {
 	"speed": 0,
 	"jump": 0,
 	"slide": 60,
@@ -56,12 +39,15 @@ var CHARGE = 0
 var CHARGE_LOCK = false
 var CHARGE_LOW = false
 var LAZER_DURATION = 120
-var standing
 func _solved(place):
 	match place:
 		0:
 			print("solved!")
 func _ready() -> void:
+	health = 1
+	max_health = 1
+	possess_health = 1
+	stats.merge(added_entry)
 	parent_parent = parent.get_parent()
 	$EnemyArea/CollisionShape2D.disabled = false
 func _attack():

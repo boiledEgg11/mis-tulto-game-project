@@ -12,8 +12,6 @@ func _process(delta: float) -> void:
 func _on_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_collision = false
-
-
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_collision = true

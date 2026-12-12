@@ -143,7 +143,7 @@ func _normal_erase():
 			if characters[i].call("_get_type") != 0:
 				characters[i].call_deferred("_erase")
 			else:
-				if characters[i].call("_get_possess_heatlh") > 0:
+				if not characters[i].call("_get_possess"):
 					characters[i].call_deferred("_erase")
 				else:
 					saved_character = characters[i]
