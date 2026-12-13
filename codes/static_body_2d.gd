@@ -27,6 +27,7 @@ var characters: Array[Node2D]
 @onready var individual_raid_enemy_divide
 @onready var individual_raid_divide_packed: Array
 @onready var per_level_enemy_info: Array
+@onready var next_enemy: Node2D
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -76,7 +77,7 @@ func _raid_files_divide():
 	individual_raid_divide_packed.clear()
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("4"):
-		_raid_files_divide()
+		_read_data(true, "raid_1")
 	if raid:
 		if raid_enemies.all(alive_check) and raid:
 			raid_end()
@@ -90,83 +91,70 @@ func _process(delta: float) -> void:
 				raid_enemies[i] = true
 func _read_data(start, level):
 	_raid_files_divide()
-	return
-	loaded = true
-	characters.resize(enemies.size())
 	if start:
 		_set_enemy(level)
 func _set_enemy(level):
-	return
 	raid = false
 	match  level:
-		0:
-			file_start_point = 0
-		1:
-			file_start_point = 13
-		2:
-			file_start_point = 23
-		3:
-			file_start_point = 29
-		4:
-			file_start_point = 37
 		"raid_1":
 			raid = true
-			file_start_point = 34
+			file_start_point = 0
 		"raid_2":
 			raid = true
-			file_start_point = 40
-	for i in range(file_start_point, enemy_types.size()):
-		if enemy_types[i] == "_stop" or enemy_types[i] == null:
+			file_start_point = 1
+		_: 
+			return
+	for i in per_level_enemy_info[file_start_point].size():
+		if per_level_enemy_info[file_start_point][i] == "_stop" or per_level_enemy_info[file_start_point][i] == null:
 			break
-		current_enemy_amount = i
-		match enemy_types[i]:
+		match per_level_enemy_info[file_start_point][i][0]:
 			"enemy_1":
-				characters[i] = preload("res://scenes/enemy/enemy1.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy1.tscn").instantiate()
 			"enemy_2":
-				characters[i] = preload("res://scenes/enemy/enemy2.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy2.tscn").instantiate()
 			"enemy_3":
-				characters[i] = preload("res://scenes/enemy/enemy3.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy3.tscn").instantiate()
 			"enemy_4":
-				characters[i] = preload("res://scenes/enemy/enemy4.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy4.tscn").instantiate()
 			"enemy_5":
-				characters[i] = preload("res://scenes/enemy/enemy5.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy5.tscn").instantiate()
 			"enemy_6":
-				characters[i] = preload("res://scenes/enemy/enemy6.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy6.tscn").instantiate()
 			"enemy_7":
-				characters[i] = preload("res://scenes/enemy/enemy7.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy7.tscn").instantiate()
 			"enemy_8":
-				characters[i] = preload("res://scenes/enemy/enemy8.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy8.tscn").instantiate()
 			"enemy_9":
-				characters[i] = preload("res://scenes/enemy/enemy9.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy9.tscn").instantiate()
 			"enemy_10":
-				characters[i] = preload("res://scenes/enemy/enemy_10.tscn").instantiate()
+				next_enemy = preload("res://scenes/enemy/enemy_10.tscn").instantiate()
 			"save":
-				characters[i] = preload("res://scenes/misc/save.tscn").instantiate()
+				next_enemy = preload("res://scenes/misc/save.tscn").instantiate()
 			"treasure":
-				characters[i] = preload("res://scenes/misc/hidden_stuff.tscn").instantiate()
-		owner.add_child.call_deferred(characters[i])
+				next_enemy = preload("res://scenes/misc/hidden_stuff.tscn").instantiate()
+		owner.add_child.call_deferred(next_enemy)
 		match enemies[i]:
 			"enemy":
 				print("placed enemies")
-				characters[i].call("_individual_set", int(enemies_id[i]))
+				next_enemy.call("_individual_set", int(per_level_enemy_info[file_start_point][i][1]))
 			"save":
 				print("placed saves")
-				characters[i].call("_placement", enemies_id[i])
+				next_enemy.call("_placement", per_level_enemy_info[file_start_point][i][0])
 			"treasure":
 				print("treasure added")
-				characters[i].call("_placement", enemies_id[i])
-			_:
-				print("missing type...")
+				next_enemy.call("_placement", per_level_enemy_info[file_start_point][i][0])
 		if raid:
 			match level:
 				"raid_1":
-					characters[i].global_position = Vector2(-1160, -56)
+					next_enemy.global_position = Vector2(-1160, -56)
+					next_enemy.global_position = Vector2(0, 0)
 				"raid_2":
-					characters[i].global_position = Vector2(416, 0)
-			raid_enemy.append(characters[i])
+					next_enemy.global_position = Vector2(416, 0)
+			raid_enemy.append(next_enemy)
 			raid_enemies.resize(raid_enemy.size())
 			for m in raid_enemy:
 				raid_target = raid_enemy
+		characters.append(next_enemy)
 func _force_erase():
 	for i in characters.size():
 		if is_instance_valid(characters[i]):
