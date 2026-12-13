@@ -26,6 +26,7 @@ var characters: Array[Node2D]
 @onready var individual_raid_enemy_divided: Array[Array]
 @onready var individual_raid_enemy_divide
 @onready var individual_raid_divide_packed: Array
+@onready var per_level_enemy_info: Array
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _raid_files_check():
 			list_files.append(i)
 	return list_files
 func _raid_files_divide():
+	per_level_enemy_info.clear()
 	_raid_files_check()
 	for i in list_files:
 		var full_file = raid_path % i
@@ -66,7 +68,12 @@ func _raid_files_divide():
 				raid_info.append(enemy_info)
 			elif i == "_stop":
 				raid_info.append(i)
-	print(raid_info)
+		per_level_enemy_info.append(raid_info)
+		raid_info.clear()
+	print(per_level_enemy_info)
+	list_files.clear()
+	raid_files_complete.clear()
+	individual_raid_divide_packed.clear()
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("4"):
 		_raid_files_divide()
