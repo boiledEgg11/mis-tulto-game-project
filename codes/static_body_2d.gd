@@ -28,6 +28,8 @@ var characters: Array[Node2D]
 @onready var individual_raid_divide_packed: Array
 @onready var per_level_enemy_info: Array
 @onready var next_enemy: Node2D
+@onready var enemy_info: Array
+@onready var next_character_type: String
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -66,12 +68,13 @@ func _raid_files_divide():
 		raid_info.clear()
 		for i in individual_raid_divide_packed[l]:
 			if i.contains(","):
-				var enemy_info = i.split(",")
+				enemy_info = i.split(",")
 				raid_info.append(enemy_info)
 			elif i == "_stop":
 				raid_info.append(i)
+		print(raid_info)
 		per_level_enemy_info.append(raid_info)
-	print(per_level_enemy_info)
+		print(per_level_enemy_info)
 	list_files.clear()
 	raid_files_complete.clear()
 	individual_raid_divide_packed.clear()
@@ -105,8 +108,10 @@ func _set_enemy(level):
 		_: 
 			return
 	for i in per_level_enemy_info[file_start_point].size():
-		if per_level_enemy_info[file_start_point][i] == "_stop" or per_level_enemy_info[file_start_point][i] == null:
-			break
+		if typeof(per_level_enemy_info[file_start_point][i]) ==  TYPE_STRING:
+			if per_level_enemy_info[file_start_point][i] == "_stop" or per_level_enemy_info[file_start_point][i] == null:
+				break
+		next_character_type = "enemy"
 		match per_level_enemy_info[file_start_point][i][0]:
 			"enemy_1":
 				next_enemy = preload("res://scenes/enemy/enemy1.tscn").instantiate()
@@ -129,11 +134,13 @@ func _set_enemy(level):
 			"enemy_10":
 				next_enemy = preload("res://scenes/enemy/enemy_10.tscn").instantiate()
 			"save":
+				next_character_type = "save"
 				next_enemy = preload("res://scenes/misc/save.tscn").instantiate()
 			"treasure":
+				next_character_type = "treasure"
 				next_enemy = preload("res://scenes/misc/hidden_stuff.tscn").instantiate()
 		owner.add_child.call_deferred(next_enemy)
-		match enemies[i]:
+		match next_character_type:
 			"enemy":
 				print("placed enemies")
 				next_enemy.call("_individual_set", int(per_level_enemy_info[file_start_point][i][1]))
