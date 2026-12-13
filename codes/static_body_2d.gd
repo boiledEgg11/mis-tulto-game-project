@@ -14,7 +14,7 @@ var characters: Array[Node2D]
 @onready var raid_target: Array[Node2D]
 @onready var current_raid_area: Node2D
 @onready var saved_character: Node2D
-@onready var raid_info: Array[Array]
+@onready var raid_info: Array
 @onready var raid_files: DirAccess
 @onready var files: String
 @onready var list_files: Array[String]
@@ -24,6 +24,8 @@ var characters: Array[Node2D]
 @onready var individual_raid_enemy_undivided: Array[String]
 @onready var stored_individual_raid_enemy_undivided: Array[Array]
 @onready var individual_raid_enemy_divided: Array[Array]
+@onready var individual_raid_enemy_divide
+@onready var individual_raid_divide_packed: Array
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -41,14 +43,12 @@ func alive_check(alive):
 func _raid_files_check():
 	raid_files = DirAccess.open("res://assets/text/raids/")
 	var raid_file_full = raid_files.get_files()
-	print(raid_file_full)
 	for i in raid_file_full:
 		if i.ends_with(".txt"):
 			list_files.append(i)
 	return list_files
 func _raid_files_divide():
 	_raid_files_check()
-	return
 	for i in list_files:
 		var full_file = raid_path % i
 		raid_files_complete.append(full_file)
@@ -56,8 +56,17 @@ func _raid_files_divide():
 		individual_raid_files = FileAccess.open(i, FileAccess.READ)
 		var individual_raid_file_content = individual_raid_files.get_as_text()
 		individual_raid_files.close()
-		individual_raid_enemy_undivided = individual_raid_file_content.split("\n")
-		stored_individual_raid_enemy_undivided.append(individual_raid_enemy_undivided)
+		individual_raid_enemy_divide = individual_raid_file_content.split("\n")
+		individual_raid_enemy_divide.erase("")
+		individual_raid_divide_packed.append(individual_raid_enemy_divide)
+	for l in individual_raid_divide_packed.size():
+		for i in individual_raid_divide_packed[l]:
+			if i.contains(","):
+				var enemy_info = i.split(",")
+				raid_info.append(enemy_info)
+			elif i == "_stop":
+				raid_info.append(i)
+	print(raid_info)
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("4"):
 		_raid_files_divide()
