@@ -20,6 +20,10 @@ var characters: Array[Node2D]
 @onready var list_files: Array[String]
 @onready var raid_path: String = "res://assets/text/raids/%s"
 @onready var raid_files_complete: Array[String]
+@onready var individual_raid_files: FileAccess
+@onready var individual_raid_enemy_undivided: Array[String]
+@onready var stored_individual_raid_enemy_undivided: Array[Array]
+@onready var individual_raid_enemy_divided: Array[Array]
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -36,19 +40,27 @@ func alive_check(alive):
 	return alive == true
 func _raid_files_check():
 	raid_files = DirAccess.open("res://assets/text/raids/")
-	while true:
-		files = raid_files.get_next()
-		if files == "":
-			break
-		elif files.ends_with(".txt"):
-			list_files.append(files)
+	var raid_file_full = raid_files.get_files()
+	print(raid_file_full)
+	for i in raid_file_full:
+		if i.ends_with(".txt"):
+			list_files.append(i)
 	return list_files
 func _raid_files_divide():
 	_raid_files_check()
+	return
 	for i in list_files:
 		var full_file = raid_path % i
 		raid_files_complete.append(full_file)
+	for i in raid_files_complete:
+		individual_raid_files = FileAccess.open(i, FileAccess.READ)
+		var individual_raid_file_content = individual_raid_files.get_as_text()
+		individual_raid_files.close()
+		individual_raid_enemy_undivided = individual_raid_file_content.split("\n")
+		stored_individual_raid_enemy_undivided.append(individual_raid_enemy_undivided)
 func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("4"):
+		_raid_files_divide()
 	if raid:
 		if raid_enemies.all(alive_check) and raid:
 			raid_end()
