@@ -1,7 +1,7 @@
 class_name enemy_parent_base extends object_base
 @onready var possessed:bool = false
 @export var child: Node2D
-@export var individual: float
+@export var individual: int
 func _erase():
 	if child:
 		child.queue_free()

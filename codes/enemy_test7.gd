@@ -59,10 +59,8 @@ func _physics_process(delta: float) -> void:
 	if START:
 		match stats.individual:
 			1:
-				print("placed")
 				$Enemy7Laser._placement(0, 0, 0, -200)
 			2:
-				rotation_degrees = 180
 				$Enemy7Laser._placement(0, 0, 0, -200)
 				charge_type = "always"
 			3:
@@ -72,7 +70,6 @@ func _physics_process(delta: float) -> void:
 				$Enemy7Laser._placement(0, 0, 0, -120)
 				charge_type = "always"
 			5:
-				rotation_degrees = 90
 				$Enemy7Laser._placement(0, 0, 0, -400)
 				charge_type = "always"
 		START = false

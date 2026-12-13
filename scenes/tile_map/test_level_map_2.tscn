@@ -299,26 +299,29 @@ physics_quadrant_size = 1
 
 [node name="EnemyTest1" parent="." unique_id=2001351235 instance=ExtResource("11_mrbf5")]
 position = Vector2(-216, 24)
-individual = 3.0
+individual = 3
 
 [node name="EnemyTest7 - 1" parent="." unique_id=1013304387 instance=ExtResource("12_g4b18")]
 position = Vector2(-264, -72)
-individual = 2.0
+rotation = 3.1415927
+individual = 2
 
 [node name="EnemyTest7 - 2" parent="." unique_id=839932962 instance=ExtResource("12_g4b18")]
 position = Vector2(-800, -24)
-individual = 3.0
+individual = 3
 
 [node name="EnemyTest7 - 3" parent="." unique_id=1678279761 instance=ExtResource("12_g4b18")]
 position = Vector2(-816, -24)
-individual = 4.0
+individual = 4
 
 [node name="EnemyTest7 - 4" parent="." unique_id=33036797 instance=ExtResource("12_g4b18")]
 position = Vector2(488, -104)
-individual = 5.0
+rotation = 1.5707964
+individual = 5
 
 [node name="EnemyTest5" parent="." unique_id=1912250218 instance=ExtResource("13_tgqvl")]
 position = Vector2(-1047, 77)
+individual = 3
 
 [node name="HiddenStuff" parent="." unique_id=1033381685 instance=ExtResource("14_6hped")]
 position = Vector2(-1208, -72)
