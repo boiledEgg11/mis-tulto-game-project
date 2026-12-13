@@ -15,6 +15,11 @@ var characters: Array[Node2D]
 @onready var current_raid_area: Node2D
 @onready var saved_character: Node2D
 @onready var raid_info: Array[Array]
+@onready var raid_files: DirAccess
+@onready var files: String
+@onready var list_files: Array[String]
+@onready var raid_path: String = "res://assets/text/raids/%s"
+@onready var raid_files_complete: Array[String]
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -29,6 +34,20 @@ func raid_end():
 		current_raid_area.call_deferred("_raid_end")
 func alive_check(alive):
 	return alive == true
+func _raid_files_check():
+	raid_files = DirAccess.open("res://assets/text/raids/")
+	while true:
+		files = raid_files.get_next()
+		if files == "":
+			break
+		elif files.ends_with(".txt"):
+			list_files.append(files)
+	return list_files
+func _raid_files_divide():
+	_raid_files_check()
+	for i in list_files:
+		var full_file = raid_path % i
+		raid_files_complete.append(full_file)
 func _process(delta: float) -> void:
 	if raid:
 		if raid_enemies.all(alive_check) and raid:
