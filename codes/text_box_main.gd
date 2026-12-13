@@ -1,7 +1,7 @@
 extends Control
 @onready var textbox_visible = false
 @onready var current_text = 0
-@onready var text_file = FileAccess.open("res://assets/text/test_text.txt", FileAccess.READ)
+@onready var text_file = FileAccess.open("res://assets/text/texts/test_text.txt", FileAccess.READ)
 @onready var text_line
 @onready var line_is_special = false
 @onready var max_line_length = 0

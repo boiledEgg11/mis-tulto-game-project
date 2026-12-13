@@ -144,7 +144,6 @@ func _possess_stop() -> void:
 	$EnemyArea.add_to_group("damage")
 	Autoloads.PLAYER_POSSESS_STOP = false
 	possess_health = 1
-
 	health = 1
 	$Sprite2D.visible = true
 	INVINCIBLE = true
@@ -176,21 +175,35 @@ func _process(_delta: float) -> void:
 		queue_free()
 	if possess_health == 0:
 		_possess_start()
-func _possess_start():
-	$EnemyArea.remove_from_group("damage")
-	CHARGE_LOW = false
-	CHARGE_LOCK = false
-	$Enemy7Laser.attacking = false
-	CHARGE = 0
-	parent.call_deferred("_possessed")
-	Autoloads.POSSESS_ENEMY = self
-	Autoloads.POSSESS_AMOUNT += 1
-	Autoloads.player.stats = stats
-	possess_health = -1
-	Autoloads.PLAYER_POSSESSING = true
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		direction *= -1
 func _stun_start(time):
 	stunned = true
 	stun_time = time
+func _possess_end(sprite):
+	$Enemy7Laser.call("_attack_enabled")
+	super(sprite)
+	CHARGE_LOW = false
+	CHARGE_LOCK = false
+	$Enemy7Laser.attacking = false
+	CHARGE = 0
+func _possess_start():
+	$Enemy7Laser.call("_attack_disabled")
+	$EnemyArea.remove_from_group("damage")
+	CHARGE_LOW = false
+	CHARGE_LOCK = false
+	$Enemy7Laser.attacking = false
+	CHARGE = 0
+	state = "possessed"
+	parent.call_deferred("_possessed")
+	Autoloads.POSSESS_AMOUNT += 1
+	POSSESSED = true
+	Autoloads.player.stats = stats
+	Autoloads.POSSESS_ENEMY = self
+	possess_health = -1
+	Autoloads.PLAYER_POSSESSING = true
+	Autoloads.player.global_position = global_position
+	Autoloads.player.velocity = Vector2(0, 0)
+	position = Vector2(0, 0)
+	velocity = Vector2(0, 0)

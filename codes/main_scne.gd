@@ -47,7 +47,6 @@ func _enemy_read(file):
 	_force_erase()
 	call_deferred("_load_data", file)
 func _erase_finish():
-	$ObjectPlacement.call_deferred("_read_data", false, null)
 	call_deferred("_variable_set")
 	call_deferred("_load", load_file)
 func _reset(file):
@@ -103,35 +102,35 @@ func _variable_set():
 func _load(file):
 	Autoloads._load_game(file)
 	match Autoloads.location:
-		"test_2":
+		"test_1":
 			Player._change_map("test_level_map_1", -1)
 			Player.position = Vector2i(360, -8)
 			designated_position_player = Vector2(360, -8)
-		"test_3":
+		"test_2":
 			Player._change_map("test_level_map_1", -1)
 			Player.position = Vector2i(1048, -56)
 			designated_position_player = Vector2(1048, -56)
-		"test_4":
+		"test_3":
 			Player._change_map("test_level_map_2", -1)
 			Player.position = Vector2i(-24, 24)
 			designated_position_player = Vector2(-24, 24)
-		"test_5":
+		"test_4":
 			Player._change_map("test_level_map_2", -1)
 			Player.position = Vector2i(-1050, 24)
 			designated_position_player = Vector2(-1050, 24)
-		"test_6":
+		"test_5":
 			Player._change_map("test_level_map_3", -1)
 			Player.position = Vector2(-8, 24)
 			designated_position_player = Vector2(-8, 24)
-		"test_7":
+		"test_6":
 			Player._change_map("test_level_map_4", -1)
 			Player.position = Vector2(0, -24)
 			designated_position_player = Vector2(0, -24)
-		"test_8":
+		"test_7":
 			Player._change_map("test_level_map_4", -1)
 			Player.position = Vector2(-864, -40)
 			designated_position_player = Vector2(-864, -40)
-		"test_9":
+		"test_8":
 			Player._change_map("test_level_map_5", -1)
 			Player.position = Vector2(24, 8)
 			designated_position_player = Vector2(24, 8)

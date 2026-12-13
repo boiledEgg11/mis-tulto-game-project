@@ -38,3 +38,7 @@ func _attack():
 func _attack_stop():
 	attacking = false
 	target_position = Vector2i(0, 0)
+func _attack_enabled():
+	$Line2D/Area2D.add_to_group("damage")
+func _attack_disabled():
+	$Line2D/Area2D.remove_from_group("damage")

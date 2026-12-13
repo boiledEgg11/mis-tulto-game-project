@@ -14,6 +14,7 @@ var characters: Array[Node2D]
 @onready var raid_target: Array[Node2D]
 @onready var current_raid_area: Node2D
 @onready var saved_character: Node2D
+@onready var raid_info: Array[Array]
 func _type_set(type: int, id: Node):
 	characters.append(id)
 func _ready() -> void:
@@ -22,7 +23,6 @@ func _raid_area(area):
 	current_raid_area = area
 func raid_end():
 	raid = false
-	print("win!")
 	raid_enemy.clear()
 	raid_enemies.clear()
 	if current_raid_area != null:
@@ -44,18 +44,6 @@ func _process(delta: float) -> void:
 func _read_data(start, level):
 	return
 	loaded = true
-	var enemy_file = FileAccess.open("res://assets/text/enemy_placement.txt", FileAccess.READ)
-	var enemy_ids = FileAccess.open("res://assets/text/character_ids.txt", FileAccess.READ)
-	var enemy_species = FileAccess.open("res://assets/text/enemy_type.txt", FileAccess.READ)
-	var enemy_placement = enemy_file.get_as_text()
-	var enemy_id = enemy_ids.get_as_text()
-	var enemy_specie = enemy_species.get_as_text()
-	enemy_ids.close()
-	enemy_file.close()
-	enemy_species.close()
-	enemies_id = enemy_id.split("\n")
-	enemies = enemy_placement.split("\n")
-	enemy_types = enemy_specie.split("\n")
 	characters.resize(enemies.size())
 	if start:
 		_set_enemy(level)
@@ -144,6 +132,7 @@ func _normal_erase():
 				characters[i].call_deferred("_erase")
 			else:
 				if not characters[i].call("_get_possess"):
+					print(characters[i].name)
 					characters[i].call_deferred("_erase")
 				else:
 					saved_character = characters[i]
