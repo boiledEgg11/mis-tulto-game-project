@@ -1,4 +1,4 @@
-extends object_base
+class_name enemy_parent_base extends object_base
 @onready var possessed:bool = false
 @export var child: Node2D
 @export var individual: float

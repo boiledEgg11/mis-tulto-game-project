@@ -16,6 +16,7 @@ class_name slimy_big extends enemy_mini_boss
 @onready var no_stomp: bool = false
 @onready var knockback: int = 0
 @onready var possess_time: float = 0
+@onready var projectiles: Array[Node2D]
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -168,19 +169,23 @@ func _huge_stomp(speed):
 	var attack_2:Node2D = preload("res://scenes/projectile/enemy9_stomp_strong.tscn").instantiate()
 	Autoloads.center.add_child(attack_1)
 	Autoloads.center.add_child(attack_2)
+	projectiles.append(attack_1)
+	projectiles.append(attack_2)
 	attack_1.global_position = global_position + Vector2(0, 6)
 	attack_2.global_position = global_position + Vector2(0, 6)
-	attack_1.call_deferred("_summon", -1, possess_health, speed)
-	attack_2.call_deferred("_summon", 1, possess_health, speed)
+	attack_1.call_deferred("_summon", -1, possess_health, speed, self, projectiles.find(attack_1))
+	attack_2.call_deferred("_summon", 1, possess_health, speed, self, projectiles.find(attack_2))
 func _stomp_attack(speed):
 	var attack_1: Node2D = preload("res://scenes/projectile/enemy9_stomp.tscn").instantiate()
 	var attack_2:Node2D = preload("res://scenes/projectile/enemy9_stomp.tscn").instantiate()
 	Autoloads.center.add_child(attack_1)
 	Autoloads.center.add_child(attack_2)
+	projectiles.append(attack_1)
+	projectiles.append(attack_2)
 	attack_1.global_position = global_position + Vector2(0, 6)
 	attack_2.global_position = global_position + Vector2(0, 6)
-	attack_1.call_deferred("_summon", -1, possess_health, speed)
-	attack_2.call_deferred("_summon", 1, possess_health, speed)
+	attack_1.call_deferred("_summon", -1, possess_health, speed, self, projectiles.find(attack_1))
+	attack_2.call_deferred("_summon", 1, possess_health, speed, self, projectiles.find(attack_2))
 func _stomp_stop():
 	no_stomp = true
 func _stomp_start():
