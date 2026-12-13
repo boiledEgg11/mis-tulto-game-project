@@ -498,8 +498,7 @@ func _physics_process(delta: float) -> void:
 						camera.call("_camera_position", Autoloads.CAMERA_LOCATION.x, Autoloads.CAMERA_LOCATION.y, true)
 					else:
 						camera.call("_camera_position", position.x, position.y, false)
-				velocity.x = 0
-				velocity.y = 0
+				velocity = Vector2(0, 0)
 				global_position = Autoloads.POSSESS_ENEMY.global_position
 				global_rotation = Autoloads.POSSESS_ENEMY.global_rotation
 				if Input.is_action_pressed("shift"):

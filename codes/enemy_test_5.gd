@@ -78,6 +78,7 @@ func _physics_process(_delta: float) -> void:
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 	if possess_health == -1:
+		print(velocity)
 		velocity = Vector2(0, 0)
 		START = false
 		if stats.individual == 1:
@@ -107,3 +108,16 @@ func _process(_delta: float) -> void:
 func _possess_end(sprite):
 	super(sprite)
 	Autoloads.tile_move[stats.individual - 1] = 0
+func _possess_start():
+	state = "possessed"
+	parent.call_deferred("_possessed")
+	Autoloads.POSSESS_AMOUNT += 1
+	POSSESSED = true
+	Autoloads.player.stats = stats
+	Autoloads.POSSESS_ENEMY = self
+	possess_health = -1
+	Autoloads.PLAYER_POSSESSING = true
+	Autoloads.player.global_position = global_position
+	Autoloads.player.velocity = Vector2(0, 0)
+	position = Vector2(0, 0)
+	velocity = Vector2(0, 0)
