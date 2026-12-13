@@ -62,6 +62,7 @@ func _raid_files_divide():
 		individual_raid_enemy_divide.erase("")
 		individual_raid_divide_packed.append(individual_raid_enemy_divide)
 	for l in individual_raid_divide_packed.size():
+		raid_info.clear()
 		for i in individual_raid_divide_packed[l]:
 			if i.contains(","):
 				var enemy_info = i.split(",")
@@ -69,7 +70,6 @@ func _raid_files_divide():
 			elif i == "_stop":
 				raid_info.append(i)
 		per_level_enemy_info.append(raid_info)
-		raid_info.clear()
 	print(per_level_enemy_info)
 	list_files.clear()
 	raid_files_complete.clear()
@@ -89,6 +89,7 @@ func _process(delta: float) -> void:
 			else:
 				raid_enemies[i] = true
 func _read_data(start, level):
+	_raid_files_divide()
 	return
 	loaded = true
 	characters.resize(enemies.size())
