@@ -518,15 +518,16 @@ func _physics_process(delta: float) -> void:
 					Autoloads.spin_moving = false
 			"WhistleDasher":
 				if DASH_LOCK:
+					velocity = Vector2(0, 0)
 					CHARGE += 0.1
-					if CHARGE > 0.6:
+					if CHARGE > 2:
 						CHARGE = 0
-						velocity = TARGET_POS.normalized()
+						velocity = TARGET_POS.normalized() * 250
 						MOVE_LOCK = true
 						DASH_LOCK = false
 				if MOVE_LOCK:
 					CHARGE += 0.1
-					if CHARGE > 2:
+					if CHARGE > 4:
 						CHARGE = 0
 						velocity = Vector2(0, 0)
 						MOVE_LOCK = false
@@ -545,12 +546,12 @@ func _physics_process(delta: float) -> void:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 						direction = 0
 					if ($groundchecker.is_colliding() or is_on_floor()) and Input.is_action_pressed("up"):
-						_jump(0.25)
+						_jump(0.5)
 					if not is_on_floor():
 						if Input.is_action_pressed("down"):
 							_jump(-1)
 						if not $groundchecker.is_colliding():
-							_gravity(1, delta)
+							_gravity(0.5, delta)
 						else:
 							velocity.y = move_toward(velocity.y, 0, 30)
 			"Pyrofighto":

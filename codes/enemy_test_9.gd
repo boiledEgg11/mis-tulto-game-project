@@ -64,7 +64,7 @@ func _ready() -> void:
 	stats.merge(added_entry)
 	$EnemyArea/CollisionShape2D.disabled = false
 func _defeat(area, sprite, stun_sprite_path: String, knockback):
-	defeat_time = 12
+	defeat_time = 24
 	super(area, sprite, stun_sprite_path, knockback)
 func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("5"):
@@ -142,6 +142,35 @@ func _physics_process(delta: float) -> void:
 func _on_left_collision_check_body_entered(_body: Node2D) -> void:
 	if $LeftCollisionCheck.area_entered:
 			direction *= -1
+func _damage_calculation(amount: float, type: String, hitstop: float, knockback_present: bool, knockback: Vector2, area: Node2D):
+	if area.global_position > global_position:
+		knockback_direction = -1
+	else:
+		knockback_direction = 1
+	if not INVINCIBLE:
+		if not (hitstopped or knockback_present):
+			previous_velocity = velocity
+		else:
+			previous_velocity = knockback
+		velocity = Vector2(0, 0)
+		hitstop_time += hitstop
+		hitstopped = true
+		match type:
+			"normal":
+				queued_damage += amount
+			"possess":
+				if possessable:
+					queued_possess_damage += amount
+				else:
+					queued_damage += amount
+		if Autoloads.tracked_health == self:
+			Autoloads.enemy_health_bar.call_deferred("_per_health_offset", 81 / max_health)
+			Autoloads.enemy_health_bar.call_deferred("_queued_damage", queued_damage)
+		if queued_damage >= health:
+			defeat_state = defeat.QUEUED
+		INVINCIBLE_COUNTER = 2
+		INVINCIBLE_COUNT = true
+		INVINCIBLE = true
 func _on_enemy_area_area_entered(area:Node2D) -> void:
 	_damage_management(area, 0.8, 1)
 func _process(_delta: float) -> void:
@@ -149,7 +178,9 @@ func _process(_delta: float) -> void:
 		health = 0
 	_process_full($Sprite2D, sprite_stun, $LeftCollisionCheck, 12)
 func _possess_end(sprite):
-	defeat_time = 12
+	defeat_time = 24
+	possess_health = 0.5
+	possessable = true
 	super(sprite)
 func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 	if body.is_in_group("tile"):
