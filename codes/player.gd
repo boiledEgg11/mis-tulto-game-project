@@ -90,16 +90,25 @@ extends CharacterBody2D
 @onready var hurt_animation: bool = false
 @onready var hurt_time: float = 0
 @onready var timer_temporary_invincibility: float = 0
+enum directions {
+	UP,
+	DOWN,
+	LEFT,
+	RIGHT
+}
 @onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
 func _gravity(multiplier: float, value: float):
-	velocity += get_gravity() * value * multiplier
+	if velocity.y <= get_gravity().y * value * multiplier * 15:
+		velocity += get_gravity() * value * multiplier
+	else:
+		velocity.y = get_gravity().y * value * multiplier * 15
 func _movement(value: float, facing: int, air: bool):
 	if KNOCKBACK_DURATION <= 0:
 		if air:
-			velocity.x = facing  * stats.air_speed * value
+			velocity.x = move_toward(velocity.x, facing * stats.air_speed * value, abs(facing * stats.air_speed * value / 10))
 		else:
-			velocity.x = facing * stats.speed * value
+			velocity.x = move_toward(velocity.x, facing * stats.speed * value, abs(facing * stats.speed * value / 5))
 func _jump(value: float):
 	velocity.y = stats.jump * value
 func _facing(facing: int):
@@ -234,9 +243,6 @@ func _physics_process(delta: float) -> void:
 			INVINCIBLE = false
 			invincible_count = false
 			invincible_timer = 0
-	if Input.is_action_just_pressed("7"):
-		print(Autoloads.POSSESS_AMOUNT)
-		print(POSSESS_END)
 	if not fixed_camera:
 		camera.call("_camera_position", position.x, position.y, false)
 	if INVINCIBLE_HOLD:
