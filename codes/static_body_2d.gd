@@ -105,6 +105,9 @@ func _set_enemy(level):
 		"raid_2":
 			raid = true
 			file_start_point = 1
+		"raid_3":
+			raid = true
+			file_start_point = 2
 		_: 
 			return
 	for i in per_level_enemy_info[file_start_point].size():
@@ -142,8 +145,8 @@ func _set_enemy(level):
 		owner.add_child.call_deferred(next_enemy)
 		match next_character_type:
 			"enemy":
-				print("placed enemies")
-				next_enemy.call("_individual_set", int(per_level_enemy_info[file_start_point][i][1]))
+				print(int(per_level_enemy_info[file_start_point][i][1]))
+				next_enemy.call_deferred("_individual_set", int(per_level_enemy_info[file_start_point][i][1]))
 			"save":
 				print("placed saves")
 				next_enemy.call("_placement", per_level_enemy_info[file_start_point][i][0])
@@ -154,9 +157,10 @@ func _set_enemy(level):
 			match level:
 				"raid_1":
 					next_enemy.global_position = Vector2(-1160, -56)
-					next_enemy.global_position = Vector2(0, 0)
 				"raid_2":
 					next_enemy.global_position = Vector2(416, 0)
+				"raid_3":
+					next_enemy.global_position = Vector2(-1160, -56)
 			raid_enemy.append(next_enemy)
 			raid_enemies.resize(raid_enemy.size())
 			for m in raid_enemy:

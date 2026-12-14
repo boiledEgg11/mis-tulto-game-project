@@ -305,6 +305,11 @@ func _raid(map, area):
 		"test_map_4":
 			print("attack!")
 			await get_tree().create_timer(0.5).timeout
+			$ObjectPlacement._set_enemy("raid_3")
+			$ObjectPlacement._raid_area(area)
+		"test_map_4_2":
+			print("attack!")
+			await get_tree().create_timer(0.5).timeout
 			$ObjectPlacement._set_enemy("raid_1")
 			$ObjectPlacement._raid_area(area)
 		"test_map_5":

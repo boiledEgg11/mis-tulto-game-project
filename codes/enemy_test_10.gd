@@ -29,6 +29,7 @@ class_name big_shooter extends enemy_boss
 @onready var attack_count: int = 0
 @onready var sprite_timer: float = 0
 @onready var sprite_change_counter: float = 0
+@onready var projectiles: Array[Node2D]
 @export var default_stats: Dictionary = {
 	"speed": 60,
 	"jump": -250,
@@ -160,6 +161,7 @@ func _movement_logic(delta):
 				if direction < 0:
 						easy_projectile.call_deferred("_start", global_position, Vector2(-abs(target_position.x), target_position.y))
 				projectile_cooldown = 0
+				projectiles.append(easy_projectile)
 			if charge > 15:
 				charge = 0
 				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_big_shoot.png")
@@ -205,7 +207,6 @@ func _physics_process(delta: float) -> void:
 	if possess_health > 0:
 		if hitstopped:
 			_hit_lag_management()
-
 		if not hitstopped:
 			if $RayCast2D.is_colliding():
 				if stage == "move":
@@ -293,7 +294,6 @@ func _physics_process(delta: float) -> void:
 						scale = Vector2(0.5, 0.5)
 						z_index = -2
 				"defeat_background":
-					print(global_position)
 					if global_position.y > -58:
 						velocity.y = move_toward(velocity.y, 0, 30)
 					sprite_timer += 0.1
@@ -329,10 +329,11 @@ func _physics_process(delta: float) -> void:
 							parent.call_deferred("_erase")
 						else:
 							queue_free()
-		if not (returning or move_lock or in_background or background_return or hitstopped):
+		if not (returning or move_lock or in_background or background_return or hitstopped) and defeat_state != defeat.DEFEATED:
 			POSSESSED = false
 			if not (move_lock or defeated):
 				_movement_logic(delta)
+			print("enabled")
 			$EnemyArea/CollisionShape2D.disabled = false
 			$Sprite2D.visible = true
 	if possess_health == -1:
@@ -357,6 +358,7 @@ func _on_ground_existing_checker_body_entered(body: Node2D) -> void:
 		pass
 func _projectile_summon():
 	var projectile = preload("res://scenes/projectile/enemy10_projectile.tscn").instantiate()
+	projectiles.append(projectile)
 	owner.add_child.call_deferred(projectile)
 	projectile.call_deferred("_summoned", Vector2(0.1, 0.1), Vector2(random_value.randf_range(0.2, 0.5), random_value.randf_range(0.2, 0.5)), random_value.randf_range(0.75, 1.5), Vector2(random_value.randf_range(-144, 144), random_value.randf_range(-81, 81)), self)
 func _stun_start(time):
@@ -384,4 +386,5 @@ func _hit_lag_end():
 		Autoloads.enemy_health_bar.call_deferred("_queued_damage", 0)
 func _defeat(area, sprite, stun_sprite_path: String, knockback):
 	$EnemyTestCollision.disabled = true
+	$EnemyArea/CollisionShape2D.disabled = true
 	super(area, $Sprite2D, "res://assets/placeholders/placeholder_enemy_big_shoot_targetting.png", 0)

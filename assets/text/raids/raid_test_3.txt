@@ -1,0 +1,4 @@
+enemy_1,0
+enemy_2,0
+enemy_8,0
+_stop

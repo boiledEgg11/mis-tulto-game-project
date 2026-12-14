@@ -2,6 +2,7 @@ class_name enemy_parent_base extends object_base
 @onready var possessed:bool = false
 @export var child: Node2D
 @export var individual: int
+@export var natural_spawn: bool = true
 func _erase():
 	if child:
 		child.queue_free()
@@ -29,11 +30,14 @@ func _possessed():
 func _possess_end():
 	possessed = false
 func _individual_set(individual_set):
+	child.stats.individual = individual_set
+	child.START = true
+func _summon_individual_set(individual_set):
 	child.stats.individual = individual
 	child.START = true
 func _ready() -> void:
 	Autoloads.center.call_deferred("_type_set", node_type, self)
-	_individual_set(individual)
+	_summon_individual_set(individual)
 func _get_possess():
 	if is_instance_valid(child):
 		return child.call("_get_possess")

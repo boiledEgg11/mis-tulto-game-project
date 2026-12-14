@@ -988,6 +988,10 @@ func _raid(map, area):
 			fixed_camera = true
 			camera.call_deferred("_camera_position", -1064.0, -87, false)
 			parent.call_deferred("_raid", "test_map_4", area)
+		"test_level_4_2":
+			fixed_camera = true
+			camera.call_deferred("_camera_position", -1064.0, -87, false)
+			parent.call_deferred("_raid", "test_map_4_2", area)
 		"test_level_5":
 			fixed_camera = true
 			camera.call_deferred("_camera_position", 312.0, -28, false)
