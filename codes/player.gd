@@ -91,6 +91,7 @@ extends CharacterBody2D
 @onready var hurt_time: float = 0
 @onready var falling: bool = false
 @onready var moving: bool = false
+@onready var currently_played_animation: String
 @onready var timer_temporary_invincibility: float = 0
 enum dash_direction {
 	NON_DASH,
@@ -1087,9 +1088,8 @@ func _animation_change():
 			current_animation = "dash"
 			$AnimatedSprite2D.play("dash")
 		"move":
-			if not current_animation == "fall":
-				current_animation = "move"
-				$AnimatedSprite2D.play("move")
+			current_animation = "move"
+			$AnimatedSprite2D.play("move")
 		"crouch":
 			current_animation = "crouch"
 			$AnimatedSprite2D.play("crouch")
@@ -1109,7 +1109,8 @@ func _animation_change():
 			current_animation = "dash_diagonal"
 			$AnimatedSprite2D.play("dash_diagonal")
 func _animation_fix():
-	match next_animation:
+	currently_played_animation = $AnimatedSprite2D.animation
+	match currently_played_animation:
 		"dash_vertical":
 			if not dashing:
 				next_animation = "idle"
@@ -1126,7 +1127,7 @@ func _animation_fix():
 			if not direction:
 				next_animation = "idle"
 		"fall":
-			if is_on_floor():
+			if not falling:
 				next_animation = "idle"
 	_fix_to_animation()
 func _fix_to_animation():
