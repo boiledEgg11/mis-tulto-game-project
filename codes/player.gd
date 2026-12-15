@@ -9,8 +9,8 @@ extends CharacterBody2D
 @export var parent: Node2D
 @export var DASH_MOVE = false
 @export var POSSESS_END = false
-@export var current_animation: String
-@onready var next_animation: String
+@export var current_animation: int
+@onready var next_animation: int
 @export var CROUCH_BLOCK = false
 @export var INVINCIBLE = false
 @onready var KNOCKBACK_DURATION: float = 0
@@ -104,6 +104,16 @@ enum dash_direction {
 	DOWN_RIGHT,
 	DOWN_LEFT
 }
+enum animation_enum {
+	IDLE,
+	MOVE,
+	CROUCH,
+	FALL,
+	HURT,
+	DASH_HORIZONTAL,
+	DASH_VERTICAL,
+	DASH_DIAGONAL
+}
 @onready var current_dash_direction: int
 @onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
@@ -120,7 +130,7 @@ func _gravity(multiplier: float, value: float):
 	else:
 		velocity.y = get_gravity().y * value * multiplier * 15
 		falling = true
-		next_animation = "fall"
+		next_animation = animation_enum.FALL
 func _movement(value: float, facing: int, air: bool):
 	moving = true
 	if KNOCKBACK_DURATION <= 0:
@@ -165,7 +175,7 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 		if DAMAGE > 0:
 			hurt_animation = true
 			$AnimatedSprite2D.play("hurt")
-			next_animation = "hurt"
+			next_animation = animation_enum.HURT
 			hurt_time = 2
 			if knockback:
 				previous_velocity = knockback_direction
@@ -182,7 +192,7 @@ func _queued_damage():
 	return queued_damage
 func _death():
 	hurt_animation = false
-	next_animation = "idle"
+	next_animation = animation_enum.HURT
 	CROUCH = false
 	health_bar.call_deferred("_health_value", 10, true)
 	parent.call("_reset", Autoloads.LAST_LOADED)
@@ -319,7 +329,7 @@ func _physics_process(delta: float) -> void:
 		if POSSESS_START:
 			$Player_Shape.position = Vector2(0, 0)
 			$AnimatedSprite2D.play("idle")
-			next_animation = "idle"
+			next_animation = animation_enum.IDLE
 			$Sprite2D.position = Vector2(0, 0)
 			$AnimatedSprite2D.position = Vector2(0, 0)
 			$AnimatedSprite2D.visible = false
@@ -694,14 +704,14 @@ func _physics_process(delta: float) -> void:
 					_gravity(2.5, delta)
 					falling = true
 					if not animation_lock and not hurt_animation:
-						next_animation = "fall"
+						next_animation = animation_enum.FALL
 				else:
 					_gravity(1.5, delta)
 			if is_on_floor():
 				if Input.is_action_pressed("down"):
 					CROUCH = true
 					if not animation_lock and not hurt_animation:
-						next_animation = "crouch"
+						next_animation = animation_enum.CROUCH
 				else:
 					if not CROUCH_BLOCK:
 						CROUCH = false
@@ -710,7 +720,7 @@ func _physics_process(delta: float) -> void:
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
 			if direction:
 				if not CROUCH and not animation_lock and not hurt_animation:
-					next_animation = "move"
+					next_animation = animation_enum.MOVE
 				if current_state == "normal":
 					if is_on_floor():
 						_movement(SPEED_MULTIPLIER, direction, false)
@@ -724,11 +734,11 @@ func _physics_process(delta: float) -> void:
 					if Input.is_action_just_pressed("space"): 
 						_tulto_dash_fixed()
 			if hurt_animation:
-				next_animation = "hurt"
+				next_animation = animation_enum.HURT
 				hurt_time -= 0.1
 				if hurt_time <= 0:
 					hurt_animation = false
-					next_animation = "idle"
+					next_animation = animation_enum.IDLE
 	if not Autoloads.PLAYER_POSSESSING:
 		_management()
 	if hitstopped:
@@ -855,7 +865,7 @@ func _tulto_dash_fixed():
 	if direction and not y_direction:
 		dash_time = 2
 		dashing = true
-		next_animation = "dash"
+		next_animation = animation_enum.DASH_HORIZONTAL
 		velocity = Vector2(stats.speed * 4 * direction, 0)
 		$PossessArea/PossessShape.disabled = false
 	elif y_direction and not direction:
@@ -866,7 +876,7 @@ func _tulto_dash_fixed():
 				current_dash_direction = dash_direction.DOWN
 		dash_time = 2
 		dashing = true
-		next_animation = "dash_vertical"
+		next_animation = animation_enum.DASH_VERTICAL
 		if y_direction < 0:
 			$AnimatedSprite2D.flip_v = true
 		velocity = Vector2(0, stats.speed * 2 * y_direction)
@@ -876,7 +886,7 @@ func _tulto_dash_fixed():
 			$AnimatedSprite2D.flip_v = true
 		dash_time = 1.5
 		dashing = true
-		next_animation = "dash_diagonal"
+		next_animation = animation_enum.DASH_DIAGONAL
 		velocity = Vector2(stats.speed * 2 * direction, stats.speed * 2 * y_direction)
 		$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
@@ -1073,7 +1083,7 @@ func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
 	$PossessArea.set_meta("possess_damage", 1)
-	next_animation = "fall"
+	next_animation = animation_enum.FALL
 	current_state = "load_possess"
 	velocity = Vector2(0, -300)
 	animation_lock = true
@@ -1083,71 +1093,66 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 	if enemy.global_position < global_position:
 		velocity = Vector2(100,-100) * multiplier
 func _animation_change():
+	current_animation = next_animation
 	match next_animation:
-		"dash":
-			current_animation = "dash"
+		animation_enum.DASH_HORIZONTAL:
 			$AnimatedSprite2D.play("dash")
-		"move":
-			current_animation = "move"
+		animation_enum.MOVE:
 			$AnimatedSprite2D.play("move")
-		"crouch":
-			current_animation = "crouch"
+		animation_enum.CROUCH:
 			$AnimatedSprite2D.play("crouch")
-		"fall":
-			current_animation = "fall"
+		animation_enum.FALL:
 			$AnimatedSprite2D.play("fall")
-		"hurt":
-			current_animation = "hurt"
+		animation_enum.HURT:
 			$AnimatedSprite2D.play("hurt")
-		"idle":
-			current_animation = "idle"
+		animation_enum.IDLE:
 			$AnimatedSprite2D.play("idle")
-		"dash_vertical":
-			current_animation = "dash_vertical"
+		animation_enum.DASH_VERTICAL:
 			$AnimatedSprite2D.play("dash_vertical")
-		"dash_diagonal":
-			current_animation = "dash_diagonal"
+		animation_enum.DASH_DIAGONAL:
 			$AnimatedSprite2D.play("dash_diagonal")
 func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
 		"dash_vertical":
 			if not dashing:
-				next_animation = "idle"
+				next_animation = animation_enum.IDLE
 		"dash_diagonal":
 			if not dashing:
-				next_animation = "idle"
+				next_animation = animation_enum.IDLE
 		"dash":
 			if not dashing:
-				next_animation = "idle"
+				next_animation = animation_enum.IDLE
 		"crouch":
 			if not CROUCH:
-				next_animation = "idle"
+				next_animation = animation_enum.IDLE
 		"move":
 			if not direction:
-				next_animation = "idle"
+				next_animation = animation_enum.IDLE
 		"fall":
 			if not falling:
-				next_animation = "idle"
+				next_animation = animation_enum.IDLE
 	_fix_to_animation()
 func _fix_to_animation():
 	if not dashing:
 		if hurt_animation:
-			next_animation = "hurt"
+			next_animation = animation_enum.HURT
 		elif falling:
-			next_animation = "fall"
+			next_animation = animation_enum.FALL
+		elif CROUCH:
+			next_animation = animation_enum.CROUCH
 		elif moving:
-			next_animation = "move"
+			next_animation = animation_enum.MOVE
 		else:
-			next_animation = "idle"
+			next_animation = animation_enum.IDLE
 	else:
 		match generized_dash_direction:
 			generized_dash_direction_list.HORIZONTAL:
-				next_animation = "dash"
+				next_animation = animation_enum.DASH_HORIZONTAL
 			generized_dash_direction_list.VERTICAL:
-				next_animation = "dash_vertical"
+				next_animation = animation_enum.DASH_VERTICAL
 			generized_dash_direction_list.DIAGONAL:
-				next_animation = "dash_diagonal"
+				next_animation = animation_enum.DASH_DIAGONAL
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
 		if not hitstopped:
