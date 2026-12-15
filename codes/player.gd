@@ -1,4 +1,4 @@
-extends CharacterBody2D
+Adextends CharacterBody2D
 @export var DASHING = false
 @export var direction: int = 1
 @export var health: float = 10
@@ -89,6 +89,8 @@ extends CharacterBody2D
 @onready var attacking: float = 0
 @onready var hurt_animation: bool = false
 @onready var hurt_time: float = 0
+@onready var falling: bool = false
+@onready var moving: bool = false
 @onready var timer_temporary_invincibility: float = 0
 enum directions {
 	UP,
@@ -103,12 +105,15 @@ func _gravity(multiplier: float, value: float):
 		velocity += get_gravity() * value * multiplier
 	else:
 		velocity.y = get_gravity().y * value * multiplier * 15
+		falling = true
+		next_animation = "fall"
 func _movement(value: float, facing: int, air: bool):
+	moving = true
 	if KNOCKBACK_DURATION <= 0:
 		if air:
-			velocity.x = move_toward(velocity.x, facing * stats.air_speed * value, abs(facing * stats.air_speed * value / 10))
+			velocity.x = move_toward(velocity.x, facing * stats.air_speed * value, abs(stats.air_speed * value / 10))
 		else:
-			velocity.x = move_toward(velocity.x, facing * stats.speed * value, abs(facing * stats.speed * value / 5))
+			velocity.x = move_toward(velocity.x, facing * stats.speed * value, abs(stats.speed * value / 5))
 func _jump(value: float):
 	velocity.y = stats.jump * value
 func _facing(facing: int):
@@ -287,6 +292,10 @@ func _physics_process(delta: float) -> void:
 	if position.y > 175:
 		parent.call("_reset", Autoloads.LAST_LOADED)
 	move_and_slide()
+	if is_on_floor():
+		falling = false
+	if not direction:
+		moving = false
 	if Autoloads.PLAYER_POSSESSING:
 		current_state = "normal"
 		if stats.ability_display != "None":
@@ -669,6 +678,7 @@ func _physics_process(delta: float) -> void:
 			if not is_on_floor():
 				if Input.is_action_pressed("down"):
 					_gravity(2.5, delta)
+					falling = true
 					if not animation_lock and not hurt_animation:
 						next_animation = "fall"
 				else:
@@ -783,6 +793,7 @@ func _management():
 						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y - 0.5)
 						$DamageCollision/PlayerDamageCollision.position = Vector2(0, 0)
 func _tulto_dash_fixed():
+	falling = false
 	hurt_animation = false
 	hurt_time = 0
 	ability_bar.call_deferred("_ability_value", 0, true)
@@ -1071,14 +1082,34 @@ func _animation_fix():
 			if not hurt_animation:
 				if not dashing:
 					next_animation = "idle"
-				else:
-					if not y_direction:
+				elif not y_direction:
 						next_animation = "dash"
-					else:
-						if not direction:
-							next_animation = "dash_vertical"
-						else:
-							next_animation = "dash_diagonal"
+				elif not direction:
+					next_animation = "dash_vertical"
+				else:
+					next_animation = "dash_diagonal"
+		"fall":
+			if not falling:
+				if not dashing:
+					next_animation = "idle"
+				elif not y_direction:
+						next_animation = "dash"
+				elif not direction:
+					next_animation = "dash_vertical"
+				else:
+					next_animation = "dash_diagonal"
+		"move":
+			if not moving:
+				if not dashing:
+					next_animation = "idle"
+				elif not y_direction:
+						next_animation = "dash"
+				elif not direction:
+					next_animation = "dash_vertical"
+				else:
+					next_animation = "dash_diagonal"
+	if next_animation != "fall" and falling:
+		next_animation = "fall"
 	if next_animation != "hurt" and hurt_animation:
 		next_animation = "hurt"
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
