@@ -1,4 +1,4 @@
-Adextends CharacterBody2D
+extends CharacterBody2D
 @export var DASHING = false
 @export var direction: int = 1
 @export var health: float = 10
@@ -92,12 +92,17 @@ Adextends CharacterBody2D
 @onready var falling: bool = false
 @onready var moving: bool = false
 @onready var timer_temporary_invincibility: float = 0
-enum directions {
+enum dash_direction {
 	UP,
 	DOWN,
 	LEFT,
-	RIGHT
+	RIGHT,
+	UP_RIGHT,
+	UP_LEFT,
+	DOWN_RIGHT,
+	DOWN_LEFT
 }
+@onready var current_dash_direction: int
 @onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
 func _gravity(multiplier: float, value: float):
@@ -794,6 +799,7 @@ func _management():
 						$DamageCollision/PlayerDamageCollision.position = Vector2(0, 0)
 func _tulto_dash_fixed():
 	falling = false
+	moving = false
 	hurt_animation = false
 	hurt_time = 0
 	ability_bar.call_deferred("_ability_value", 0, true)
@@ -805,28 +811,44 @@ func _tulto_dash_fixed():
 	$PossessArea.set_meta("possess_damage", 1)
 	$PossessArea.set_meta("damage", 1)
 	if direction and not y_direction:
+		match direction:
+			1:
+				current_dash_direction = dash_direction.RIGHT
+			-1:
+				current_dash_direction = dash_direction.LEFT
 		dash_time = 2
 		dashing = true
 		next_animation = "dash"
 		velocity = Vector2(stats.speed * 4 * direction, 0)
 		$PossessArea/PossessShape.disabled = false
+	elif y_direction and not direction:
+		match y_direction:
+			1:
+				current_dash_direction = dash_direction.UP
+			-1:
+				current_dash_direction = dash_direction.DOWN
+		dash_time = 2
+		dashing = true
+		next_animation = "dash_vertical"
+		if y_direction < 0:
+			$AnimatedSprite2D.flip_v = true
+		velocity = Vector2(0, stats.speed * 2 * y_direction)
+		$PossessArea/PossessShape.disabled = false
 	else:
-		if y_direction and not direction:
-			dash_time = 2
-			dashing = true
-			next_animation = "dash_vertical"
-			if y_direction < 0:
-				$AnimatedSprite2D.flip_v = true
-			velocity = Vector2(0, stats.speed * 2 * y_direction)
-			$PossessArea/PossessShape.disabled = false
-		else:
-			if y_direction > 0:
-				$AnimatedSprite2D.flip_v = true
-			dash_time = 1.5
-			dashing = true
-			next_animation = "dash_diagonal"
-			velocity = Vector2(stats.speed * 2 * direction, stats.speed * 2 * y_direction)
-			$PossessArea/PossessShape.disabled = false
+		match direction:
+			1:
+				match y_direction:
+					pass
+			-1:
+				match y_direction:
+					pass
+		if y_direction > 0:
+			$AnimatedSprite2D.flip_v = true
+		dash_time = 1.5
+		dashing = true
+		next_animation = "dash_diagonal"
+		velocity = Vector2(stats.speed * 2 * direction, stats.speed * 2 * y_direction)
+		$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
 	if map_changable > 0:
 		map_changable -= 1
