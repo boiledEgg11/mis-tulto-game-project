@@ -93,6 +93,7 @@ extends CharacterBody2D
 @onready var moving: bool = false
 @onready var timer_temporary_invincibility: float = 0
 enum dash_direction {
+	NON_DASH,
 	UP,
 	DOWN,
 	LEFT,
@@ -755,6 +756,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			dash_time -= 0.1
 			if dash_time <= 0 and not hitstopped:
+				current_dash_direction = dash_direction.NON_DASH
 				dashing = false
 				dash_time = 0
 				$PossessArea/PossessShape.disabled = true
@@ -810,12 +812,30 @@ func _tulto_dash_fixed():
 	$PossessArea.set_meta("hitstop_time", 0.3)
 	$PossessArea.set_meta("possess_damage", 1)
 	$PossessArea.set_meta("damage", 1)
+	match direction:
+		0:
+			match y_direction:
+				1:
+					current_dash_direction = dash_direction.UP
+				-1:
+					current_dash_direction = dash_direction.DOWN
+		-1:
+			match y_direction:
+				0:
+					current_dash_direction = dash_direction.RIGHT
+				1:
+					current_dash_direction = dash_direction.UP_RIGHT
+				-1:
+					current_dash_direction = dash_direction.DOWN_RIGHT
+		1:
+			match y_direction:
+				0:
+					current_dash_direction = dash_direction.LEFT
+				1:
+					current_dash_direction = dash_direction.UP_LEFT
+				-1:
+					current_dash_direction = dash_direction.DOWN_LEFT
 	if direction and not y_direction:
-		match direction:
-			1:
-				current_dash_direction = dash_direction.RIGHT
-			-1:
-				current_dash_direction = dash_direction.LEFT
 		dash_time = 2
 		dashing = true
 		next_animation = "dash"
@@ -835,13 +855,6 @@ func _tulto_dash_fixed():
 		velocity = Vector2(0, stats.speed * 2 * y_direction)
 		$PossessArea/PossessShape.disabled = false
 	else:
-		match direction:
-			1:
-				match y_direction:
-					pass
-			-1:
-				match y_direction:
-					pass
 		if y_direction > 0:
 			$AnimatedSprite2D.flip_v = true
 		dash_time = 1.5
@@ -1134,6 +1147,34 @@ func _animation_fix():
 		next_animation = "fall"
 	if next_animation != "hurt" and hurt_animation:
 		next_animation = "hurt"
+func _fix_to_animation():
+	if current_dash_direction == dash_direction.NON_DASH:
+		if hurt_animation:
+			next_animation = "hurt"
+		elif falling:
+			next_animation = "fall"
+		elif moving:
+			next_animation = "move"
+		else:
+			next_animation = "idle"
+	elif dashing:
+		match current_dash_direction:
+			dash_direction.UP:
+				next_animation = "dash_verical"
+			dash_direction.DOWN:
+				next_animation = "dash_verical"
+			dash_direction.LEFT:
+				next_animation = "dash"
+			dash_direction.RIGHT:
+				next_animation = "dash"
+			dash_direction.UP_RIGHT:
+				next_animation = "dash_diagonal"
+			dash_direction.UP_LEFT:
+				next_animation = "dash_diagonal"
+			dash_direction.DOWN_LEFT:
+				next_animation = "dash_diagonal"
+			dash_direction.DOWN_RIGHT:
+				next_animation = "dash_diagonal"
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
 		if not hitstopped:
