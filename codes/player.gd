@@ -162,6 +162,8 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 func _queued_damage():
 	return queued_damage
 func _death():
+	hurt_animation = false
+	next_animation = "idle"
 	CROUCH = false
 	health_bar.call_deferred("_health_value", 10, true)
 	parent.call("_reset", Autoloads.LAST_LOADED)
@@ -292,8 +294,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			ability_bar.call("_ability_label", "")
 		if POSSESS_START:
+			$Player_Shape.position = Vector2(0, 0)
 			$AnimatedSprite2D.play("idle")
 			next_animation = "idle"
+			$Sprite2D.position = Vector2(0, 0)
+			$AnimatedSprite2D.position = Vector2(0, 0)
 			$AnimatedSprite2D.visible = false
 			$Sprite2D.visible = true
 			$Sprite2D.texture = load(stats.sprite)
@@ -876,29 +881,12 @@ func _on_crouch_exit_test_area_body_entered(body) -> void:
 	if body.is_in_group("save"):
 		SAVABLE = true
 		OVERLAPPING_SAVE = body.get_parent()
-		print("can save")
 	if body.is_in_group("treasure"):
-		print("can treasure")
 		treasure_gettable = true
 		treasure = body
 func _goal():
 	text_box.call_deferred("text_open", 4, true)
 	Progressions.progression.map_1_box = true
-func _on_detect_shape_body_entered(body: Node2D) -> void:
-	if HAS_TARGET == 0:
-		INVINCIBLE = true
-		MOVE_LOCK = true
-		ATTACK_COLLISION = true
-		$DetectShape/CollisionShape2D.call_deferred("set_disabled", true)
-		HAS_TARGET = 1
-		velocity = Vector2(0, 0)
-		TARGET_POS = global_position - body.global_position
-		await get_tree().create_timer(0.25).timeout
-		velocity = TARGET_POS.normalized() * -190
-		HAS_TARGET = 2
-		INVINCIBLE = false
-		MOVE_LOCK = false
-		ATTACK_COLLISION = false
 func _charge_blink():
 	while Input.is_action_pressed("space"):
 		await get_tree().create_timer(0.3).timeout
@@ -1004,15 +992,13 @@ func _raid(map, area):
 			camera.call_deferred("_camera_position", 312.0, -28, false)
 			parent.call_deferred("_raid", "test_map_5", area)
 func _end_possess():
-	print("ending possess...")
+	hurt_animation = false
 	rotation = 0
 	INVINCIBLE  = true
 	POSSESS_END = false
-	print("ending...")
 	Autoloads.POSSESS_AMOUNT = 0
 	$Sprite2D.rotation = 0
 	$DamageCollision.rotation = 0
-	print("ending2...")
 	Autoloads.PLAYER_POSSESS_STOP = true
 	Autoloads.PLAYER_POSSESSING = false
 	POSSESS_START = true
