@@ -106,6 +106,13 @@ enum dash_direction {
 @onready var current_dash_direction: int
 @onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
+@onready var generized_dash_direction: int
+enum generized_dash_direction_list {
+	NON_DASH,
+	HORIZONTAL,
+	VERTICAL,
+	DIAGONAL
+}
 func _gravity(multiplier: float, value: float):
 	if velocity.y <= get_gravity().y * value * multiplier * 15:
 		velocity += get_gravity() * value * multiplier
@@ -753,9 +760,12 @@ func _physics_process(delta: float) -> void:
 			DASH_LOCK = false
 			DASH_MOVE = false
 			velocity = Vector2(0, 0)
+			generized_dash_direction = generized_dash_direction_list.NON_DASH
+			current_dash_direction = dash_direction.NON_DASH
 		else:
 			dash_time -= 0.1
 			if dash_time <= 0 and not hitstopped:
+				generized_dash_direction = generized_dash_direction_list.NON_DASH
 				current_dash_direction = dash_direction.NON_DASH
 				dashing = false
 				dash_time = 0
@@ -812,6 +822,11 @@ func _tulto_dash_fixed():
 	$PossessArea.set_meta("hitstop_time", 0.3)
 	$PossessArea.set_meta("possess_damage", 1)
 	$PossessArea.set_meta("damage", 1)
+	if direction:
+		if y_direction:
+			generized_dash_direction = generized_dash_direction_list.DIAGONAL
+		else:
+			generized_dash_direction = generized_dash_direction_list.HORIZONTAL
 	match direction:
 		0:
 			match y_direction:
@@ -819,6 +834,7 @@ func _tulto_dash_fixed():
 					current_dash_direction = dash_direction.UP
 				-1:
 					current_dash_direction = dash_direction.DOWN
+			generized_dash_direction = generized_dash_direction_list.VERTICAL
 		-1:
 			match y_direction:
 				0:
@@ -1112,43 +1128,9 @@ func _animation_fix():
 		"fall":
 			if is_on_floor():
 				next_animation = "idle"
-	match current_animation:
-		"hurt":
-			if not hurt_animation:
-				if not dashing:
-					next_animation = "idle"
-				elif not y_direction:
-						next_animation = "dash"
-				elif not direction:
-					next_animation = "dash_vertical"
-				else:
-					next_animation = "dash_diagonal"
-		"fall":
-			if not falling:
-				if not dashing:
-					next_animation = "idle"
-				elif not y_direction:
-						next_animation = "dash"
-				elif not direction:
-					next_animation = "dash_vertical"
-				else:
-					next_animation = "dash_diagonal"
-		"move":
-			if not moving:
-				if not dashing:
-					next_animation = "idle"
-				elif not y_direction:
-						next_animation = "dash"
-				elif not direction:
-					next_animation = "dash_vertical"
-				else:
-					next_animation = "dash_diagonal"
-	if next_animation != "fall" and falling:
-		next_animation = "fall"
-	if next_animation != "hurt" and hurt_animation:
-		next_animation = "hurt"
+	_fix_to_animation()
 func _fix_to_animation():
-	if current_dash_direction == dash_direction.NON_DASH:
+	if not dashing:
 		if hurt_animation:
 			next_animation = "hurt"
 		elif falling:
@@ -1157,23 +1139,13 @@ func _fix_to_animation():
 			next_animation = "move"
 		else:
 			next_animation = "idle"
-	elif dashing:
-		match current_dash_direction:
-			dash_direction.UP:
-				next_animation = "dash_verical"
-			dash_direction.DOWN:
-				next_animation = "dash_verical"
-			dash_direction.LEFT:
+	else:
+		match generized_dash_direction:
+			generized_dash_direction_list.HORIZONTAL:
 				next_animation = "dash"
-			dash_direction.RIGHT:
-				next_animation = "dash"
-			dash_direction.UP_RIGHT:
-				next_animation = "dash_diagonal"
-			dash_direction.UP_LEFT:
-				next_animation = "dash_diagonal"
-			dash_direction.DOWN_LEFT:
-				next_animation = "dash_diagonal"
-			dash_direction.DOWN_RIGHT:
+			generized_dash_direction_list.VERTICAL:
+				next_animation = "dash_vertical"
+			generized_dash_direction_list.DIAGONAL:
 				next_animation = "dash_diagonal"
 func _on_possess_area_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	if area.is_in_group("player_damagable"):
