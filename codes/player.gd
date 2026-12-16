@@ -126,6 +126,16 @@ enum generized_dash_direction_list {
 	VERTICAL,
 	DIAGONAL
 }
+func _basic_side_movment(base_mult, air_mult):
+	if direction:
+		moving = true
+		if not is_on_floor():
+			_movement(air_mult, direction, true)
+		if is_on_floor():
+			_movement(base_mult, direction, false)
+	if not direction:
+		velocity.x = move_toward(velocity.x, 0, stats.slide)
+		direction = 0
 func _basic_gravity(base_mult: float, fast_mult: float, delta: float):
 	if Input.is_action_pressed("down"):
 		falling = true
@@ -369,14 +379,7 @@ func _movments_possessed(delta):
 					_basic_gravity(1.5, 2.5, delta)
 					if Input.is_action_just_pressed("up"):
 						_call_jump(1)
-				if direction:
-					if not is_on_floor():
-						_movement(1, direction, true)
-					if is_on_floor():
-						_movement(1, direction, false)
-				if not direction:
-					velocity.x = move_toward(velocity.x, 0, stats.slide)
-					direction = 0
+				_basic_side_movment(1, 1)
 			"Crystaline":
 				$Sprite2D.visible = false
 				if is_instance_valid(Autoloads.POSSESS_ENEMY):
@@ -470,14 +473,7 @@ func _movments_possessed(delta):
 						else:
 							if $groundchecker.is_colliding():
 								_jump(0.25)
-					if direction:
-						if is_on_floor():
-							_movement(SPEED_MULTIPLIER, direction, false)
-						if not is_on_floor():
-							_movement(SPEED_MULTIPLIER, direction, true)
-					else:
-						velocity.x = move_toward(velocity.x, 0, stats.slide)
-						direction = 0
+					_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 					if ABILITY_LOCK:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 			"Spinny":
@@ -574,14 +570,7 @@ func _movments_possessed(delta):
 					_facing(direction)
 					if Input.is_action_just_pressed("up"):
 						_call_jump(1)
-					if direction:
-						if is_on_floor():
-							_movement(SPEED_MULTIPLIER, direction, false)
-						if not is_on_floor():
-							_movement(SPEED_MULTIPLIER, direction, true)
-					else:
-						velocity.x = move_toward(velocity.x, 0, stats.slide)
-						direction = 0
+					_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 					if ABILITY_LOCK:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 			_:
@@ -598,14 +587,7 @@ func _movments_possessed(delta):
 				if is_on_floor():
 					if Input.is_action_just_pressed("up"):
 						_call_jump(1)
-				if direction and not Input.is_action_pressed("space"):
-					if is_on_floor():
-						_movement(SPEED_MULTIPLIER, direction, false)
-					if not is_on_floor():
-						_movement(SPEED_MULTIPLIER, direction, true)
-				else:
-					velocity.x = move_toward(velocity.x, 0, stats.slide)
-					direction = 0
+				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
 	if invincible_count:
 		invincible_timer -= 0.1
@@ -714,18 +696,8 @@ func _physics_process(delta: float) -> void:
 			if Input.is_action_just_pressed("up"):
 				_call_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
-			if direction:
-				if not CROUCH and not animation_lock and not hurt_animation:
-					next_animation = animation_enum.MOVE
-				if current_state == "normal":
-					if is_on_floor():
-						_movement(SPEED_MULTIPLIER, direction, false)
-					if not is_on_floor():
-						_movement(SPEED_MULTIPLIER, direction, true)
-			if not direction:
-				velocity.x = move_toward(velocity.x, 0, stats.slide)
-				direction = 0
 			if current_state == "normal":
+				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)	
 				if ability_bar.value == 60 and (abs(direction) + abs(y_direction)) != 0:
 					if Input.is_action_just_pressed("space"): 
 						_tulto_dash_fixed()
