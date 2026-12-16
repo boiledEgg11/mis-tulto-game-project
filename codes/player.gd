@@ -366,10 +366,7 @@ func _movments_possessed(delta):
 					stats.slide = 30
 					stats.damage_multiplier = -1
 				if not is_on_floor():
-					if Input.is_action_pressed("down"):
-						_gravity(2.5, delta)
-					else:
-						_gravity(1.5, delta)
+					_basic_gravity(1.5, 2.5, delta)
 					if Input.is_action_just_pressed("up"):
 						_call_jump(1)
 				if direction:
@@ -407,7 +404,6 @@ func _movments_possessed(delta):
 						attacking = false
 						ATTACK_COLLISION = false
 						INVINCIBLE = false
-				
 				_facing(direction)
 				if not is_on_floor():
 					stats.slide = 0
@@ -416,21 +412,20 @@ func _movments_possessed(delta):
 					stats.slide = 30
 					stats.damage_multiplier = -1
 				if not is_on_floor():
-					if Input.is_action_pressed("down"):
-						_gravity(2.5, delta)
-					else:
-						_gravity(1.5, delta)
+					_basic_gravity(1.5, 2.5, delta)
 				if Input.is_action_just_pressed("up"):
 					if CHARGE > 7:
 						CHARGE = 0
 						_call_jump(1)
-					CHARGE += 1
+				CHARGE += 1
 				if direction:
 					if not is_on_floor():
 						CHARGE = 0
 						_movement(1, direction, true)
-					if CHARGE > 15:
-						_call_jump(1)
+					if was_on_ground:
+						if CHARGE > 15:
+							was_on_ground = false
+							_jump(1)
 					if is_on_floor():
 						velocity.x = 0
 				if not direction:
@@ -444,10 +439,7 @@ func _movments_possessed(delta):
 					stats.slide = 30
 					stats.damage_multiplier = -1
 				if not is_on_floor() and not Input.is_action_pressed("space"):
-					if Input.is_action_pressed("down"):
-						_gravity(1.5, delta)
-					else:
-						_gravity(0.2, delta)
+					_basic_gravity(0.2, 1.5, delta)
 				if $groundchecker.is_colliding():
 					CHARGE = 0
 				if not Input.is_action_pressed("space"):
@@ -564,10 +556,7 @@ func _movments_possessed(delta):
 					stats.slide = 30
 					stats.damage_multiplier = -1
 				if not is_on_floor():
-					if Input.is_action_pressed("down"):
-						_gravity(2.5, delta)
-					else:
-						_gravity(1.5, delta)
+					_basic_gravity(1.5, 2.5, delta)
 				if Input.is_action_just_pressed("space"):
 					_charge_blink()
 				if not Input.is_action_pressed("space"):
@@ -605,10 +594,7 @@ func _movments_possessed(delta):
 					stats.slide = 30
 					stats.damage_multiplier = -1
 				if not is_on_floor():
-					if Input.is_action_pressed("down"):
-						_gravity(2.5, delta)
-					else:
-						_gravity(1.5, delta)
+					_basic_gravity(1.5, 2.5, delta)
 				if is_on_floor():
 					if Input.is_action_just_pressed("up"):
 						_call_jump(1)
@@ -716,13 +702,7 @@ func _physics_process(delta: float) -> void:
 					stats.slide = 15
 					stats.damage_multiplier = -1
 			if not is_on_floor():
-				if Input.is_action_pressed("down"):
-					_gravity(2.5, delta)
-					falling = true
-					if not animation_lock and not hurt_animation:
-						next_animation = animation_enum.FALL
-				else:
-					_gravity(1.5, delta)
+				_basic_gravity(1.5, 2.5, delta)
 			if is_on_floor():
 				if Input.is_action_pressed("down"):
 					CROUCH = true
