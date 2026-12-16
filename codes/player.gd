@@ -126,6 +126,12 @@ enum generized_dash_direction_list {
 	VERTICAL,
 	DIAGONAL
 }
+func _basic_gravity(base_mult: float, fast_mult: float, delta: float):
+	if Input.is_action_pressed("down"):
+		falling = true
+		_gravity(fast_mult, delta)
+	else:
+		_gravity(base_mult, delta)
 func _gravity(multiplier: float, value: float):
 	if velocity.y <= get_gravity().y * value * multiplier * 15:
 		velocity += get_gravity() * value * multiplier
@@ -273,68 +279,7 @@ func _ability_use(ability):
 			ABILITY_LOCK = false
 	if not stats.tag.has("no_recover_usage"):
 		ability_bar.call_deferred("_ability_value", 0, true)
-func _physics_process(delta: float) -> void:
-	if invincible_count:
-		invincible_timer -= 0.1
-		if invincible_timer < 0:
-			INVINCIBLE = false
-			invincible_count = false
-			invincible_timer = 0
-	if not fixed_camera:
-		camera.call("_camera_position", position.x, position.y, false)
-	if INVINCIBLE_HOLD:
-		if is_on_floor():
-			_dash_hold_stop()
-		if not is_on_floor():
-			INVINCIBLE = true
-			DASH_LOCK = true
-			ATTACK_COLLISION = true
-	if KNOCKBACK_DURATION > 0:
-		KNOCKBACK_DURATION -= 0.1
-	if not TEXTURE_LOCK and not Autoloads.PLAYER_POSSESSING:
-		$Sprite2D.visible = false
-		$AnimatedSprite2D.visible = true
-	if ATTACK_COLLISION:
-		$AttackCollision/CollisionShape2D.disabled = false
-	if not ATTACK_COLLISION:
-		$AttackCollision/CollisionShape2D.disabled = true
-	var standing = $GroundExistingChecker.get_overlapping_bodies()
-	for body in standing:
-			if body.is_in_group("tile_move"):
-				if body.is_in_group("moving_tile"):
-					if not body.can_move:
-						position += body.tile_move_value
-				else:
-					position += body.tile_move_value
-	bodies = $ExtraAttack.get_overlapping_bodies()
-	for body in bodies:
-		if not body.is_in_group("tile_breakable"):
-				break
-		Autoloads.tile = body.local_to_map(body.position)
-	if Input.is_action_just_pressed("shift"):
-		if SAVABLE:
-			parent.call("_sprite_change", "BoxContainer", "visible")
-			Autoloads.SAVE_SCREEN = true
-			parent.get_parent().call("_pause")
-			health_bar.call_deferred("_health_value", 10, true)
-		if treasure_gettable:
-			treasure.call_deferred("_found", self)
-	if position.y > 175:
-		parent.call("_reset", Autoloads.LAST_LOADED)
-	move_and_slide()
-	direction = Input.get_axis("left", "right")
-	print(last_ground_time)
-	if is_on_floor():
-		was_on_ground = true
-		last_ground_time = abs(velocity.x / 240)
-		falling = false
-	if was_on_ground and not is_on_floor():
-		last_ground_time -= 0.1
-		if last_ground_time <= 0:
-			was_on_ground = false
-	if not direction:
-		moving = false
-	if Autoloads.PLAYER_POSSESSING:
+func _possess_movements(delta: float):
 		current_state = "normal"
 		if stats.ability_display != "None":
 			ability_bar.call("_ability_label", stats.ability_display)
@@ -361,6 +306,7 @@ func _physics_process(delta: float) -> void:
 			if Input.is_action_just_pressed("space"):
 				if ability_bar.value == 60:
 					_ability_use(stats.ability)
+func _movments_possessed(delta):
 		match stats.species:
 			"BigSlimy":
 				if ABILITY_LOCK:
@@ -384,7 +330,6 @@ func _physics_process(delta: float) -> void:
 						ABILITY_LOCK = true
 				if not DASH_LOCK:
 					y_direction = Input.get_axis("up", "down")
-					
 					_facing(direction)
 					if not is_on_floor():
 						stats.slide = 0
@@ -393,10 +338,7 @@ func _physics_process(delta: float) -> void:
 						stats.slide = 30
 						stats.damage_multiplier = -0.75
 					if not is_on_floor():
-						if Input.is_action_pressed("down"):
-							_gravity(2.5, delta)
-						else:
-							_gravity(1.5, delta)
+						_basic_gravity(1.5, 2.5, delta)
 					if Input.is_action_just_pressed("up"):
 						if CHARGE > 7 and was_on_ground:
 							CHARGE = 0
@@ -428,9 +370,8 @@ func _physics_process(delta: float) -> void:
 						_gravity(2.5, delta)
 					else:
 						_gravity(1.5, delta)
-				if is_on_floor():
 					if Input.is_action_just_pressed("up"):
-						_jump(1)
+						_call_jump(1)
 				if direction:
 					if not is_on_floor():
 						_movement(1, direction, true)
@@ -479,18 +420,18 @@ func _physics_process(delta: float) -> void:
 						_gravity(2.5, delta)
 					else:
 						_gravity(1.5, delta)
-				if is_on_floor():
-					if Input.is_action_just_pressed("up") and CHARGE > 7:
+				if Input.is_action_just_pressed("up"):
+					if CHARGE > 7:
 						CHARGE = 0
-						_jump(1)
+						_call_jump(1)
 					CHARGE += 1
 				if direction:
 					if not is_on_floor():
 						CHARGE = 0
 						_movement(1, direction, true)
+					if CHARGE > 15:
+						_call_jump(1)
 					if is_on_floor():
-						if CHARGE > 15:
-							_jump(1)
 						velocity.x = 0
 				if not direction:
 					velocity.x = move_toward(velocity.x, 0, stats.slide)
@@ -531,7 +472,8 @@ func _physics_process(delta: float) -> void:
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction)
 					if Input.is_action_just_pressed("up") and not Input.is_action_pressed("space"):
-						if is_on_floor():
+						if was_on_ground:
+							was_on_ground = false
 							_jump(0.5)
 						else:
 							if $groundchecker.is_colliding():
@@ -641,9 +583,8 @@ func _physics_process(delta: float) -> void:
 				
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction)
-					if is_on_floor():
-						if Input.is_action_just_pressed("up"):
-							_jump(1)
+					if Input.is_action_just_pressed("up"):
+						_call_jump(1)
 					if direction:
 						if is_on_floor():
 							_movement(SPEED_MULTIPLIER, direction, false)
@@ -670,7 +611,7 @@ func _physics_process(delta: float) -> void:
 						_gravity(1.5, delta)
 				if is_on_floor():
 					if Input.is_action_just_pressed("up"):
-						_jump(1)
+						_call_jump(1)
 				if direction and not Input.is_action_pressed("space"):
 					if is_on_floor():
 						_movement(SPEED_MULTIPLIER, direction, false)
@@ -679,13 +620,75 @@ func _physics_process(delta: float) -> void:
 				else:
 					velocity.x = move_toward(velocity.x, 0, stats.slide)
 					direction = 0
+func _physics_process(delta: float) -> void:
+	if invincible_count:
+		invincible_timer -= 0.1
+		if invincible_timer < 0:
+			INVINCIBLE = false
+			invincible_count = false
+			invincible_timer = 0
+	if not fixed_camera:
+		camera.call("_camera_position", position.x, position.y, false)
+	if INVINCIBLE_HOLD:
+		if is_on_floor():
+			_dash_hold_stop()
+		if not is_on_floor():
+			INVINCIBLE = true
+			DASH_LOCK = true
+			ATTACK_COLLISION = true
+	if KNOCKBACK_DURATION > 0:
+		KNOCKBACK_DURATION -= 0.1
+	if not TEXTURE_LOCK and not Autoloads.PLAYER_POSSESSING:
+		$Sprite2D.visible = false
+		$AnimatedSprite2D.visible = true
+	if ATTACK_COLLISION:
+		$AttackCollision/CollisionShape2D.disabled = false
+	if not ATTACK_COLLISION:
+		$AttackCollision/CollisionShape2D.disabled = true
+	var standing = $GroundExistingChecker.get_overlapping_bodies()
+	for body in standing:
+			if body.is_in_group("tile_move"):
+				if body.is_in_group("moving_tile"):
+					if not body.can_move:
+						position += body.tile_move_value
+				else:
+					position += body.tile_move_value
+	bodies = $ExtraAttack.get_overlapping_bodies()
+	for body in bodies:
+		if not body.is_in_group("tile_breakable"):
+				break
+		Autoloads.tile = body.local_to_map(body.position)
+	if Input.is_action_just_pressed("shift"):
+		if SAVABLE:
+			parent.call("_sprite_change", "BoxContainer", "visible")
+			Autoloads.SAVE_SCREEN = true
+			parent.get_parent().call("_pause")
+			health_bar.call_deferred("_health_value", 10, true)
+		if treasure_gettable:
+			treasure.call_deferred("_found", self)
+	if position.y > 175:
+		parent.call("_reset", Autoloads.LAST_LOADED)
+	move_and_slide()
+	direction = Input.get_axis("left", "right")
+	if is_on_floor():
+		was_on_ground = true
+		last_ground_time = 0.5 + abs(velocity.x / 240)
+		falling = false
+	if was_on_ground and not is_on_floor():
+		last_ground_time -= 0.1
+		if last_ground_time <= 0:
+			was_on_ground = false
+	if not direction:
+		moving = false
+	if Autoloads.PLAYER_POSSESSING:
+		_possess_movements(delta)
+		_movments_possessed(delta)
 		if Input.is_action_just_pressed("ability") or Autoloads.POSSESS_AMOUNT > 1 or POSSESS_END or not is_instance_valid(Autoloads.POSSESS_ENEMY):
 			if stats.species == "spinny":
 				Autoloads.move_amount = false
 				Autoloads.tile_move[stats.individual - 1] = 0
 			animation_lock = false
 			call_deferred("_end_possess")
-			print("possess stopped!")
 	if not Autoloads.PLAYER_POSSESSING:
 		if current_state == "load_possess":
 			if velocity.y >= 0:
@@ -728,10 +731,8 @@ func _physics_process(delta: float) -> void:
 				else:
 					if not CROUCH_BLOCK:
 						CROUCH = false
-			if was_on_ground:
-				if Input.is_action_just_pressed("up"):
-					was_on_ground = false
-					_jump(1)
+			if Input.is_action_just_pressed("up"):
+				_call_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
 			if direction:
 				if not CROUCH and not animation_lock and not hurt_animation:
@@ -1181,3 +1182,7 @@ func _on_attack_collision_area_shape_entered(area_rid: RID, area: Area2D, area_s
 			previous_velocity = velocity
 		hitstop_time = $AttackCollision.get_meta("player_hitstop_time")
 		hitstopped = true
+func _input(event: InputEvent) -> void:
+	return
+	if event.is_action_pressed("up"):
+		_call_jump(1)
