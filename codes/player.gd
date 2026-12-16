@@ -1,6 +1,8 @@
 extends CharacterBody2D
+@onready var was_on_ground: bool = false
+@onready var last_ground_time: float = 0
 @export var DASHING = false
-@export var direction: int = 1
+@export var direction: float = 1
 @export var health: float = 10
 @export var ENEMY_COLLISION = false
 @export var DASH_Y_CHANGE = 0
@@ -316,8 +318,16 @@ func _physics_process(delta: float) -> void:
 	if position.y > 175:
 		parent.call("_reset", Autoloads.LAST_LOADED)
 	move_and_slide()
+	direction = Input.get_axis("left", "right")
+	print(last_ground_time)
 	if is_on_floor():
+		was_on_ground = true
+		last_ground_time = abs(velocity.x / 240)
 		falling = false
+	if was_on_ground and not is_on_floor():
+		last_ground_time -= 0.1
+		if last_ground_time <= 0:
+			was_on_ground = false
 	if not direction:
 		moving = false
 	if Autoloads.PLAYER_POSSESSING:
@@ -370,7 +380,7 @@ func _physics_process(delta: float) -> void:
 						ABILITY_LOCK = true
 				if not DASH_LOCK:
 					y_direction = Input.get_axis("up", "down")
-					direction = Input.get_axis("left", "right")
+					
 					_facing(direction)
 					if not is_on_floor():
 						stats.slide = 0
@@ -401,7 +411,7 @@ func _physics_process(delta: float) -> void:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 						direction = 0
 			"BladeShooter":
-				direction = Input.get_axis("left", "right")
+				
 				_facing(direction)
 				if not is_on_floor():
 					stats.slide = 0
@@ -452,7 +462,7 @@ func _physics_process(delta: float) -> void:
 						attacking = false
 						ATTACK_COLLISION = false
 						INVINCIBLE = false
-				direction = Input.get_axis("left", "right")
+				
 				_facing(direction)
 				if not is_on_floor():
 					stats.slide = 0
@@ -513,7 +523,7 @@ func _physics_process(delta: float) -> void:
 							velocity.y = 0
 					SPEED_MULTIPLIER = 0.25
 					DASH_LOCK = false
-				direction = Input.get_axis("left", "right")
+				
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction)
 					if Input.is_action_just_pressed("up") and not Input.is_action_pressed("space"):
@@ -545,14 +555,14 @@ func _physics_process(delta: float) -> void:
 				velocity = Vector2(0, 0)
 				global_position = Autoloads.POSSESS_ENEMY.global_position
 				global_rotation = Autoloads.POSSESS_ENEMY.global_rotation
-				if Input.is_action_pressed("shift"):
-					direction = Input.get_axis("left", "right") * 10
-				else:
-					direction = Input.get_axis("left", "right")
 				match stats.individual:
 					3:
+						if Input.is_action_just_pressed("shift"):
+							Autoloads.tile_move[stats.individual - 1] = direction * 20
 						Autoloads.tile_move[stats.individual - 1] = direction * 2
 					_:
+						if Input.is_action_just_pressed("shift"):
+							Autoloads.tile_move[stats.individual - 1] = direction * 10
 						Autoloads.tile_move[stats.individual - 1] = direction
 				if direction:
 					Autoloads.spin_moving = true
@@ -579,7 +589,7 @@ func _physics_process(delta: float) -> void:
 						print("finish!")
 				if not (DASH_LOCK or MOVE_LOCK):
 					_facing(direction)
-					direction = Input.get_axis("left", "right")
+					
 					y_direction = Input.get_axis("up", "down")
 					if direction and HAS_TARGET == 0:
 						if is_on_floor():
@@ -624,7 +634,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					SPEED_MULTIPLIER = 0.25
 					DASH_LOCK = false
-				direction = Input.get_axis("left", "right")
+				
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction)
 					if is_on_floor():
@@ -641,7 +651,7 @@ func _physics_process(delta: float) -> void:
 					if ABILITY_LOCK:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 			_:
-				direction = Input.get_axis("left", "right")
+				
 				_facing(direction)
 				if not is_on_floor():
 					stats.slide = 2
@@ -687,7 +697,7 @@ func _physics_process(delta: float) -> void:
 			$DamageCollision/PlayerDamageCollision.shape.size = Vector2(0, 0)
 		if not DASH_MOVE:
 			y_direction = Input.get_axis("up", "down")
-			direction = Input.get_axis("left", "right")
+			
 			_facing(direction)
 			if not is_on_floor():
 				stats.slide = 2
@@ -715,7 +725,9 @@ func _physics_process(delta: float) -> void:
 				else:
 					if not CROUCH_BLOCK:
 						CROUCH = false
+			if was_on_ground:
 				if Input.is_action_just_pressed("up"):
+					was_on_ground = false
 					_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
 			if direction:
@@ -1083,6 +1095,7 @@ func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
 	$PossessArea.set_meta("possess_damage", 1)
+	falling = true
 	next_animation = animation_enum.FALL
 	current_state = "load_possess"
 	velocity = Vector2(0, -300)
