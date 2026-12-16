@@ -2,7 +2,7 @@ extends CharacterBody2D
 @onready var was_on_ground: bool = false
 @onready var last_ground_time: float = 0
 @export var DASHING = false
-@export var direction: float = 1
+@export var direction: int = 1
 @export var health: float = 10
 @export var ENEMY_COLLISION = false
 @export var DASH_Y_CHANGE = 0
@@ -133,6 +133,10 @@ func _gravity(multiplier: float, value: float):
 		velocity.y = get_gravity().y * value * multiplier * 15
 		falling = true
 		next_animation = animation_enum.FALL
+func _call_jump(value: float):
+	if was_on_ground:
+		was_on_ground = false
+		_jump(value)
 func _movement(value: float, facing: int, air: bool):
 	moving = true
 	if KNOCKBACK_DURATION <= 0:
@@ -246,7 +250,7 @@ func _ability_use(ability):
 		"Bouncer":
 			INVINCIBLE = true
 			ATTACK_COLLISION = true
-			if is_on_floor():
+			if was_on_ground:
 				_jump(2)
 			else:
 				if Input.is_action_pressed("down"):
@@ -393,16 +397,16 @@ func _physics_process(delta: float) -> void:
 							_gravity(2.5, delta)
 						else:
 							_gravity(1.5, delta)
-					if is_on_floor():
-						if Input.is_action_just_pressed("up") and CHARGE > 7:
+					if Input.is_action_just_pressed("up"):
+						if CHARGE > 7 and was_on_ground:
 							CHARGE = 0
-							_jump(1)
+							_call_jump(1)
 						CHARGE += 1
 					if direction:
 						if not is_on_floor():
 							CHARGE = 0
 							_movement(1, direction, true)
-						if is_on_floor():
+						if was_on_ground:
 							if CHARGE > 15:
 								_jump(0.5)
 							if KNOCKBACK_DURATION <= 0:
@@ -697,7 +701,6 @@ func _physics_process(delta: float) -> void:
 			$DamageCollision/PlayerDamageCollision.shape.size = Vector2(0, 0)
 		if not DASH_MOVE:
 			y_direction = Input.get_axis("up", "down")
-			
 			_facing(direction)
 			if not is_on_floor():
 				stats.slide = 2
