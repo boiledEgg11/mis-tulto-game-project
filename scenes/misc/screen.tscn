@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://c2i1gk8h8ivni"]
+
+[node name="Screen" type="Node2D" unique_id=2001649282]
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=782483226]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="TextureButton" type="TextureButton" parent="HBoxContainer" unique_id=721872142]
+layout_mode = 2
+
+[node name="TextureButton2" type="TextureButton" parent="HBoxContainer" unique_id=1854605181]
+layout_mode = 2
+
+[node name="TextureButton3" type="TextureButton" parent="HBoxContainer" unique_id=1349633254]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=410631961]
+offset_left = -80.0
+offset_top = -71.0
+offset_right = 80.0
+offset_bottom = -31.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer" unique_id=7105858]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 24
+text = "GAME OVER"
+horizontal_alignment = 1
+vertical_alignment = 1

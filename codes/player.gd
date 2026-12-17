@@ -1042,6 +1042,8 @@ func _end_possess():
 func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
+	$AnimatedSprite2D.play("idle")
+	await get_tree().process_frame
 	$PossessArea.set_meta("possess_damage", 1)
 	falling = true
 	next_animation = animation_enum.FALL
