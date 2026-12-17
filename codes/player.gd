@@ -19,7 +19,7 @@ extends CharacterBody2D
 @export var INVINCIBLE_HOLD = false
 @onready var invincible_timer: float = 0
 @onready var invincible_count: bool = false
-@onready var current_state: String = "normal"
+@onready var current_state: int = 0
 @onready var animation_lock: bool = false
 @onready var hitstopped: bool = false
 @onready var hitstop_time: float = 0
@@ -33,6 +33,12 @@ extends CharacterBody2D
 @export var text_box: Node
 @export var camera: Node
 @export var stats_possess: Dictionary
+enum states {
+	NORMAL,
+	LOAD_JUMP,
+	LOAD_JUMP_FALL,
+	STUNNED
+}
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
 	"jump": -400,
@@ -126,6 +132,16 @@ enum generized_dash_direction_list {
 	VERTICAL,
 	DIAGONAL
 }
+func _basic_slide_set(base_slide, air_slide, crouch_slide, base_damage, air_damage, crouch_damage):
+	if not is_on_floor():
+		stats.slide = air_slide
+		stats.damage_multiplier = air_damage
+	elif CROUCH:
+		stats.slide = crouch_slide
+		stats.damage_multiplier = crouch_damage
+	else:
+		stats.slide = base_slide
+		stats.damage_multiplier = base_damage
 func _basic_side_movment(base_mult, air_mult):
 	if direction:
 		moving = true
@@ -134,8 +150,8 @@ func _basic_side_movment(base_mult, air_mult):
 		if is_on_floor():
 			_movement(base_mult, direction, false)
 	if not direction:
+		moving = false
 		velocity.x = move_toward(velocity.x, 0, stats.slide)
-		direction = 0
 func _basic_gravity(base_mult: float, fast_mult: float, delta: float):
 	if Input.is_action_pressed("down"):
 		falling = true
@@ -290,7 +306,7 @@ func _ability_use(ability):
 	if not stats.tag.has("no_recover_usage"):
 		ability_bar.call_deferred("_ability_value", 0, true)
 func _possess_movements(delta: float):
-		current_state = "normal"
+		current_state = states.NORMAL
 		if stats.ability_display != "None":
 			ability_bar.call("_ability_label", stats.ability_display)
 		else:
@@ -341,12 +357,7 @@ func _movments_possessed(delta):
 				if not DASH_LOCK:
 					y_direction = Input.get_axis("up", "down")
 					_facing(direction)
-					if not is_on_floor():
-						stats.slide = 0
-						stats.damage_multiplier = -0.9
-					else:
-						stats.slide = 30
-						stats.damage_multiplier = -0.75
+					_basic_slide_set(30, 0, 30, -0.75, -0.9, -0.75)
 					if not is_on_floor():
 						_basic_gravity(1.5, 2.5, delta)
 					if Input.is_action_just_pressed("up"):
@@ -367,14 +378,8 @@ func _movments_possessed(delta):
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 						direction = 0
 			"BladeShooter":
-				
 				_facing(direction)
-				if not is_on_floor():
-					stats.slide = 0
-					stats.damage_multiplier = -1.2
-				else:
-					stats.slide = 30
-					stats.damage_multiplier = -1
+				_basic_slide_set(30, 0, 30, -1, -1.2, -1)
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
 					if Input.is_action_just_pressed("up"):
@@ -565,7 +570,6 @@ func _movments_possessed(delta):
 				else:
 					SPEED_MULTIPLIER = 0.25
 					DASH_LOCK = false
-				
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction)
 					if Input.is_action_just_pressed("up"):
@@ -576,12 +580,7 @@ func _movments_possessed(delta):
 			_:
 				
 				_facing(direction)
-				if not is_on_floor():
-					stats.slide = 2
-					stats.damage_multiplier = -1.2
-				else:
-					stats.slide = 30
-					stats.damage_multiplier = -1
+				_basic_slide_set(30, 2, 60, -1, -1.2, -0.8)
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
 				if is_on_floor():
@@ -658,13 +657,13 @@ func _physics_process(delta: float) -> void:
 			animation_lock = false
 			call_deferred("_end_possess")
 	if not Autoloads.PLAYER_POSSESSING:
-		if current_state == "load_possess":
+		if current_state == states.LOAD_JUMP:
 			if velocity.y >= 0:
 				$PossessArea/PossessShape.disabled  = false
-				current_state = "load_possess_wait"
-		if current_state == "load_possess_wait":
+				current_state = states.LOAD_JUMP_FALL
+		if current_state ==  states.LOAD_JUMP_FALL:
 			if is_on_floor():
-				current_state = "normal"
+				current_state = states.NORMAL
 				$PossessArea/PossessShape.disabled  = true
 		ability_bar.call_deferred("_ability_label", stats.ability_display)
 		$PlayerIndicator.visible = false
@@ -673,16 +672,7 @@ func _physics_process(delta: float) -> void:
 		if not DASH_MOVE:
 			y_direction = Input.get_axis("up", "down")
 			_facing(direction)
-			if not is_on_floor():
-				stats.slide = 2
-				stats.damage_multiplier = -1.2
-			else:
-				if CROUCH:
-					stats.slide = 120
-					stats.damage_multiplier = -0.8
-				else:
-					stats.slide = 15
-					stats.damage_multiplier = -1
+			_basic_slide_set(15, 2, 120, -1, -1.2, -0.8)
 			if not is_on_floor():
 				_basic_gravity(1.5, 2.5, delta)
 			if is_on_floor():
@@ -696,8 +686,8 @@ func _physics_process(delta: float) -> void:
 			if Input.is_action_just_pressed("up"):
 				_call_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
-			if current_state == "normal":
-				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)	
+			if current_state == states.NORMAL:
+				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 				if ability_bar.value == 60 and (abs(direction) + abs(y_direction)) != 0:
 					if Input.is_action_just_pressed("space"): 
 						_tulto_dash_fixed()
@@ -731,6 +721,8 @@ func _physics_process(delta: float) -> void:
 			INVINCIBLE = false
 			ATTACK_COLLISION = false
 	if dashing and not hitstopped and not bounce_attack:
+		_dash_time_management()
+func _dash_time_management():
 		if Autoloads.PLAYER_POSSESSING:
 			dashing = false
 			dash_time = 0
@@ -1053,7 +1045,7 @@ func _load_possess_movement():
 	$PossessArea.set_meta("possess_damage", 1)
 	falling = true
 	next_animation = animation_enum.FALL
-	current_state = "load_possess"
+	current_state = states.LOAD_JUMP
 	velocity = Vector2(0, -300)
 	animation_lock = true
 func _attack_knockback(enemy: Node, multiplier: Vector2):

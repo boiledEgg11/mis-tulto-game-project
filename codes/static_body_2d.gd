@@ -72,9 +72,7 @@ func _raid_files_divide():
 				raid_info.append(enemy_info)
 			elif i == "_stop":
 				raid_info.append(i)
-		print(raid_info)
 		per_level_enemy_info.append(raid_info.duplicate())
-		print(per_level_enemy_info)
 	list_files.clear()
 	raid_files_complete.clear()
 	individual_raid_divide_packed.clear()
