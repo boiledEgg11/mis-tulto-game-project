@@ -2689,7 +2689,8 @@ texture_progress = SubResource("CompressedTexture2D_024cb")
 tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
 tint_progress = Color(1, 0.68191093, 0.5304904, 1)
 
-[node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 instance=ExtResource("43_5ejpo")]
+[node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("parent_node") instance=ExtResource("43_5ejpo")]
+parent_node = NodePath("../..")
 
 [node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1434221827 node_paths=PackedStringArray("parent", "health_bar", "ability_bar", "text_box", "camera") groups=["Player_collisoin", "SAVE", "player"]]
 process_mode = 1

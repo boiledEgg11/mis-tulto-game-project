@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://c2i1gk8h8ivni"]
 
 [ext_resource type="Texture2D" uid="uid://c5l2wgassx7k3" path="res://assets/sprites/death_options_background.png" id="1_4gjss"]
+[ext_resource type="Script" uid="uid://b3lrkhf0qso4" path="res://codes/screens_management.gd" id="1_pqr08"]
 [ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="2_e2j42"]
 
 [node name="Screen" type="Node2D" unique_id=2001649282]
+script = ExtResource("1_pqr08")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=410631961]
 offset_left = -120.0
@@ -37,14 +39,17 @@ offset_right = 55.5
 offset_bottom = 74.0
 grow_horizontal = 2
 
-[node name="Button" type="Button" parent="VBoxContainer" unique_id=106738388]
+[node name="Retry Button" type="Button" parent="VBoxContainer" unique_id=106738388]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_font_sizes/font_size = 32
 text = "Retry"
 
-[node name="Button2" type="Button" parent="VBoxContainer" unique_id=266761139]
+[node name="Quit button" type="Button" parent="VBoxContainer" unique_id=266761139]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_font_sizes/font_size = 32
 text = "Quit to home"
+
+[connection signal="pressed" from="VBoxContainer/Retry Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/Quit button" to="." method="_on_button_2_pressed"]
