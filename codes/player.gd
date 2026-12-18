@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@export var screens: Node2D
 @onready var was_on_ground: bool = false
 @onready var last_ground_time: float = 0
 @export var DASHING = false
@@ -233,7 +234,7 @@ func _death():
 	next_animation = animation_enum.HURT
 	CROUCH = false
 	health_bar.call_deferred("_health_value", 10, true)
-	parent.call("_reset", Autoloads.LAST_LOADED)
+	screens.call("_death", Autoloads.LAST_LOADED)
 func _shoot():
 	var SHOOT_BULLET = preload("res://scenes/projectile/player_projectile.tscn").instantiate()
 	owner.add_child.call_deferred(SHOOT_BULLET)
@@ -634,7 +635,7 @@ func _physics_process(delta: float) -> void:
 		if treasure_gettable:
 			treasure.call_deferred("_found", self)
 	if position.y > 175:
-		parent.call("_reset", Autoloads.LAST_LOADED)
+		_death()
 	move_and_slide()
 	direction = Input.get_axis("left", "right")
 	if is_on_floor():

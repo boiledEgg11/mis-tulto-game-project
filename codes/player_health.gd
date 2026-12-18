@@ -3,6 +3,7 @@ extends TextureProgressBar
 @onready var health_loss_value: float = 0
 @onready var current_queued_pos: float = 0
 @export var parent: Node2D
+@export var player: Node2D
 @onready var string = "current health is %s, and queued damage is %s."
 @onready var health_down: bool = false
 @onready var queued_damage_amount: float = 0
@@ -42,4 +43,5 @@ func _health_value(amount: float, setting: bool):
 	else:
 		value += amount
 	if value <= 0:
-		parent.call_deferred("_death")
+		
+		player.call_deferred("_death")
