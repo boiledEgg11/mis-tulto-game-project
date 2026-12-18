@@ -43,5 +43,4 @@ func _health_value(amount: float, setting: bool):
 	else:
 		value += amount
 	if value <= 0:
-		
 		player.call_deferred("_death")

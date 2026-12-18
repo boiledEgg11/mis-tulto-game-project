@@ -38,7 +38,8 @@ enum states {
 	NORMAL,
 	LOAD_JUMP,
 	LOAD_JUMP_FALL,
-	STUNNED
+	STUNNED,
+	DEFEATED
 }
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
@@ -92,7 +93,7 @@ enum states {
 @export var treasure: Node
 @export var treasure_gettable = false
 @export var initial_y: int
-@export var map_changable = 120
+@export var map_changable: float = 120
 @export var fixed_camera: bool = false
 @onready var attack_time: bool = false
 @onready var attacking: float = 0
@@ -202,8 +203,6 @@ func _dash_hold_stop():
 		INVINCIBLE_HOLD = false
 		DASH_LOCK = false
 		INVINCIBLE = false
-		$AnimatedSprite2D.visible = true
-		$Sprite2D.visible = false
 func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitstop: float, knockback_direction: Vector2) -> void:
 	if not (INVINCIBLE or temporary_invincibility):
 		if not hitstopped:
@@ -219,7 +218,7 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 			if knockback:
 				previous_velocity = knockback_direction
 				KNOCKBACK_DURATION = 2
-				print("knockbacked!")
+				current_state = states.DEFEATED
 			queued_damage = DAMAGE * stats.damage_multiplier
 			health_bar.call_deferred("_health_loss", queued_damage)
 		INVINCIBLE = true
@@ -235,6 +234,7 @@ func _death():
 	CROUCH = false
 	health_bar.call_deferred("_health_value", 10, true)
 	screens.call("_death", Autoloads.LAST_LOADED)
+	Autoloads.PAUSE = true
 func _shoot():
 	var SHOOT_BULLET = preload("res://scenes/projectile/player_projectile.tscn").instantiate()
 	owner.add_child.call_deferred(SHOOT_BULLET)

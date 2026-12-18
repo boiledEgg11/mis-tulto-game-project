@@ -1,16 +1,28 @@
 extends Node2D
+@onready var show_timer: float = 0
 @export var parent_node: Node2D
 @onready var load_file
+@onready var death_screen_call: bool = false
+func _ready() -> void:
+	show_timer = false
 func _on_button_pressed() -> void:
+	death_screen_call = false
 	parent_node.call_deferred("_reset",load_file)
 	$Control.visible = false
 	Autoloads.PAUSE = false
 func _on_button_2_pressed() -> void:
+	death_screen_call = false
 	parent_node.get_parent().call_deferred("_on_home_return_pressed")
 	$Control.visible = false
 	Autoloads.PAUSE = false
+func _physics_process(delta: float) -> void:
+	if death_screen_call:
+		show_timer -= 0.1
+		if show_timer <= 0:
+			Autoloads.player.global_position = Vector2(0, 0) 
+			$Control.visible = true
 func _death(file):
-	Autoloads.PAUSE = true
-	Autoloads.player.global_position = Vector2(0, 0) 
 	load_file = file
-	$Control.visible = true
+	show_timer = 6
+	Autoloads.PAUSE = true
+	death_screen_call = true
