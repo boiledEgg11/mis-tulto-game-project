@@ -128,6 +128,7 @@ enum animation_enum {
 @onready var queued_damage: float = 0
 @onready var temporary_invincibility: bool = false
 @onready var generized_dash_direction: int
+@onready var test_string: String = "Health is %s, queued damage is %s"
 enum generized_dash_direction_list {
 	NON_DASH,
 	HORIZONTAL,
@@ -214,11 +215,10 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 			hurt_animation = true
 			$AnimatedSprite2D.play("hurt")
 			next_animation = animation_enum.HURT
-			hurt_time = 2
+			hurt_time = 50
 			if knockback:
 				previous_velocity = knockback_direction
 				KNOCKBACK_DURATION = 2
-				current_state = states.DEFEATED
 			queued_damage = DAMAGE * stats.damage_multiplier
 			health_bar.call_deferred("_health_loss", queued_damage)
 		INVINCIBLE = true
@@ -234,6 +234,7 @@ func _death():
 	CROUCH = false
 	health_bar.call_deferred("_health_value", 10, true)
 	screens.call("_death", Autoloads.LAST_LOADED)
+	get_tree().paused = true
 	Autoloads.PAUSE = true
 func _shoot():
 	var SHOOT_BULLET = preload("res://scenes/projectile/player_projectile.tscn").instantiate()
@@ -705,6 +706,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2(0, 0)
 		hitstop_time -= 0.1
 		if hitstop_time <= 0:
+			hurt_time = 2
 			hitstopped = false
 			temporary_invincibility = false
 			velocity = previous_velocity
