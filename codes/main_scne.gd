@@ -279,10 +279,6 @@ func _on_texture_button_6_pressed() -> void:
 	Autoloads.played_time.hour = int(Autoloads.play_time / 360000)
 	Autoloads.played_time.minute = Autoloads.played_time.hour * -60 + int(Autoloads.play_time / 60000)
 	_save_files(3)
-
-func _on_home_return_pressed() -> void:
-	pass
-
 func _player_health(value, setting):
 	$Camera2D/BoxContainer/PlayerHealth.call_deferred("_health_value", value, setting)
 func _death():

@@ -2690,6 +2690,7 @@ tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
 tint_progress = Color(1, 0.68191093, 0.5304904, 1)
 
 [node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("parent_node") instance=ExtResource("43_5ejpo")]
+visible = false
 parent_node = NodePath("../..")
 
 [node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1434221827 node_paths=PackedStringArray("parent", "health_bar", "ability_bar", "text_box", "camera") groups=["Player_collisoin", "SAVE", "player"]]
@@ -2795,7 +2796,7 @@ shape = SubResource("RectangleShape2D_brrle")
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/TextureButton" to="Node2D2" method="_on_texture_button_pressed"]
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/TextureButton" to="Node2D2/Camera2D/Control" method="_on_texture_button_pressed"]
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/TextureButton2" to="Node2D2" method="_on_texture_button_2_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/HomeReturn" to="Node2D2" method="_on_home_return_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/HomeReturn" to="." method="_on_home_return_pressed"]
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton4" to="Node2D2" method="_on_texture_button_4_pressed"]
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5" to="Node2D2" method="_on_texture_button_5_pressed"]
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6" to="Node2D2" method="_on_texture_button_6_pressed"]
