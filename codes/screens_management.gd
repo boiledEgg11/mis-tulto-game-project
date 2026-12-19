@@ -10,17 +10,21 @@ func _on_button_pressed() -> void:
 	parent_node.call_deferred("_reset",load_file)
 	$Control.visible = false
 	Autoloads.PAUSE = false
+	get_tree().paused = false
 func _on_button_2_pressed() -> void:
 	death_screen_call = false
 	parent_node.get_parent().call_deferred("_on_home_return_pressed")
 	$Control.visible = false
-	Autoloads.PAUSE = false
+	get_tree().pausesd= false
 func _physics_process(delta: float) -> void:
 	if death_screen_call:
 		show_timer -= 0.1
 		if show_timer <= 0:
+			Autoloads.player.hurt_animation = false
 			Autoloads.player.global_position = Vector2(0, 0) 
 			$Control.visible = true
+			get_tree().paused = true
+			death_screen_call = false
 func _death(file):
 	load_file = file
 	show_timer = 6

@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var queued_defeat: bool = false
 @export var screens: Node2D
 @onready var was_on_ground: bool = false
 @onready var last_ground_time: float = 0
@@ -146,13 +147,14 @@ func _basic_slide_set(base_slide, air_slide, crouch_slide, base_damage, air_dama
 		stats.slide = base_slide
 		stats.damage_multiplier = base_damage
 func _basic_side_movment(base_mult, air_mult):
-	if direction:
-		moving = true
-		if not is_on_floor():
-			_movement(air_mult, direction, true)
-		if is_on_floor():
-			_movement(base_mult, direction, false)
-	if not direction:
+	if current_state == states.NORMAL:
+		if direction:
+			moving = true
+			if not is_on_floor():
+				_movement(air_mult, direction, true)
+			if is_on_floor():
+				_movement(base_mult, direction, false)
+	if current_state != states.NORMAL or not direction:
 		moving = false
 		velocity.x = move_toward(velocity.x, 0, stats.slide)
 func _basic_gravity(base_mult: float, fast_mult: float, delta: float):
@@ -229,13 +231,10 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 func _queued_damage():
 	return queued_damage
 func _death():
-	hurt_animation = false
-	next_animation = animation_enum.HURT
+	hurt_animation = true
+	hurt_time = 50
 	CROUCH = false
-	health_bar.call_deferred("_health_value", 10, true)
 	screens.call("_death", Autoloads.LAST_LOADED)
-	get_tree().paused = true
-	Autoloads.PAUSE = true
 func _shoot():
 	var SHOOT_BULLET = preload("res://scenes/projectile/player_projectile.tscn").instantiate()
 	owner.add_child.call_deferred(SHOOT_BULLET)
@@ -635,8 +634,10 @@ func _physics_process(delta: float) -> void:
 			health_bar.call_deferred("_health_value", 10, true)
 		if treasure_gettable:
 			treasure.call_deferred("_found", self)
-	if position.y > 175:
-		_death()
+	if not queued_defeat:
+		if global_position.y > 200:
+			queued_defeat = true
+			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
 	direction = Input.get_axis("left", "right")
 	if is_on_floor():
@@ -893,19 +894,20 @@ func _on_crouch_test_area_body_entered(body) -> void:
 	if body.is_in_group("tile"):
 		CROUCH_BLOCK = true
 func _on_damage_collision_area_entered(area: Node2D) -> void:
-	if area.is_in_group("damage"):
-		var knockback: int
-		ENEMY_COLLISION = true
-		if not INVINCIBLE:
-			if area.global_position > global_position:
-				knockback = -1
-			else:
-				knockback = 1
-			INVINCIBLE = false
-			if area.has_meta("knockback_multiplier"):
-				_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200) * area.get_meta("knockback_multiplier"))
-			else:
-				_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200))
+	if current_state != states.DEFEATED:
+		if area.is_in_group("damage"):
+			var knockback: int
+			ENEMY_COLLISION = true
+			if not INVINCIBLE:
+				if area.global_position > global_position:
+					knockback = -1
+				else:
+					knockback = 1
+				INVINCIBLE = false
+				if area.has_meta("knockback_multiplier"):
+					_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200) * area.get_meta("knockback_multiplier"))
+				else:
+					_health_process(area.get_meta("damage"), true, knockback, area.get_meta("hit_lag"), Vector2(100 * knockback, -200))
 	if area.is_in_group("background_attack"):
 		_background_calculations()
 func _background_calculations():
