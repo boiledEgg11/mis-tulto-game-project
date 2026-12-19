@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var direction_full: Vector2
 @onready var queued_defeat: bool = false
 @export var screens: Node2D
 @onready var was_on_ground: bool = false
@@ -34,6 +35,7 @@ extends CharacterBody2D
 @export var ability_bar: Node
 @export var text_box: Node
 @export var camera: Node
+@onready var recorded_direction: Vector2
 @export var stats_possess: Dictionary
 enum states {
 	NORMAL,
@@ -148,17 +150,17 @@ func _basic_slide_set(base_slide, air_slide, crouch_slide, base_damage, air_dama
 		stats.damage_multiplier = base_damage
 func _basic_side_movment(base_mult, air_mult):
 	if current_state == states.NORMAL:
-		if direction:
+		if direction_full.x:
 			moving = true
 			if not is_on_floor():
-				_movement(air_mult, direction, true)
+				_movement(air_mult, direction_full.x, true)
 			if is_on_floor():
-				_movement(base_mult, direction, false)
-	if current_state != states.NORMAL or not direction:
+				_movement(base_mult, direction_full.x, false)
+	if current_state != states.NORMAL or not direction_full.x:
 		moving = false
 		velocity.x = move_toward(velocity.x, 0, stats.slide)
 func _basic_gravity(base_mult: float, fast_mult: float, delta: float):
-	if Input.is_action_pressed("down"):
+	if direction_full.y > 0:
 		falling = true
 		_gravity(fast_mult, delta)
 	else:
@@ -589,6 +591,7 @@ func _movments_possessed(delta):
 						_call_jump(1)
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
+	direction_full = Vector2(Input.get_axis("left", "right"), Input.get_axis("down", "up"))
 	if invincible_count:
 		invincible_timer -= 0.1
 		if invincible_timer < 0:
@@ -641,6 +644,7 @@ func _physics_process(delta: float) -> void:
 			queued_defeat = true
 			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
+	y_direction = Input.get_axis("up", "down")
 	direction = Input.get_axis("left", "right")
 	if is_on_floor():
 		was_on_ground = true
@@ -732,7 +736,21 @@ func _variable_fix():
 	queued_defeat = false
 	queued_damage = 0
 func _dash_time_management():
-		if Autoloads.PLAYER_POSSESSING:
+	if Autoloads.PLAYER_POSSESSING:
+		dashing = false
+		dash_time = 0
+		$PossessArea/PossessShape.disabled = true
+		INVINCIBLE = false
+		DASH_LOCK = false
+		DASH_MOVE = false
+		velocity = Vector2(0, 0)
+		generized_dash_direction = generized_dash_direction_list.NON_DASH
+		current_dash_direction = dash_direction.NON_DASH
+	else:
+		dash_time -= 0.1
+		if dash_time <= 0 and not hitstopped:
+			generized_dash_direction = generized_dash_direction_list.NON_DASH
+			current_dash_direction = dash_direction.NON_DASH
 			dashing = false
 			dash_time = 0
 			$PossessArea/PossessShape.disabled = true
@@ -740,32 +758,18 @@ func _dash_time_management():
 			DASH_LOCK = false
 			DASH_MOVE = false
 			velocity = Vector2(0, 0)
-			generized_dash_direction = generized_dash_direction_list.NON_DASH
-			current_dash_direction = dash_direction.NON_DASH
 		else:
-			dash_time -= 0.1
-			if dash_time <= 0 and not hitstopped:
-				generized_dash_direction = generized_dash_direction_list.NON_DASH
-				current_dash_direction = dash_direction.NON_DASH
-				dashing = false
-				dash_time = 0
+			if is_on_floor() and y_direction > 0:
 				$PossessArea/PossessShape.disabled = true
-				INVINCIBLE = false
-				DASH_LOCK = false
-				DASH_MOVE = false
-				velocity = Vector2(0, 0)
-			else:
-				if is_on_floor() and y_direction > 0:
-					$PossessArea/PossessShape.disabled = true
-					$AttackCollision/CollisionShape2D.disabled = false
-					$AttackCollision.set_meta("player_hitstop_time", 0.5)
-					$AttackCollision.set_meta("hitstop_time", 0.5)
-					$AttackCollision.set_meta("damage", 1)
-					position += Vector2(0, -1)
-					bounce_attack = true
-					dash_time = 0
-					ATTACK_COLLISION = true
-					velocity = Vector2(300 * direction, -250)
+				$AttackCollision/CollisionShape2D.disabled = false
+				$AttackCollision.set_meta("player_hitstop_time", 0.5)
+				$AttackCollision.set_meta("hitstop_time", 0.5)
+				$AttackCollision.set_meta("damage", 1)
+				position += Vector2(0, -1)
+				bounce_attack = true
+				dash_time = 0
+				ATTACK_COLLISION = true
+				velocity = Vector2(300 * direction, -250)
 func _management():
 			if not TEXTURE_LOCK:
 				_animation_fix()
