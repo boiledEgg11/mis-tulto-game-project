@@ -91,6 +91,7 @@ func _erase_enemies():
 func _add_enemies(level):
 	$ObjectPlacement._read_data(true, level)
 func _variable_set():
+	Player._variable_fix()
 	for i in Autoloads.tile_move.size():
 		Autoloads.tile_move[i] = 0
 	Player.POSSESS_START = true

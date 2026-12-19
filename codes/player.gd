@@ -636,6 +636,8 @@ func _physics_process(delta: float) -> void:
 			treasure.call_deferred("_found", self)
 	if not queued_defeat:
 		if global_position.y > 200:
+			current_state = states.DEFEATED
+			velocity = Vector2(0, 0)
 			queued_defeat = true
 			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
@@ -726,6 +728,9 @@ func _physics_process(delta: float) -> void:
 			ATTACK_COLLISION = false
 	if dashing and not hitstopped and not bounce_attack:
 		_dash_time_management()
+func _variable_fix():
+	queued_defeat = false
+	queued_damage = 0
 func _dash_time_management():
 		if Autoloads.PLAYER_POSSESSING:
 			dashing = false
