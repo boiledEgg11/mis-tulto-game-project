@@ -10,6 +10,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		visible = false
+	else:
+		visible = true
 
 
 func _on_pressed() -> void:
