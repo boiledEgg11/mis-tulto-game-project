@@ -4,6 +4,9 @@
 [ext_resource type="Script" uid="uid://b3lrkhf0qso4" path="res://codes/screens_management.gd" id="1_pqr08"]
 [ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="2_e2j42"]
 [ext_resource type="Script" uid="uid://bkqtoa6237m33" path="res://codes/death_screen.gd" id="4_6xojp"]
+[ext_resource type="Texture2D" uid="uid://v5n1px7ww6b1" path="res://assets/sprites/menu_open_sprite.png" id="5_nrr6i"]
+[ext_resource type="Script" uid="uid://pjiqdq6geqxe" path="res://codes/menu_button.gd" id="6_rwckm"]
+[ext_resource type="Script" uid="uid://cqvrl6276nxut" path="res://codes/menu_panel.gd" id="7_iax3x"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqr08"]
 bg_color = Color(0.16209018, 0.25327888, 0.12098902, 1)
@@ -67,17 +70,60 @@ offset_right = 72.0
 offset_bottom = 74.0
 grow_horizontal = 2
 
-[node name="Retry Button" type="Button" parent="DeathScreen/Control/VBoxContainer" unique_id=106738388]
+[node name="RetryButton" type="Button" parent="DeathScreen/Control/VBoxContainer" unique_id=106738388]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_font_sizes/font_size = 32
+disabled = true
 text = "Retry"
 
-[node name="Quit button" type="Button" parent="DeathScreen/Control/VBoxContainer" unique_id=266761139]
+[node name="QuitButton" type="Button" parent="DeathScreen/Control/VBoxContainer" unique_id=266761139]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_font_sizes/font_size = 32
+disabled = true
 text = "Quit to home"
 
-[connection signal="pressed" from="DeathScreen/Control/VBoxContainer/Retry Button" to="DeathScreen" method="_on_retry_button_pressed"]
-[connection signal="pressed" from="DeathScreen/Control/VBoxContainer/Quit button" to="DeathScreen" method="_on_quit_button_pressed"]
+[node name="Control" type="Control" parent="." unique_id=1018881159]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="TextureRect" type="TextureRect" parent="Control" unique_id=196624520]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="TabBar" type="TabBar" parent="." unique_id=524703799]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="TextureButton" type="TextureButton" parent="." unique_id=2021731879 node_paths=PackedStringArray("menu")]
+process_mode = 3
+offset_right = 32.0
+offset_bottom = 32.0
+texture_normal = ExtResource("5_nrr6i")
+script = ExtResource("6_rwckm")
+menu = NodePath("../PanelContainer")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1198972384]
+process_mode = 3
+z_index = 5
+offset_left = -132.0
+offset_top = -72.0
+offset_right = 132.0
+offset_bottom = 70.0
+theme = ExtResource("2_e2j42")
+script = ExtResource("7_iax3x")
+
+[node name="TabBar" type="TabBar" parent="PanelContainer" unique_id=1370694412]
+layout_mode = 2
+current_tab = 0
+tab_count = 2
+tab_0/title = "1"
+tab_1/title = "2"
+
+[connection signal="pressed" from="DeathScreen/Control/VBoxContainer/RetryButton" to="DeathScreen" method="_on_retry_button_pressed"]
+[connection signal="pressed" from="DeathScreen/Control/VBoxContainer/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]
+[connection signal="pressed" from="TextureButton" to="TextureButton" method="_on_pressed"]

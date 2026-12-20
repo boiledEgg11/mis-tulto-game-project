@@ -1,0 +1,18 @@
+extends TextureButton
+@export var menu: Node
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		visible = false
+
+
+func _on_pressed() -> void:
+	menu.visible = true
+	menu.call_deferred("_appear")
+	get_tree().paused = true
