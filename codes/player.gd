@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@export var test_joystick: VirtualJoystick
 @onready var defeat_animation: bool = false
 @onready var direction_full: Vector2
 @onready var queued_defeat: bool = false
@@ -185,7 +186,7 @@ func _movement(value: float, facing: float, air: bool):
 			velocity.x = move_toward(velocity.x, facing * stats.speed * value, abs(stats.speed * value / 5))
 func _jump(value: float):
 	velocity.y = stats.jump * value
-func _facing(facing: int):
+func _facing(facing: float):
 	if facing > 0:
 		$Sprite2D.flip_h = false
 	if facing < 0:
@@ -566,6 +567,10 @@ func _movments_possessed(delta):
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
 	direction_full = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))
+	if abs(direction_full.x) <= 0.3:
+		direction_full.x = 0
+	if abs(direction_full.y) <= 0.3:
+		direction_full.y = 0
 	if invincible_count:
 		invincible_timer -= 0.1
 		if invincible_timer < 0:
@@ -601,7 +606,7 @@ func _physics_process(delta: float) -> void:
 	bodies = $ExtraAttack.get_overlapping_bodies()
 	for body in bodies:
 		if not body.is_in_group("tile_breakable"):
-				break
+			break
 		Autoloads.tile = body.local_to_map(body.position)
 	if Input.is_action_just_pressed("shift"):
 		if SAVABLE:
@@ -1130,14 +1135,16 @@ func _spinny_movement(direction):
 		3:
 			if Input.is_action_just_pressed("shift"):
 				Autoloads.tile_move[stats.individual - 1] = direction * 20
-			Autoloads.tile_move[stats.individual - 1] = direction * 2
+			else:
+				Autoloads.tile_move[stats.individual - 1] = direction * 2
 		_:
 			if Input.is_action_just_pressed("shift"):
 				Autoloads.tile_move[stats.individual - 1] = direction * 10
-			Autoloads.tile_move[stats.individual - 1] = direction
+			else:
+				Autoloads.tile_move[stats.individual - 1] = direction
 	if direction:
 		Autoloads.spin_moving = true
-		$Sprite2D.rotation_degrees += direction * 10
-		$DamageCollision.rotation_degrees += direction * 10
+		$Sprite2D.rotation_degrees += Autoloads.tile_move[stats.individual - 1] * 10
+		$DamageCollision.rotation_degrees += Autoloads.tile_move[stats.individual - 1] * 10
 	else:
 		Autoloads.spin_moving = false
