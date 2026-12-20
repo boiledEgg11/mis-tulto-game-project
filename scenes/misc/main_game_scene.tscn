@@ -56,6 +56,7 @@
 [ext_resource type="Texture2D" uid="uid://b82704dwmt7im" path="res://assets/sprites/player_dash_vertical.png" id="44_6g6um"]
 [ext_resource type="Texture2D" uid="uid://by0xtcu6q3j2l" path="res://assets/placeholders/placeholder_player.png" id="44_8r1ph"]
 [ext_resource type="Texture2D" uid="uid://cs8xk0ud1nj5h" path="res://assets/placeholders/placeholder_explosion.png" id="45_d30cp"]
+[ext_resource type="Texture2D" uid="uid://d35esnw5x54f" path="res://assets/sprites/player_defeat.png" id="49_tpr6w"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7u3wu"]
 
@@ -2029,6 +2030,26 @@ region = Rect2(23, 0, 23, 22)
 atlas = ExtResource("44_6g6um")
 region = Rect2(46, 0, 23, 22)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_spqyf"]
+atlas = ExtResource("49_tpr6w")
+region = Rect2(0, 0, 32, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a3d7i"]
+atlas = ExtResource("49_tpr6w")
+region = Rect2(0, 22, 32, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1gm6l"]
+atlas = ExtResource("49_tpr6w")
+region = Rect2(0, 44, 32, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1g4ui"]
+atlas = ExtResource("49_tpr6w")
+region = Rect2(0, 66, 32, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2uhwa"]
+atlas = ExtResource("49_tpr6w")
+region = Rect2(0, 88, 32, 22)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_hq71a"]
 atlas = ExtResource("42_crrov")
 region = Rect2(0, 0, 16, 18)
@@ -2174,6 +2195,26 @@ animations = [{
 "loop": 1,
 "name": &"dash_vertical",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spqyf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a3d7i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1gm6l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1g4ui")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2uhwa")
+}],
+"loop": 0,
+"name": &"defeat",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -2710,8 +2751,7 @@ camera = NodePath("../Camera2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=1276884340]
 sprite_frames = SubResource("SpriteFrames_5ejpo")
-animation = &"move"
-frame_progress = 0.42159584
+animation = &"defeat"
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=1103157393]
 texture = ExtResource("42_241n0")

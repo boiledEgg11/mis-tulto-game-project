@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var defeat_animation: bool = false
 @onready var direction_full: Vector2
 @onready var queued_defeat: bool = false
 @export var screens: Node2D
@@ -121,6 +122,7 @@ enum animation_enum {
 	CROUCH,
 	FALL,
 	HURT,
+	DEFEAT,
 	DASH_HORIZONTAL,
 	DASH_VERTICAL,
 	DASH_DIAGONAL
@@ -231,8 +233,8 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 func _queued_damage():
 	return queued_damage
 func _death():
-	hurt_animation = true
-	hurt_time = 50
+	hurt_time = 0
+	defeat_animation = true
 	CROUCH = false
 	screens.call("_death", Autoloads.LAST_LOADED)
 func _shoot():
@@ -702,6 +704,7 @@ func _physics_process(delta: float) -> void:
 	if dashing and not hitstopped and not bounce_attack:
 		_dash_time_management()
 func _variable_fix():
+	defeat_animation = false
 	queued_defeat = false
 	queued_damage = 0
 func _dash_time_management():
@@ -1041,6 +1044,8 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 func _animation_change():
 	current_animation = next_animation
 	match next_animation:
+		animation_enum.DEFEAT:
+			$AnimatedSprite2D.play("defeat")
 		animation_enum.DASH_HORIZONTAL:
 			$AnimatedSprite2D.play("dash")
 		animation_enum.MOVE:
@@ -1060,6 +1065,9 @@ func _animation_change():
 func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
+		"defeat":
+			if not defeat_animation:
+				next_animation = animation_enum.IDLE
 		"dash_vertical":
 			if not dashing:
 				next_animation = animation_enum.IDLE
@@ -1081,7 +1089,9 @@ func _animation_fix():
 	_fix_to_animation()
 func _fix_to_animation():
 	if not dashing:
-		if hurt_animation:
+		if defeat_animation:
+			next_animation = animation_enum.DEFEAT
+		elif hurt_animation:
 			next_animation = animation_enum.HURT
 		elif falling:
 			next_animation = animation_enum.FALL
