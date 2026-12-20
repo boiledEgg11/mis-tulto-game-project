@@ -31,6 +31,8 @@ func _physics_process(delta: float) -> void:
 	initial_position = camera.global_position
 	move_and_slide()
 	if death_screen_call:
+		if not Autoloads.changed_options.defeat_screen:
+			_on_retry_button_pressed()
 		if not cooldown_finished:
 			show_timer -= 0.1
 			if show_timer <= 0:

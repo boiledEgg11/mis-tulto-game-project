@@ -111,6 +111,7 @@ menu_close = NodePath("../TextureButton2")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1198972384 node_paths=PackedStringArray("menu_panel", "menu_button", "menu_close_button")]
 process_mode = 3
+visible = false
 z_index = 5
 offset_left = -132.0
 offset_top = -72.0
@@ -122,8 +123,14 @@ menu_panel = NodePath(".")
 menu_button = NodePath("../TextureButton")
 menu_close_button = NodePath("../TextureButton2")
 
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=894468257]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+
 [node name="TabContainer" type="TabContainer" parent="PanelContainer" unique_id=1951634350]
 layout_mode = 2
+theme = ExtResource("2_e2j42")
+theme_override_constants/side_margin = 24
 current_tab = 0
 tab_0/title = "Misc"
 
@@ -144,15 +151,17 @@ split_offset = 80
 
 [node name="CheckButton" type="CheckButton" parent="PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer" unique_id=1138614283]
 layout_mode = 2
+button_pressed = true
 text = "Enable Defeat Screen
 "
 
 [node name="TextureButton2" type="TextureButton" parent="." unique_id=2019381858]
+visible = false
 z_index = 6
-offset_left = -132.0
-offset_top = -68.0
-offset_right = -124.0
-offset_bottom = -60.0
+offset_left = -127.0
+offset_top = -70.0
+offset_right = -111.0
+offset_bottom = -54.0
 offset_transform_enabled = true
 offset_transform_pivot_ratio = Vector2(1, 1)
 texture_normal = ExtResource("8_4owlh")
@@ -160,4 +169,5 @@ texture_normal = ExtResource("8_4owlh")
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/RetryButton" to="DeathScreen" method="_on_retry_button_pressed"]
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]
 [connection signal="pressed" from="TextureButton" to="TextureButton" method="_on_pressed"]
+[connection signal="toggled" from="PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton" to="PanelContainer" method="_on_check_button_toggled"]
 [connection signal="pressed" from="TextureButton2" to="PanelContainer" method="_on_texture_button_pressed"]
