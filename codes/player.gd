@@ -5,7 +5,6 @@ extends CharacterBody2D
 @onready var was_on_ground: bool = false
 @onready var last_ground_time: float = 0
 @export var DASHING = false
-@export var direction: int = 1
 @export var health: float = 10
 @export var ENEMY_COLLISION = false
 @export var DASH_Y_CHANGE = 0
@@ -29,7 +28,6 @@ extends CharacterBody2D
 @onready var previous_velocity: Vector2
 @onready var dashing: bool = false
 @onready var dash_time: float = false
-@onready var y_direction: float
 @onready var bounce_attack: bool = false
 @export var health_bar: Node
 @export var ability_bar: Node
@@ -176,7 +174,7 @@ func _call_jump(value: float):
 	if was_on_ground:
 		was_on_ground = false
 		_jump(value)
-func _movement(value: float, facing: int, air: bool):
+func _movement(value: float, facing: float, air: bool):
 	moving = true
 	if KNOCKBACK_DURATION <= 0:
 		if air:
@@ -358,8 +356,7 @@ func _movments_possessed(delta):
 						CHARGE = 0
 						ABILITY_LOCK = true
 				if not DASH_LOCK:
-					y_direction = Input.get_axis("up", "down")
-					_facing(direction)
+					_facing(direction_full.x)
 					_basic_slide_set(30, 0, 30, -0.75, -0.9, -0.75)
 					if not is_on_floor():
 						_basic_gravity(1.5, 2.5, delta)
@@ -368,20 +365,19 @@ func _movments_possessed(delta):
 							CHARGE = 0
 							_call_jump(1)
 						CHARGE += 1
-					if direction:
+					if direction_full.x:
 						if not is_on_floor():
 							CHARGE = 0
-							_movement(1, direction, true)
+							_movement(1, direction_full.x, true)
 						if was_on_ground:
 							if CHARGE > 15:
 								_jump(0.5)
 							if KNOCKBACK_DURATION <= 0:
 								velocity.x = 0
-					if not direction:
+					if not direction_full.x:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
-						direction = 0
 			"BladeShooter":
-				_facing(direction)
+				_facing(direction_full.x)
 				_basic_slide_set(30, 0, 30, -1, -1.2, -1)
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
@@ -415,7 +411,7 @@ func _movments_possessed(delta):
 						attacking = false
 						ATTACK_COLLISION = false
 						INVINCIBLE = false
-				_facing(direction)
+				_facing(direction_full.x)
 				if not is_on_floor():
 					stats.slide = 0
 					stats.damage_multiplier = -1.2
@@ -429,19 +425,18 @@ func _movments_possessed(delta):
 						CHARGE = 0
 						_call_jump(1)
 				CHARGE += 1
-				if direction:
+				if direction_full.x:
 					if not is_on_floor():
 						CHARGE = 0
-						_movement(1, direction, true)
+						_movement(1, direction_full.x, true)
 					if was_on_ground:
 						if CHARGE > 15:
 							was_on_ground = false
 							_jump(1)
 					if is_on_floor():
 						velocity.x = 0
-				if not direction:
+				if not direction_full.x:
 					velocity.x = move_toward(velocity.x, 0, stats.slide)
-					direction = 0
 			"Dropper":
 				if not is_on_floor():
 					stats.slide = 2
@@ -471,9 +466,8 @@ func _movments_possessed(delta):
 							velocity.y = 0
 					SPEED_MULTIPLIER = 0.25
 					DASH_LOCK = false
-				
 				if not MOVE_LOCK or not ABILITY_LOCK:
-					_facing(direction)
+					_facing(direction_full.x)
 					if Input.is_action_just_pressed("up") and not Input.is_action_pressed("space"):
 						if was_on_ground:
 							was_on_ground = false
@@ -497,21 +491,7 @@ func _movments_possessed(delta):
 				velocity = Vector2(0, 0)
 				global_position = Autoloads.POSSESS_ENEMY.global_position
 				global_rotation = Autoloads.POSSESS_ENEMY.global_rotation
-				match stats.individual:
-					3:
-						if Input.is_action_just_pressed("shift"):
-							Autoloads.tile_move[stats.individual - 1] = direction * 20
-						Autoloads.tile_move[stats.individual - 1] = direction * 2
-					_:
-						if Input.is_action_just_pressed("shift"):
-							Autoloads.tile_move[stats.individual - 1] = direction * 10
-						Autoloads.tile_move[stats.individual - 1] = direction
-				if direction:
-					Autoloads.spin_moving = true
-					$Sprite2D.rotation_degrees += direction * 10
-					$DamageCollision.rotation_degrees += direction * 10
-				else:
-					Autoloads.spin_moving = false
+				_spinny_movement(direction_full.x)
 			"WhistleDasher":
 				if DASH_LOCK:
 					velocity = Vector2(0, 0)
@@ -530,17 +510,9 @@ func _movments_possessed(delta):
 						INVINCIBLE = false
 						print("finish!")
 				if not (DASH_LOCK or MOVE_LOCK):
-					_facing(direction)
-					
-					y_direction = Input.get_axis("up", "down")
-					if direction and HAS_TARGET == 0:
-						if is_on_floor():
-							_movement(SPEED_MULTIPLIER, direction, false)
-						if not is_on_floor():
-							_movement(SPEED_MULTIPLIER, direction, true)
-					else:
-						velocity.x = move_toward(velocity.x, 0, stats.slide)
-						direction = 0
+					_facing(direction_full.x)
+					if direction_full.x and HAS_TARGET == 0:
+						_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 					if ($groundchecker.is_colliding() or is_on_floor()) and Input.is_action_pressed("up"):
 						_jump(0.5)
 					if not is_on_floor():
@@ -574,7 +546,7 @@ func _movments_possessed(delta):
 					SPEED_MULTIPLIER = 0.25
 					DASH_LOCK = false
 				if not MOVE_LOCK or not ABILITY_LOCK:
-					_facing(direction)
+					_facing(direction_full.x)
 					if Input.is_action_just_pressed("up"):
 						_call_jump(1)
 					_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
@@ -582,7 +554,7 @@ func _movments_possessed(delta):
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 			_:
 				
-				_facing(direction)
+				_facing(direction_full.x)
 				_basic_slide_set(30, 2, 60, -1, -1.2, -0.8)
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
@@ -591,7 +563,7 @@ func _movments_possessed(delta):
 						_call_jump(1)
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
-	direction_full = Vector2(Input.get_axis("left", "right"), Input.get_axis("down", "up"))
+	direction_full = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))
 	if invincible_count:
 		invincible_timer -= 0.1
 		if invincible_timer < 0:
@@ -644,8 +616,6 @@ func _physics_process(delta: float) -> void:
 			queued_defeat = true
 			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
-	y_direction = Input.get_axis("up", "down")
-	direction = Input.get_axis("left", "right")
 	if is_on_floor():
 		was_on_ground = true
 		last_ground_time = 0.5 + abs(velocity.x / 240)
@@ -654,7 +624,7 @@ func _physics_process(delta: float) -> void:
 		last_ground_time -= 0.1
 		if last_ground_time <= 0:
 			was_on_ground = false
-	if not direction:
+	if not direction_full.x:
 		moving = false
 	if Autoloads.PLAYER_POSSESSING:
 		_possess_movements(delta)
@@ -679,8 +649,7 @@ func _physics_process(delta: float) -> void:
 		if INVINCIBLE:
 			$DamageCollision/PlayerDamageCollision.shape.size = Vector2(0, 0)
 		if not DASH_MOVE:
-			y_direction = Input.get_axis("up", "down")
-			_facing(direction)
+			_facing(direction_full.x)
 			_basic_slide_set(15, 2, 120, -1, -1.2, -0.8)
 			if not is_on_floor():
 				_basic_gravity(1.5, 2.5, delta)
@@ -697,7 +666,7 @@ func _physics_process(delta: float) -> void:
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
 			if current_state == states.NORMAL:
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
-				if ability_bar.value == 60 and (abs(direction) + abs(y_direction)) != 0:
+				if ability_bar.value == 60 and direction_full:
 					if Input.is_action_just_pressed("space"): 
 						_tulto_dash_fixed()
 			if hurt_animation:
@@ -759,7 +728,7 @@ func _dash_time_management():
 			DASH_MOVE = false
 			velocity = Vector2(0, 0)
 		else:
-			if is_on_floor() and y_direction > 0:
+			if is_on_floor() and direction_full.y > 0:
 				$PossessArea/PossessShape.disabled = true
 				$AttackCollision/CollisionShape2D.disabled = false
 				$AttackCollision.set_meta("player_hitstop_time", 0.5)
@@ -769,7 +738,7 @@ func _dash_time_management():
 				bounce_attack = true
 				dash_time = 0
 				ATTACK_COLLISION = true
-				velocity = Vector2(300 * direction, -250)
+				velocity = Vector2(300 * direction_full.x, -250)
 func _management():
 			if not TEXTURE_LOCK:
 				_animation_fix()
@@ -806,61 +775,61 @@ func _tulto_dash_fixed():
 	$PossessArea.set_meta("hitstop_time", 0.3)
 	$PossessArea.set_meta("possess_damage", 1)
 	$PossessArea.set_meta("damage", 1)
-	if direction:
-		if y_direction:
+	if direction_full.x:
+		if direction_full.y:
 			generized_dash_direction = generized_dash_direction_list.DIAGONAL
 		else:
 			generized_dash_direction = generized_dash_direction_list.HORIZONTAL
-	match direction:
-		0:
-			match y_direction:
-				1:
-					current_dash_direction = dash_direction.UP
-				-1:
-					current_dash_direction = dash_direction.DOWN
-			generized_dash_direction = generized_dash_direction_list.VERTICAL
-		-1:
-			match y_direction:
-				0:
-					current_dash_direction = dash_direction.RIGHT
-				1:
-					current_dash_direction = dash_direction.UP_RIGHT
-				-1:
+	else:
+		generized_dash_direction = generized_dash_direction_list.VERTICAL
+	match generized_dash_direction:
+		generized_dash_direction_list.HORIZONTAL:
+			if direction_full.x > 0:
+				current_dash_direction = dash_direction.RIGHT
+			elif direction_full.x < 0:
+				current_dash_direction = dash_direction.LEFT
+		generized_dash_direction_list.DIAGONAL:
+			if direction_full.x > 0:
+				if direction_full.y > 0:
 					current_dash_direction = dash_direction.DOWN_RIGHT
-		1:
-			match y_direction:
-				0:
-					current_dash_direction = dash_direction.LEFT
-				1:
-					current_dash_direction = dash_direction.UP_LEFT
-				-1:
+				elif direction_full.y < 0:
+					current_dash_direction = dash_direction.UP_RIGHT
+			elif direction_full.x < 0:
+				if direction_full.y > 0:
 					current_dash_direction = dash_direction.DOWN_LEFT
-	if direction and not y_direction:
+				elif direction_full.y < 0:
+					current_dash_direction = dash_direction.UP_LEFT
+		generized_dash_direction_list.VERTICAL:
+			if direction_full.y > 0:
+				current_dash_direction = dash_direction.DOWN
+			elif direction_full.y < 0:
+				current_dash_direction = dash_direction.UP
+	if direction_full.x and not direction_full.y:
 		dash_time = 2
 		dashing = true
 		next_animation = animation_enum.DASH_HORIZONTAL
-		velocity = Vector2(stats.speed * 4 * direction, 0)
+		velocity = Vector2(stats.speed * 4 * direction_full.x, 0)
 		$PossessArea/PossessShape.disabled = false
-	elif y_direction and not direction:
-		match y_direction:
-			1:
-				current_dash_direction = dash_direction.UP
+	elif direction_full.y and not direction_full.x:
+		match direction_full.y:
 			-1:
+				current_dash_direction = dash_direction.UP
+			1:
 				current_dash_direction = dash_direction.DOWN
 		dash_time = 2
 		dashing = true
 		next_animation = animation_enum.DASH_VERTICAL
-		if y_direction < 0:
+		if direction_full.y < 0:
 			$AnimatedSprite2D.flip_v = true
-		velocity = Vector2(0, stats.speed * 2 * y_direction)
+		velocity = Vector2(0, stats.speed * 2 * direction_full.y)
 		$PossessArea/PossessShape.disabled = false
 	else:
-		if y_direction > 0:
+		if direction_full.y > 0:
 			$AnimatedSprite2D.flip_v = true
 		dash_time = 1.5
 		dashing = true
 		next_animation = animation_enum.DASH_DIAGONAL
-		velocity = Vector2(stats.speed * 2 * direction, stats.speed * 2 * y_direction)
+		velocity = direction_full * Vector2(stats.speed * 2, stats.speed * 2)
 		$PossessArea/PossessShape.disabled = false
 func _process(_delta: float) -> void:
 	if map_changable > 0:
@@ -1104,7 +1073,7 @@ func _animation_fix():
 			if not CROUCH:
 				next_animation = animation_enum.IDLE
 		"move":
-			if not direction:
+			if not direction_full.x:
 				next_animation = animation_enum.IDLE
 		"fall":
 			if not falling:
@@ -1146,3 +1115,19 @@ func _input(event: InputEvent) -> void:
 	return
 	if event.is_action_pressed("up"):
 		_call_jump(1)
+func _spinny_movement(direction):
+	match stats.individual:
+		3:
+			if Input.is_action_just_pressed("shift"):
+				Autoloads.tile_move[stats.individual - 1] = direction * 20
+			Autoloads.tile_move[stats.individual - 1] = direction * 2
+		_:
+			if Input.is_action_just_pressed("shift"):
+				Autoloads.tile_move[stats.individual - 1] = direction * 10
+			Autoloads.tile_move[stats.individual - 1] = direction
+	if direction:
+		Autoloads.spin_moving = true
+		$Sprite2D.rotation_degrees += direction * 10
+		$DamageCollision.rotation_degrees += direction * 10
+	else:
+		Autoloads.spin_moving = false

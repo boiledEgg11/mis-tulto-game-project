@@ -121,3 +121,14 @@ func _possess_start():
 	Autoloads.player.velocity = Vector2(0, 0)
 	position = Vector2(0, 0)
 	velocity = Vector2(0, 0)
+func _stun_management(area: Area2D, sprite: Sprite2D, jump: bool, sprite_normal_path: String, sprite_stun_path: String):
+			sprite.texture = load(sprite_stun_path)
+			stun_time -= 0.1
+			velocity.x = move_toward(velocity.x, 0, 30)
+			if stun_time < 0:
+				state = "stun_jumping"
+				if jump:
+					velocity.y = -200
+				sprite.texture = load(sprite_normal_path)
+				stunned = false
+				stun_time = 0
