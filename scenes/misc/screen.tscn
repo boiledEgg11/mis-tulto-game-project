@@ -111,7 +111,7 @@ script = ExtResource("6_rwckm")
 menu = NodePath("../PanelContainer")
 menu_outside_buttons = NodePath("../MarginContainer")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1198972384 node_paths=PackedStringArray("menu_panel", "menu_button", "outside_menu_buttons")]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1198972384 node_paths=PackedStringArray("menu_panel", "menu_button", "outside_menu_buttons", "update_button")]
 process_mode = 3
 z_index = 5
 offset_left = -132.0
@@ -123,6 +123,7 @@ script = ExtResource("7_iax3x")
 menu_panel = NodePath(".")
 menu_button = NodePath("../TextureButton")
 outside_menu_buttons = NodePath("../MarginContainer")
+update_button = NodePath("../MarginContainer/HBoxContainer/UpdateButton")
 
 [node name="TabContainer" type="TabContainer" parent="PanelContainer" unique_id=1951634350]
 layout_mode = 2
