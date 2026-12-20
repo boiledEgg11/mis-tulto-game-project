@@ -18,7 +18,12 @@ func _death_screen_reset():
 	death_screen_call = false
 	$Control.visible = false
 	Autoloads.PAUSE = false
+	$Control/VBoxContainer/RetryButton.disabled = true
+	$Control/VBoxContainer/QuitButton.disabled = true
 	get_tree().paused = false
+func _death_screen_enable():
+	$Control/VBoxContainer/RetryButton.disabled = false
+	$Control/VBoxContainer/QuitButton.disabled = false
 func _ready() -> void:
 	show_timer = false
 func _physics_process(delta: float) -> void:
@@ -35,6 +40,7 @@ func _physics_process(delta: float) -> void:
 				velocity.y = -500 / (7 - bounces)
 				bounces -= 1
 			if bounces <= 0:
+				_death_screen_enable()
 				velocity = Vector2(0, 0)
 				Autoloads.player.hurt_animation = false
 				Autoloads.player.global_position = Vector2(0, 0) 
