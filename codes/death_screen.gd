@@ -1,6 +1,7 @@
 extends CharacterBody2D
 @onready var cooldown_finished: bool = false
 @onready var initial_position: Vector2
+@onready var bounced: bool = false
 @onready var show_timer: float = 0
 @export var camera: Camera2D
 @export var parent_node: Node2D
@@ -35,11 +36,15 @@ func _physics_process(delta: float) -> void:
 			if show_timer <= 0:
 				cooldown_finished = true
 		if cooldown_finished:
+			if velocity.y > 0:
+				bounced = false
 			velocity += get_gravity() * delta *  1.5
-			if initial_position < global_position:
+			if initial_position < global_position and not bounced:
 				velocity.y = -500 / (7 - bounces)
+				bounced = true
 				bounces -= 1
 			if bounces <= 0:
+				bounced = false
 				_death_screen_enable()
 				velocity = Vector2(0, 0)
 				Autoloads.player.hurt_animation = false
@@ -49,16 +54,13 @@ func _physics_process(delta: float) -> void:
 func _death(file):
 	$Control.visible = true
 	load_file = file
-	show_timer = 3
+	show_timer = 5
 	bounces = 6
 	Autoloads.PAUSE = true
 	death_screen_call = true
-
-
 func _on_retry_button_pressed() -> void:
 	parent_node.call_deferred("_reset",load_file)
 	_death_screen_reset()
-
 func _on_quit_button_pressed() -> void:
 	parent_node.get_parent().call_deferred("_on_home_return_pressed")
 	_death_screen_reset()
