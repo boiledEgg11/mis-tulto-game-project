@@ -3,14 +3,20 @@
 [ext_resource type="Texture2D" uid="uid://c5l2wgassx7k3" path="res://assets/sprites/death_options_background.png" id="1_4gjss"]
 [ext_resource type="Script" uid="uid://b3lrkhf0qso4" path="res://codes/screens_management.gd" id="1_pqr08"]
 [ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="2_e2j42"]
+[ext_resource type="Script" uid="uid://bkqtoa6237m33" path="res://codes/death_screen.gd" id="4_6xojp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqr08"]
 bg_color = Color(0.16209018, 0.25327888, 0.12098902, 1)
 
-[node name="Screen" type="Node2D" unique_id=2001649282]
+[node name="Screen" type="Node2D" unique_id=1596265674]
+process_mode = 3
 script = ExtResource("1_pqr08")
 
-[node name="Control" type="Control" parent="." unique_id=507215552]
+[node name="DeathScreen" type="CharacterBody2D" parent="." unique_id=1171858891]
+position = Vector2(0, -400)
+script = ExtResource("4_6xojp")
+
+[node name="Control" type="Control" parent="DeathScreen" unique_id=507215552]
 process_mode = 3
 visible = false
 z_index = 5
@@ -19,7 +25,7 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Panel" type="Panel" parent="Control" unique_id=1615947011]
+[node name="Panel" type="Panel" parent="DeathScreen/Control" unique_id=1615947011]
 layout_mode = 0
 offset_left = -256.0
 offset_top = -140.0
@@ -27,7 +33,7 @@ offset_right = 256.0
 offset_bottom = 140.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pqr08")
 
-[node name="PanelContainer" type="PanelContainer" parent="Control" unique_id=410631961]
+[node name="PanelContainer" type="PanelContainer" parent="DeathScreen/Control" unique_id=410631961]
 layout_mode = 0
 offset_left = -120.0
 offset_top = -70.0
@@ -36,14 +42,14 @@ offset_bottom = -10.0
 pivot_offset = Vector2(120, 30)
 offset_transform_enabled = true
 
-[node name="Control" type="Control" parent="Control/PanelContainer" unique_id=839868263]
+[node name="Control" type="Control" parent="DeathScreen/Control/PanelContainer" unique_id=839868263]
 layout_mode = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control/PanelContainer/Control" unique_id=1905803541]
+[node name="Sprite2D" type="Sprite2D" parent="DeathScreen/Control/PanelContainer/Control" unique_id=1905803541]
 position = Vector2(120, 30)
 texture = ExtResource("1_4gjss")
 
-[node name="RichTextLabel" type="RichTextLabel" parent="Control/PanelContainer" unique_id=7105858]
+[node name="RichTextLabel" type="RichTextLabel" parent="DeathScreen/Control/PanelContainer" unique_id=7105858]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_font_sizes/normal_font_size = 48
@@ -51,7 +57,7 @@ text = "GAME OVER"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=442338965]
+[node name="VBoxContainer" type="VBoxContainer" parent="DeathScreen/Control" unique_id=442338965]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -61,17 +67,17 @@ offset_right = 72.0
 offset_bottom = 74.0
 grow_horizontal = 2
 
-[node name="Retry Button" type="Button" parent="Control/VBoxContainer" unique_id=106738388]
+[node name="Retry Button" type="Button" parent="DeathScreen/Control/VBoxContainer" unique_id=106738388]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_font_sizes/font_size = 32
 text = "Retry"
 
-[node name="Quit button" type="Button" parent="Control/VBoxContainer" unique_id=266761139]
+[node name="Quit button" type="Button" parent="DeathScreen/Control/VBoxContainer" unique_id=266761139]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_font_sizes/font_size = 32
 text = "Quit to home"
 
-[connection signal="pressed" from="Control/VBoxContainer/Retry Button" to="." method="_on_button_pressed"]
-[connection signal="pressed" from="Control/VBoxContainer/Quit button" to="." method="_on_button_2_pressed"]
+[connection signal="pressed" from="DeathScreen/Control/VBoxContainer/Retry Button" to="DeathScreen" method="_on_retry_button_pressed"]
+[connection signal="pressed" from="DeathScreen/Control/VBoxContainer/Quit button" to="DeathScreen" method="_on_quit_button_pressed"]
