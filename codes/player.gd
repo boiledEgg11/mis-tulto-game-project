@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var queued_jump_timer: float = 0
 @export var test_joystick: VirtualJoystick
 @onready var defeat_animation: bool = false
 @onready var direction_full: Vector2
@@ -76,6 +77,7 @@ enum states {
 	"sprite": "player_sprites",
 	"tag": ["no_possess_stop"]
 }
+@onready var queued_jump: bool = false
 @export var TEXTURE_LOCK: bool
 @export var CHARGE = 0
 @export var ABILITY_USE = true
@@ -181,9 +183,9 @@ func _movement(value: float, facing: float, air: bool):
 	moving = true
 	if KNOCKBACK_DURATION <= 0:
 		if air:
-			velocity.x = move_toward(velocity.x, facing * stats.air_speed * value, abs(stats.air_speed * value / 10))
+			velocity.x = move_toward(velocity.x, facing * stats.air_speed * value, stats.slide * 2)
 		else:
-			velocity.x = move_toward(velocity.x, facing * stats.speed * value, abs(stats.speed * value / 5))
+			velocity.x = move_toward(velocity.x, facing * stats.speed * value, stats.slide * 2)
 func _jump(value: float):
 	velocity.y = stats.jump * value
 func _facing(facing: float):
@@ -363,7 +365,7 @@ func _movments_possessed(delta):
 					_basic_slide_set(30, 0, 30, -0.75, -0.9, -0.75)
 					if not is_on_floor():
 						_basic_gravity(1.5, 2.5, delta)
-					if direction_full.y < 0:
+					if queued_jump:
 						if CHARGE > 7 and was_on_ground:
 							CHARGE = 0
 							_call_jump(1)
@@ -384,7 +386,7 @@ func _movments_possessed(delta):
 				_basic_slide_set(30, 0, 30, -1, -1.2, -1)
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
-					if direction_full.y < 0:
+					if queued_jump:
 						_call_jump(1)
 				_basic_side_movment(1, 1)
 			"Crystaline":
@@ -423,7 +425,7 @@ func _movments_possessed(delta):
 					stats.damage_multiplier = -1
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
-				if direction_full.y < 0:
+				if queued_jump:
 					if CHARGE > 7:
 						CHARGE = 0
 						_call_jump(1)
@@ -471,7 +473,7 @@ func _movments_possessed(delta):
 					DASH_LOCK = false
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction_full.x)
-					if direction_full.y < 0 and not Input.is_action_pressed("space"):
+					if queued_jump and not Input.is_action_pressed("space"):
 						if was_on_ground:
 							was_on_ground = false
 							_jump(0.5)
@@ -550,22 +552,30 @@ func _movments_possessed(delta):
 					DASH_LOCK = false
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction_full.x)
-					if direction_full.y < 0:
+					if queued_jump:
 						_call_jump(1)
 					_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 					if ABILITY_LOCK:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 			_:
-				
 				_facing(direction_full.x)
 				_basic_slide_set(30, 2, 60, -1, -1.2, -0.8)
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
 				if is_on_floor():
-					if direction_full.y < 0:
+					if queued_jump:
 						_call_jump(1)
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("up"):
+		queued_jump_timer = 0.5
+		queued_jump = true
+	if Input.is_action_just_released("up"):
+		queued_jump = false
+	if queued_jump:
+		queued_jump_timer -= 0.1
+		if queued_jump_timer <= 0:
+			queued_jump = false
 	direction_full = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))
 	if abs(direction_full.x) <= 0.3:
 		direction_full.x = 0
@@ -668,7 +678,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					if not CROUCH_BLOCK:
 						CROUCH = false
-			if direction_full.y < 0:
+			if queued_jump:
 				_call_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
 			if current_state == states.NORMAL:
@@ -771,6 +781,14 @@ func _management():
 						$DamageCollision/PlayerDamageCollision.shape.size = Vector2(stats.hitbox.x - 0.5, stats.hitbox.y - 0.5)
 						$DamageCollision/PlayerDamageCollision.position = Vector2(0, 0)
 func _tulto_dash_fixed():
+	if direction_full.x > 0:
+		direction_full.x = 1
+	if direction_full.x < 0:
+		direction_full.x = -1
+	if direction_full.y > 0:
+		direction_full.y = 1
+	if direction_full.y < 0:
+		direction_full.y = -1
 	falling = false
 	moving = false
 	hurt_animation = false
