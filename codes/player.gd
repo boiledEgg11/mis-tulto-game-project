@@ -363,7 +363,7 @@ func _movments_possessed(delta):
 					_basic_slide_set(30, 0, 30, -0.75, -0.9, -0.75)
 					if not is_on_floor():
 						_basic_gravity(1.5, 2.5, delta)
-					if Input.is_action_just_pressed("up"):
+					if direction_full.y < 0:
 						if CHARGE > 7 and was_on_ground:
 							CHARGE = 0
 							_call_jump(1)
@@ -384,7 +384,7 @@ func _movments_possessed(delta):
 				_basic_slide_set(30, 0, 30, -1, -1.2, -1)
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
-					if Input.is_action_just_pressed("up"):
+					if direction_full.y < 0:
 						_call_jump(1)
 				_basic_side_movment(1, 1)
 			"Crystaline":
@@ -423,7 +423,7 @@ func _movments_possessed(delta):
 					stats.damage_multiplier = -1
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
-				if Input.is_action_just_pressed("up"):
+				if direction_full.y < 0:
 					if CHARGE > 7:
 						CHARGE = 0
 						_call_jump(1)
@@ -471,7 +471,7 @@ func _movments_possessed(delta):
 					DASH_LOCK = false
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction_full.x)
-					if Input.is_action_just_pressed("up") and not Input.is_action_pressed("space"):
+					if direction_full.y < 0 and not Input.is_action_pressed("space"):
 						if was_on_ground:
 							was_on_ground = false
 							_jump(0.5)
@@ -550,7 +550,7 @@ func _movments_possessed(delta):
 					DASH_LOCK = false
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction_full.x)
-					if Input.is_action_just_pressed("up"):
+					if direction_full.y < 0:
 						_call_jump(1)
 					_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 					if ABILITY_LOCK:
@@ -562,7 +562,7 @@ func _movments_possessed(delta):
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
 				if is_on_floor():
-					if Input.is_action_just_pressed("up"):
+					if direction_full.y < 0:
 						_call_jump(1)
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
@@ -668,7 +668,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					if not CROUCH_BLOCK:
 						CROUCH = false
-			if Input.is_action_just_pressed("up"):
+			if direction_full.y < 0:
 				_call_jump(1)
 			DASH_Y_CHANGE = Input.get_axis("up", "down")
 			if current_state == states.NORMAL:
