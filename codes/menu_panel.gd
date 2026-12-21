@@ -1,4 +1,4 @@
-extends TabContainer
+extends PanelContainer
 @export var menu_panel: PanelContainer
 @export var menu_button: TextureButton
 @export var outside_menu_buttons:Container
@@ -25,13 +25,11 @@ func _option_changed():
 	update_button.disabled = false
 func _on_check_button_toggled(toggled_on: bool) -> void:
 	_option_changed()
-	return
-	list_changes.defeat_screen =  $ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed
+	list_changes.defeat_screen =  $TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed
 func _on_update_button_pressed() -> void:
 	_option_update()
 func _options_fix():
-	return
-	$ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed = list_changes.defeat_screen
+	$TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed = list_changes.defeat_screen
 func _force_close():
 	updated = false
 	update_button.disabled = true
@@ -58,7 +56,3 @@ func _on_menu_close_button_pressed() -> void:
 		call_deferred("_check_screen_show")
 func _check_screen_show():
 	parent.process_mode = Node.PROCESS_MODE_DISABLED
-func _on_tab_container_tab_clicked(tab: int) -> void:
-	tabs.get_tab_control(tab).visible = true
-func _on_tab_container_tab_button_pressed(tab: int) -> void:
-	tabs.get_tab_control(tab).visible = true
