@@ -3,15 +3,18 @@ extends PanelContainer
 @export var menu_button: TextureButton
 @export var outside_menu_buttons:Container
 @onready var list_changes: Dictionary
+@export var parent: Control
 @export var update_button: BaseButton
+@export var warning_text: PanelContainer
 @onready var updated: bool = false
+@onready var pressable: bool = false
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	list_changes = Autoloads.changed_options.duplicate()
 func _option_update():
 	update_button.disabled = true
 	updated = true
-	Autoloads.changed_options = list_changes.duplicate()
+	Autoloads.changed_options = list_changes.duplicate( )
 func _process(delta: float) -> void:
 	pass
 func _appear():
@@ -26,6 +29,16 @@ func _on_update_button_pressed() -> void:
 	_option_update()
 func _options_fix():
 	$TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed = list_changes.defeat_screen
+func _force_close():
+	updated = true
+	update_button.disabled = true
+	list_changes = Autoloads.changed_options.duplicate()
+	_options_fix()
+	outside_menu_buttons.visible = false
+	outside_menu_buttons.visible = false
+	menu_button.visible = true
+	get_tree().paused = false
+	menu_panel.visible = false
 func _on_menu_close_button_pressed() -> void:
 	if updated:
 		update_button.disabled = true
@@ -37,4 +50,7 @@ func _on_menu_close_button_pressed() -> void:
 		get_tree().paused = false
 		menu_panel.visible = false
 	else:
-		pass
+		warning_text.visible = true
+		call_deferred("_check_screen_show")
+func _check_screen_show():
+	parent.process_mode = Node.PROCESS_MODE_DISABLED

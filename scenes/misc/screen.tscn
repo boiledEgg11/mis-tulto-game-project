@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://pjiqdq6geqxe" path="res://codes/menu_button.gd" id="6_rwckm"]
 [ext_resource type="Script" uid="uid://cqvrl6276nxut" path="res://codes/menu_panel.gd" id="7_iax3x"]
 [ext_resource type="Texture2D" uid="uid://d4ea25gbiotpk" path="res://assets/sprites/cross_sprite.png" id="8_4owlh"]
+[ext_resource type="Script" uid="uid://c1wnyw00u80ig" path="res://codes/menu_warning.gd" id="9_hs5e2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqr08"]
 bg_color = Color(0.16209018, 0.25327888, 0.12098902, 1)
@@ -108,12 +109,19 @@ offset_right = 114.0
 offset_bottom = -62.0
 texture_normal = ExtResource("5_nrr6i")
 script = ExtResource("6_rwckm")
-menu = NodePath("../PanelContainer")
-menu_outside_buttons = NodePath("../MarginContainer")
+menu = NodePath("../MenuScreen/PanelContainer")
+menu_outside_buttons = NodePath("../MenuScreen/MarginContainer")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1198972384 node_paths=PackedStringArray("menu_panel", "menu_button", "outside_menu_buttons", "update_button")]
-process_mode = 3
+[node name="MenuScreen" type="Control" parent="." unique_id=1936598034]
 z_index = 5
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="PanelContainer" type="PanelContainer" parent="MenuScreen" unique_id=1198972384 node_paths=PackedStringArray("menu_panel", "menu_button", "outside_menu_buttons", "parent", "update_button", "warning_text")]
+visible = false
+layout_mode = 0
 offset_left = -132.0
 offset_top = -72.0
 offset_right = 132.0
@@ -121,65 +129,106 @@ offset_bottom = 70.0
 theme = ExtResource("2_e2j42")
 script = ExtResource("7_iax3x")
 menu_panel = NodePath(".")
-menu_button = NodePath("../TextureButton")
+menu_button = NodePath("../../TextureButton")
 outside_menu_buttons = NodePath("../MarginContainer")
+parent = NodePath("..")
 update_button = NodePath("../MarginContainer/HBoxContainer/UpdateButton")
+warning_text = NodePath("../PanelContainer2")
 
-[node name="TabContainer" type="TabContainer" parent="PanelContainer" unique_id=1951634350]
+[node name="TabContainer" type="TabContainer" parent="MenuScreen/PanelContainer" unique_id=1951634350]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 theme_override_constants/side_margin = 76
 current_tab = 0
 tab_0/title = "Misc"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/TabContainer" unique_id=1598286621]
+[node name="ScrollContainer" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=1598286621]
 layout_mode = 2
 metadata/_tab_index = 0
 metadata/_tab_name = "Misc"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/TabContainer/ScrollContainer" unique_id=1236321616]
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer" unique_id=1236321616]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="HSplitContainer" type="HSplitContainer" parent="PanelContainer/TabContainer/ScrollContainer/VBoxContainer" unique_id=745275743]
+[node name="HSplitContainer" type="HSplitContainer" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer/VBoxContainer" unique_id=745275743]
 layout_mode = 2
 split_offsets = PackedInt32Array(80)
 split_offset = 80
 
-[node name="CheckButton" type="CheckButton" parent="PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer" unique_id=1138614283]
+[node name="CheckButton" type="CheckButton" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer" unique_id=1138614283]
 layout_mode = 2
 button_pressed = true
 text = "Enable Defeat Screen
 "
 
-[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1695815614]
+[node name="MarginContainer" type="MarginContainer" parent="MenuScreen" unique_id=1695815614]
+visible = false
+layout_mode = 0
 offset_left = -132.0
 offset_top = -72.0
 offset_right = 132.0
-offset_bottom = -54.0
+offset_bottom = -51.0
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=770483756]
+[node name="HBoxContainer" type="HBoxContainer" parent="MenuScreen/MarginContainer" unique_id=770483756]
 layout_mode = 2
 
-[node name="MenuCloseButton" type="TextureButton" parent="MarginContainer/HBoxContainer" unique_id=2019381858]
-z_index = 6
+[node name="MenuCloseButton" type="TextureButton" parent="MenuScreen/MarginContainer/HBoxContainer" unique_id=2019381858]
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_pivot_ratio = Vector2(1, 1)
 texture_normal = ExtResource("8_4owlh")
 
-[node name="UpdateButton" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1378148575]
-z_index = 5
+[node name="UpdateButton" type="Button" parent="MenuScreen/MarginContainer/HBoxContainer" unique_id=1378148575]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
 text = "Update"
 
+[node name="PanelContainer2" type="PanelContainer" parent="MenuScreen" unique_id=1723649482 node_paths=PackedStringArray("main_parent", "main_panel")]
+process_mode = 3
+visible = false
+layout_mode = 0
+offset_left = -69.0
+offset_top = -29.0
+offset_right = 71.0
+offset_bottom = 27.0
+script = ExtResource("9_hs5e2")
+main_parent = NodePath("..")
+main_panel = NodePath("../PanelContainer")
+
+[node name="Container" type="VBoxContainer" parent="MenuScreen/PanelContainer2" unique_id=424141471]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="MenuScreen/PanelContainer2/Container" unique_id=502638983]
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+text = "Changes have not been saved. Are you sure to return?"
+fit_content = true
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MenuScreen/PanelContainer2/Container" unique_id=1655205377]
+layout_mode = 2
+alignment = 1
+
+[node name="YesButton" type="Button" parent="MenuScreen/PanelContainer2/Container/HBoxContainer" unique_id=619177000]
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+text = "Yes"
+
+[node name="NoButton" type="Button" parent="MenuScreen/PanelContainer2/Container/HBoxContainer" unique_id=1768901437]
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+text = "No
+"
+
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/RetryButton" to="DeathScreen" method="_on_retry_button_pressed"]
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]
 [connection signal="pressed" from="TextureButton" to="TextureButton" method="_on_pressed"]
-[connection signal="toggled" from="PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton" to="PanelContainer" method="_on_check_button_toggled"]
-[connection signal="pressed" from="MarginContainer/HBoxContainer/MenuCloseButton" to="PanelContainer" method="_on_menu_close_button_pressed"]
-[connection signal="pressed" from="MarginContainer/HBoxContainer/UpdateButton" to="PanelContainer" method="_on_update_button_pressed"]
+[connection signal="toggled" from="MenuScreen/PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton" to="MenuScreen/PanelContainer" method="_on_check_button_toggled"]
+[connection signal="pressed" from="MenuScreen/MarginContainer/HBoxContainer/MenuCloseButton" to="MenuScreen/PanelContainer" method="_on_menu_close_button_pressed"]
+[connection signal="pressed" from="MenuScreen/MarginContainer/HBoxContainer/UpdateButton" to="MenuScreen/PanelContainer" method="_on_update_button_pressed"]
+[connection signal="pressed" from="MenuScreen/PanelContainer2/Container/HBoxContainer/YesButton" to="MenuScreen/PanelContainer2" method="_on_yes_button_pressed"]
+[connection signal="pressed" from="MenuScreen/PanelContainer2/Container/HBoxContainer/NoButton" to="MenuScreen/PanelContainer2" method="_on_no_button_pressed"]
