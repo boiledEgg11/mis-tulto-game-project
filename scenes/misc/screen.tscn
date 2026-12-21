@@ -119,7 +119,8 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
-mouse_filter = 1
+mouse_filter = 2
+mouse_behavior_recursive = 1
 
 [node name="PanelContainer" type="PanelContainer" parent="MenuScreen" unique_id=1198972384 node_paths=PackedStringArray("menu_panel", "menu_button", "outside_menu_buttons", "parent", "update_button", "warning_text", "tabs")]
 visible = false
@@ -130,6 +131,7 @@ offset_top = -72.0
 offset_right = 132.0
 offset_bottom = 70.0
 mouse_filter = 2
+mouse_behavior_recursive = 2
 theme = ExtResource("7_rth7h")
 script = ExtResource("7_iax3x")
 menu_panel = NodePath(".")
