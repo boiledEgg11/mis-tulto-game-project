@@ -8,6 +8,7 @@ extends PanelContainer
 @export var warning_text: PanelContainer
 @onready var updated: bool = false
 @onready var pressable: bool = false
+@export var tabs: TabContainer
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	list_changes = Autoloads.changed_options.duplicate()
@@ -57,3 +58,8 @@ func _on_menu_close_button_pressed() -> void:
 		call_deferred("_check_screen_show")
 func _check_screen_show():
 	parent.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _on_tab_container_tab_clicked(tab: int) -> void:
+	print(tab)
+	tabs.get_tab_control(tab).visible = true
