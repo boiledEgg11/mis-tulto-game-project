@@ -103,9 +103,9 @@ offset_bottom = 40.0
 
 [node name="TextureButton" type="TextureButton" parent="." unique_id=2021731879 node_paths=PackedStringArray("menu", "menu_outside_buttons")]
 process_mode = 3
-offset_left = 82.0
+offset_left = 108.0
 offset_top = -78.0
-offset_right = 114.0
+offset_right = 140.0
 offset_bottom = -62.0
 texture_normal = ExtResource("5_nrr6i")
 script = ExtResource("6_rwckm")

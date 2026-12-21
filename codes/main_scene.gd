@@ -33,6 +33,16 @@ var SAVE_DEFAULT: Dictionary = {
 	}
 }
 func _ready() -> void:
+	var initial_options = Autoloads.changed_options.duplicate()
+	if not FileAccess.file_exists("user://save_reuse.save"):
+		var FILE_SETTING_MAKE = FileAccess.open("user://save_reuse.save", FileAccess.WRITE)
+		FILE_SETTING_MAKE.store_var(Autoloads.changed_options.duplicate())
+		FILE_SETTING_MAKE.close()
+	var FILE_SETTING = FileAccess.open("user://save_reuse.save", FileAccess.READ)
+	Autoloads.changed_options = FILE_SETTING.get_var()
+	for i in initial_options:
+		if not Autoloads.changed_options.has(i):
+			Autoloads.changed_options.get_or_add(i, false)
 	var FILE_EMPTY = FileAccess.open("user://save_empty.save", FileAccess.WRITE)
 	FILE_EMPTY.store_var(SAVE_DEFAULT.duplicate())
 	FILE_EMPTY.close()

@@ -11,6 +11,7 @@ extends PanelContainer
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	list_changes = Autoloads.changed_options.duplicate()
+	_options_fix()
 func _option_update():
 	update_button.disabled = true
 	updated = true
@@ -18,7 +19,8 @@ func _option_update():
 func _process(delta: float) -> void:
 	pass
 func _appear():
-	pass
+	update_button.disabled = true
+	updated = true
 func _option_changed():
 	updated = false
 	update_button.disabled = false
@@ -30,7 +32,7 @@ func _on_update_button_pressed() -> void:
 func _options_fix():
 	$TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed = list_changes.defeat_screen
 func _force_close():
-	updated = true
+	updated = false
 	update_button.disabled = true
 	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
@@ -49,6 +51,7 @@ func _on_menu_close_button_pressed() -> void:
 		menu_button.visible = true
 		get_tree().paused = false
 		menu_panel.visible = false
+		updated = false
 	else:
 		warning_text.visible = true
 		call_deferred("_check_screen_show")

@@ -236,6 +236,7 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 func _queued_damage():
 	return queued_damage
 func _death():
+	INVINCIBLE = true
 	hurt_time = 0
 	defeat_animation = true
 	CROUCH = false
