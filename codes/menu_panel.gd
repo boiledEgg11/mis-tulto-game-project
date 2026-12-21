@@ -9,8 +9,10 @@ extends PanelContainer
 @onready var updated: bool = false
 @onready var pressable: bool = false
 @export var tabs: TabContainer
+@onready var full_control_array: Array = [0, 1, 2]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	_control_input_add()
 	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
 func _option_update():
@@ -56,3 +58,14 @@ func _on_menu_close_button_pressed() -> void:
 		call_deferred("_check_screen_show")
 func _check_screen_show():
 	parent.process_mode = Node.PROCESS_MODE_DISABLED
+func _control_input_add():
+	var get_controls = FileAccess.open("res://assets/text/misc/control.txt", FileAccess.READ)
+	var full_control_text = get_controls.get_as_text()
+	get_controls.close()
+	var full_control_array_0 = full_control_text.split("\n")
+	for i in full_control_array_0:
+		var full_control_array_1 = i.split("/;")
+		for l in full_control_array_1[1]:
+			var full_control_array_2 = l.split(",")
+	
+	print(full_control_array)
