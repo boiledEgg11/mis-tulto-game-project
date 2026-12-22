@@ -9,5 +9,8 @@ func _on_option_button_item_selected(index: int) -> void:
 	if index > 1:
 		parent_node.call_deferred("_erase_key_bind_check", index, self)
 func _check_confirmed(index: int):
+	var KeyEvent = InputEventKey.new()
+	KeyEvent.keycode = int(OS.find_keycode_from_string($OptionButton.get_item_text(index)))
+	InputMap.action_erase_event($Label.text, KeyEvent)
 	$OptionButton.remove_item(index)
 	$OptionButton.select(0)

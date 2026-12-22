@@ -17,7 +17,5 @@ func _on_no_button_pressed() -> void:
 func _check_screen_show(index: int, BindNode: Control):
 	current_index = index
 	current_bind = BindNode
-	print(BindNode)
-
 func _on_check_box_pressed(index:int, Node_parent: Control) -> void:
 	pass
