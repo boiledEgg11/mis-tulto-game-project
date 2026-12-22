@@ -14,6 +14,7 @@ extends PanelContainer
 @onready var saved_info: Array
 @onready var controls_list: Array[Array]
 @onready var full_controls_list: Array[Array]
+@export var key_bind_check: PanelContainer
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_control_input_add()
@@ -99,4 +100,5 @@ func _control_input_add():
 		$TabContainer/Controls/VBoxContainer.add_child(new_input)
 		new_input.call_deferred("_add_text", controls[0], controls[1], self)
 func _erase_key_bind_check(index: int, node: Control):
-	pass
+	key_bind_check.visible = true
+	key_bind_check.call_deferred("_check_screen_show", index, node)
