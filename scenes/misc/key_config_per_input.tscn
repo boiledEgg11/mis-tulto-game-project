@@ -3,8 +3,7 @@
 [ext_resource type="Script" uid="uid://br8obgpq1utrh" path="res://codes/key_config.gd" id="1_a7bao"]
 [ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="3_lo8dw"]
 
-[node name="Control" type="Control" unique_id=1869541418]
-layout_mode = 3
+[node name="Control" type="HSplitContainer" unique_id=804782063]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -14,26 +13,14 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+split_offsets = PackedInt32Array(140)
+split_offset = 140
 script = ExtResource("1_a7bao")
 
-[node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=127834500]
-layout_mode = 0
-offset_right = 292.0
-offset_bottom = 20.0
-split_offsets = PackedInt32Array(200)
-split_offset = 200
-
-[node name="Label" type="Label" parent="HSplitContainer" unique_id=1127076350]
+[node name="Label" type="Label" parent="." unique_id=1127076350]
 layout_mode = 2
 theme = ExtResource("3_lo8dw")
 text = "Inputs"
 
-[node name="Tree" type="Tree" parent="HSplitContainer" unique_id=1536179261]
+[node name="OptionButton" type="OptionButton" parent="." unique_id=1179089474]
 layout_mode = 2
-theme = ExtResource("3_lo8dw")
-
-[node name="HSeparator" type="HSeparator" parent="." unique_id=214819730]
-layout_mode = 0
-offset_top = 19.0
-offset_right = 292.0
-offset_bottom = 23.0
