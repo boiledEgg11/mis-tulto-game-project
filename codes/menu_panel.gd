@@ -10,6 +10,7 @@ extends PanelContainer
 @onready var pressable: bool = false
 @export var tabs: TabContainer
 @onready var full_control_array: Array = [0, 1, 2]
+@onready var saved_info: Array
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_control_input_add()
@@ -27,11 +28,11 @@ func _option_changed():
 	update_button.disabled = false
 func _on_check_button_toggled(toggled_on: bool) -> void:
 	_option_changed()
-	list_changes.defeat_screen =  $TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed
+	list_changes.defeat_screen = $TabContainer/MiscOptions/VBoxContainer/HSplitContainer/CheckButton.button_pressed
 func _on_update_button_pressed() -> void:
 	_option_update()
 func _options_fix():
-	$TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton.button_pressed = list_changes.defeat_screen
+	$TabContainer/MiscOptions/VBoxContainer/HSplitContainer/CheckButton.button_pressed = list_changes.defeat_screen
 func _force_close():
 	updated = false
 	update_button.disabled = true
@@ -62,10 +63,10 @@ func _control_input_add():
 	var get_controls = FileAccess.open("res://assets/text/misc/control.txt", FileAccess.READ)
 	var full_control_text = get_controls.get_as_text()
 	get_controls.close()
-	var full_control_array_0 = full_control_text.split("\n")
-	for i in full_control_array_0:
-		var full_control_array_1 = i.split("/;")
-		for l in full_control_array_1[1]:
-			var full_control_array_2 = l.split(",")
-	
-	print(full_control_array)
+	full_control_array[0] = full_control_text.split("\n")
+	full_control_array[0].erase("")
+	for i in full_control_array[0]:
+		full_control_array[1] = i.split("_next_")
+		var temp_array = full_control_array[1]
+		full_control_array[2] = temp_array[1].split(",")
+		print(full_control_array[2])
