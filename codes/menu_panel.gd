@@ -95,9 +95,6 @@ func _control_input_add():
 			var KeyEvent = InputEventKey.new()
 			KeyEvent.keycode = int(OS.find_keycode_from_string(inputs))
 			InputMap.action_add_event(controls[0], KeyEvent)
-	return
-	for inputs in InputMap.get_actions():
-		for input_names in InputMap.get_actions():
-			var input_boxes = TextEdit.new()
-			$TabContainer/Controls/VBoxContainer.add_child(input_boxes)
-			input_boxes.text = input_names
+		var new_input = preload("res://scenes/misc/key_config_per_input.tscn").instantiate()
+		$TabContainer/Controls/VBoxContainer.add_child(new_input)
+		new_input.call_deferred("_add_text", controls[0], controls[1])
