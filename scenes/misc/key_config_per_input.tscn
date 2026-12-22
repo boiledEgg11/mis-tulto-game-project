@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bd133sidbkciu"]
 
 [ext_resource type="Script" uid="uid://br8obgpq1utrh" path="res://codes/key_config.gd" id="1_a7bao"]
+[ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="3_lo8dw"]
 
 [node name="Control" type="Control" unique_id=1946385001]
 layout_mode = 3
@@ -11,7 +12,25 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_a7bao")
 
-[node name="Label" type="Label" parent="." unique_id=1127076350]
+[node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=127834500]
+layout_mode = 0
+offset_right = 303.0
+offset_bottom = 40.0
+split_offsets = PackedInt32Array(50, 50, 50)
+split_offset = 50
+
+[node name="Label" type="Label" parent="HSplitContainer" unique_id=1127076350]
+layout_mode = 2
+theme = ExtResource("3_lo8dw")
+text = "Inputs"
+
+[node name="Tree" type="Tree" parent="HSplitContainer" unique_id=1536179261]
+layout_mode = 2
+theme = ExtResource("3_lo8dw")
+columns = 5
+
+[node name="OptionButton" type="Button" parent="HSplitContainer/Tree" unique_id=1511174431]
 layout_mode = 0
 offset_right = 40.0
-offset_bottom = 23.0
+offset_bottom = 20.0
+text = "Add inputs"

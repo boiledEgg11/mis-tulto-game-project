@@ -2,11 +2,7 @@ extends Control
 func _add_text(name: String, inputs: Array[String]):
 	$Label.text = name
 	for i in inputs:
-		pass
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+		var new_input = Button.new()
+		new_input.theme = load("res://assets/font/font.res")
+		new_input.reparent($Tree)
+		new_input.text = i
