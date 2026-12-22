@@ -11,6 +11,7 @@ extends PanelContainer
 @export var tabs: TabContainer
 @onready var full_control_array: Array = [0, 1, 2]
 @onready var saved_info: Array
+@onready var controls_list: Array[Array]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_control_input_add()
@@ -60,6 +61,7 @@ func _on_menu_close_button_pressed() -> void:
 func _check_screen_show():
 	parent.process_mode = Node.PROCESS_MODE_DISABLED
 func _control_input_add():
+	controls_list.resize(2)
 	var get_controls = FileAccess.open("res://assets/text/misc/control.txt", FileAccess.READ)
 	var full_control_text = get_controls.get_as_text()
 	get_controls.close()
@@ -69,4 +71,6 @@ func _control_input_add():
 		full_control_array[1] = i.split("_next_")
 		var temp_array = full_control_array[1]
 		full_control_array[2] = temp_array[1].split(",")
-		print(full_control_array[2])
+		controls_list[0].append(temp_array[0])
+		controls_list[1].append(full_control_array[2])
+	print(controls_list)
