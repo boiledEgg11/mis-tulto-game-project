@@ -12,6 +12,7 @@ extends PanelContainer
 @onready var full_control_array: Array = [0, 1, 2]
 @onready var saved_info: Array
 @onready var controls_list: Array[Array]
+@onready var full_controls_list: Array[Array]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_control_input_add()
@@ -73,4 +74,28 @@ func _control_input_add():
 		full_control_array[2] = temp_array[1].split(",")
 		controls_list[0].append(temp_array[0])
 		controls_list[1].append(full_control_array[2])
-	print(controls_list)
+	for i in controls_list[0].size():
+		var temp_list = [controls_list[0][i], controls_list[1][i]]
+		full_controls_list.append(temp_list)
+	if not FileAccess.file_exists("user://saved_key_config.save"):
+		var NEW_FILE = FileAccess.open("user://saved_key_config.save", FileAccess.WRITE)
+		NEW_FILE.store_var(full_controls_list)
+	else:
+		var KEY_FILE = FileAccess.open("user://saved_key_config.save", FileAccess.READ)
+		full_controls_list = KEY_FILE.get_var()
+		KEY_FILE.close()
+	for controls in full_controls_list:
+		if not InputMap.has_action(controls[0]):
+			InputMap.add_action(controls[0])
+		for inputs in controls[1]:
+			InputMap.action_add_event(controls[0], inputs)
+func _find_input_event(input: String):
+	match input:
+		"a":
+			return KEY_A
+		"b":
+			return KEY_B
+		"c":
+			return KEY_C
+		"d":
+			return KEY_D
