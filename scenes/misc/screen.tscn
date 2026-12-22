@@ -131,7 +131,7 @@ offset_top = -72.0
 offset_right = 132.0
 offset_bottom = 70.0
 mouse_filter = 2
-mouse_behavior_recursive = 2
+mouse_behavior_recursive = 1
 theme = ExtResource("7_rth7h")
 script = ExtResource("7_iax3x")
 menu_panel = NodePath(".")
@@ -151,50 +151,32 @@ theme = ExtResource("2_e2j42")
 theme_override_constants/side_margin = 76
 current_tab = 0
 tab_0/title = "Misc"
-tab_1/title = "Misc2"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=1598286621]
+[node name="MiscOptions" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=1598286621]
 layout_mode = 2
 metadata/_tab_index = 0
 metadata/_tab_name = "Misc"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer" unique_id=1236321616]
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/MiscOptions" unique_id=1236321616]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="HSplitContainer" type="HSplitContainer" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer/VBoxContainer" unique_id=745275743]
+[node name="HSplitContainer" type="HSplitContainer" parent="MenuScreen/PanelContainer/TabContainer/MiscOptions/VBoxContainer" unique_id=745275743]
 layout_mode = 2
 split_offsets = PackedInt32Array(80)
 split_offset = 80
 
-[node name="CheckButton" type="CheckButton" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer" unique_id=1138614283]
+[node name="CheckButton" type="CheckButton" parent="MenuScreen/PanelContainer/TabContainer/MiscOptions/VBoxContainer/HSplitContainer" unique_id=1138614283]
 layout_mode = 2
 button_pressed = true
 text = "Enable Defeat Screen
 "
 
-[node name="ScrollContainer2" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=838993529]
+[node name="Controls" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=838993529]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 1
-metadata/_tab_name = "Misc2"
-
-[node name="VBoxContainer" type="VBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer2" unique_id=1066037747]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="HSplitContainer" type="HSplitContainer" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer2/VBoxContainer" unique_id=1594081549]
-layout_mode = 2
-split_offsets = PackedInt32Array(80)
-split_offset = 80
-
-[node name="CheckButton" type="CheckButton" parent="MenuScreen/PanelContainer/TabContainer/ScrollContainer2/VBoxContainer/HSplitContainer" unique_id=523364809]
-layout_mode = 2
-button_pressed = true
-text = "Test
-"
 
 [node name="MarginContainer" type="MarginContainer" parent="MenuScreen" unique_id=1695815614]
 visible = false
@@ -203,6 +185,7 @@ offset_left = -132.0
 offset_top = -72.0
 offset_right = 132.0
 offset_bottom = -51.0
+mouse_behavior_recursive = 2
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 2
 
@@ -228,6 +211,8 @@ offset_left = -69.0
 offset_top = -29.0
 offset_right = 71.0
 offset_bottom = 27.0
+mouse_filter = 1
+mouse_behavior_recursive = 2
 script = ExtResource("9_hs5e2")
 main_parent = NodePath("..")
 main_panel = NodePath("../PanelContainer")
@@ -273,7 +258,7 @@ offset_bottom = 70.0
 [connection signal="tab_button_pressed" from="MenuScreen/PanelContainer/TabContainer" to="MenuScreen/PanelContainer" method="_on_tab_container_tab_button_pressed"]
 [connection signal="tab_clicked" from="MenuScreen/PanelContainer/TabContainer" to="MenuScreen/PanelContainer" method="_on_tab_container_tab_clicked"]
 [connection signal="tab_selected" from="MenuScreen/PanelContainer/TabContainer" to="MenuScreen/PanelContainer" method="_on_tab_container_tab_selected"]
-[connection signal="toggled" from="MenuScreen/PanelContainer/TabContainer/ScrollContainer/VBoxContainer/HSplitContainer/CheckButton" to="MenuScreen/PanelContainer" method="_on_check_button_toggled"]
+[connection signal="toggled" from="MenuScreen/PanelContainer/TabContainer/MiscOptions/VBoxContainer/HSplitContainer/CheckButton" to="MenuScreen/PanelContainer" method="_on_check_button_toggled"]
 [connection signal="pressed" from="MenuScreen/MarginContainer/HBoxContainer/MenuCloseButton" to="MenuScreen/PanelContainer" method="_on_menu_close_button_pressed"]
 [connection signal="pressed" from="MenuScreen/MarginContainer/HBoxContainer/UpdateButton" to="MenuScreen/PanelContainer" method="_on_update_button_pressed"]
 [connection signal="pressed" from="MenuScreen/PanelContainer2/Container/HBoxContainer/YesButton" to="MenuScreen/PanelContainer2" method="_on_yes_button_pressed"]

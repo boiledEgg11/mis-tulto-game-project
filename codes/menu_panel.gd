@@ -8,6 +8,7 @@ extends PanelContainer
 @export var warning_text: PanelContainer
 @onready var updated: bool = false
 @onready var pressable: bool = false
+@export var update: bool
 @export var tabs: TabContainer
 @onready var full_control_array: Array = [0, 1, 2]
 @onready var saved_info: Array
@@ -61,7 +62,7 @@ func _on_menu_close_button_pressed() -> void:
 		call_deferred("_check_screen_show")
 func _check_screen_show():
 	parent.process_mode = Node.PROCESS_MODE_DISABLED
-func _control_input_add():
+func _control_input_meiosis():
 	controls_list.resize(2)
 	var get_controls = FileAccess.open("res://assets/text/misc/control.txt", FileAccess.READ)
 	var full_control_text = get_controls.get_as_text()
@@ -77,12 +78,15 @@ func _control_input_add():
 	for i in controls_list[0].size():
 		var temp_list = [controls_list[0][i], controls_list[1][i]]
 		full_controls_list.append(temp_list)
-	if not FileAccess.file_exists("user://saved_key_config.save"):
+func _control_input_add():
+	_control_input_meiosis()
+	if not FileAccess.file_exists("user://saved_key_config.save") or update:
 		var NEW_FILE = FileAccess.open("user://saved_key_config.save", FileAccess.WRITE)
 		NEW_FILE.store_var(full_controls_list)
 	else:
-		var KEY_FILE = FileAccess.open("user://saved_key_config.save", FileAccess.READ)
-
+		var KEY_FILE = FileAccess.open("user://saved_key_config.save", FileAccess.READ_WRITE)
+		full_controls_list = KEY_FILE.get_var()
+		KEY_FILE.store_var(full_controls_list)
 		KEY_FILE.close()
 	for controls in full_controls_list:
 		if not InputMap.has_action(controls[0]):
@@ -90,6 +94,6 @@ func _control_input_add():
 		for inputs in controls[1]:
 			var KeyEvent = InputEventKey.new()
 			KeyEvent.keycode = int(OS.find_keycode_from_string(inputs))
-			print(inputs)
 			InputMap.action_add_event(controls[0], KeyEvent)
-	print(InputMap.action_get_events("move_left"))
+	for inputs in InputMap.get_actions():
+		pass
