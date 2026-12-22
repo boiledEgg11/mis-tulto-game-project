@@ -97,4 +97,6 @@ func _control_input_add():
 			InputMap.action_add_event(controls[0], KeyEvent)
 		var new_input = preload("res://scenes/misc/key_config_per_input.tscn").instantiate()
 		$TabContainer/Controls/VBoxContainer.add_child(new_input)
-		new_input.call_deferred("_add_text", controls[0], controls[1])
+		new_input.call_deferred("_add_text", controls[0], controls[1], self)
+func _erase_key_bind_check(index: int, node: Control):
+	pass
