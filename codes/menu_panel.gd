@@ -82,20 +82,14 @@ func _control_input_add():
 		NEW_FILE.store_var(full_controls_list)
 	else:
 		var KEY_FILE = FileAccess.open("user://saved_key_config.save", FileAccess.READ)
-		full_controls_list = KEY_FILE.get_var()
+
 		KEY_FILE.close()
 	for controls in full_controls_list:
 		if not InputMap.has_action(controls[0]):
 			InputMap.add_action(controls[0])
 		for inputs in controls[1]:
-			InputMap.action_add_event(controls[0], inputs)
-func _find_input_event(input: String):
-	match input:
-		"a":
-			return KEY_A
-		"b":
-			return KEY_B
-		"c":
-			return KEY_C
-		"d":
-			return KEY_D
+			var KeyEvent = InputEventKey.new()
+			KeyEvent.keycode = int(OS.find_keycode_from_string(inputs))
+			print(inputs)
+			InputMap.action_add_event(controls[0], KeyEvent)
+	print(InputMap.action_get_events("move_left"))

@@ -577,7 +577,7 @@ func _physics_process(delta: float) -> void:
 		queued_jump_timer -= 0.1
 		if queued_jump_timer <= 0:
 			queued_jump = false
-	direction_full = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))
+	direction_full = Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("up", "down"))
 	if abs(direction_full.x) <= 0.3:
 		direction_full.x = 0
 	if abs(direction_full.y) <= 0.3:
@@ -1145,10 +1145,6 @@ func _on_attack_collision_area_shape_entered(area_rid: RID, area: Area2D, area_s
 			previous_velocity = velocity
 		hitstop_time = $AttackCollision.get_meta("player_hitstop_time")
 		hitstopped = true
-func _input(event: InputEvent) -> void:
-	return
-	if event.is_action_pressed("up"):
-		_call_jump(1)
 func _spinny_movement(direction):
 	match stats.individual:
 		3:
