@@ -80,4 +80,4 @@ func _on_home_return_pressed() -> void:
 	Autoloads.CURRENT_STATE = "home"
 	queue_free()
 func _tutorial():
-	$Node2D2/Camera2D/TextBox._text_open(0, true)
+	$Node2D2/Camera2D/Screen._text_open(0, true)

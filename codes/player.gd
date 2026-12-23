@@ -647,7 +647,7 @@ func _physics_process(delta: float) -> void:
 	if Autoloads.PLAYER_POSSESSING:
 		_possess_movements(delta)
 		_movments_possessed(delta)
-		if Input.is_action_just_pressed("ability_use") or Autoloads.POSSESS_AMOUNT > 1 or POSSESS_END or not is_instance_valid(Autoloads.POSSESS_ENEMY):
+		if Input.is_action_just_pressed("possess_stop") or Autoloads.POSSESS_AMOUNT > 1 or POSSESS_END or not is_instance_valid(Autoloads.POSSESS_ENEMY):
 			if stats.species == "spinny":
 				Autoloads.move_amount = false
 				Autoloads.tile_move[stats.individual - 1] = 0

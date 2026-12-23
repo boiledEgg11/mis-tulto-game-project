@@ -5,6 +5,7 @@ move_down_next_Down movement_next_Down,S
 jump_next_Jump_next_Up,W
 crouch_next_Crouch_next_Down,Space
 ability_use_next_Use Ability_next_Space
-possess_stop_next_Stop possessing_next_Z,Enter
+possess_stop_next_Stop possessing_next_Enter
 interact_stuff_next_Interact_next_Shift
 menu_open_next_Open menu_next_Tab,Enter
+confirm_text_next_Confirm things_next_Z
