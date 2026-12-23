@@ -102,3 +102,5 @@ func _control_input_add():
 func _erase_key_bind_check(index: int, node: Control):
 	key_bind_check.visible = true
 	key_bind_check.call_deferred("_check_screen_show", index, node)
+func _add_key_bind(node: Control):
+	pass
