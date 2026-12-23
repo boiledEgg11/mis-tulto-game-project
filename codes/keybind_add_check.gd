@@ -1,4 +1,5 @@
 extends PanelContainer
+@export var main_parent: Node
 @onready var current_input_event: String
 @onready var editting: bool = false
 func _input(event: InputEvent) -> void:
@@ -13,3 +14,8 @@ func _input(event: InputEvent) -> void:
 func _on_line_edit_text_changed(new_text: String) -> void:
 	if new_text != " ":
 		$Container/LineEdit.text = " "
+func _close():
+	main_parent.process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+func _on_button_pressed() -> void:
+	_close()
