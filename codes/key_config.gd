@@ -16,3 +16,7 @@ func _check_confirmed(index: int):
 	InputMap.action_erase_event($Label.text, KeyEvent)
 	$OptionButton.remove_item(index)
 	$OptionButton.select(0)
+func _add_input(event: InputEvent):
+	$OptionButton.select(0)
+	$OptionButton.add_item(event.as_text(), -1)
+	InputMap.action_add_event($Label.text, event)

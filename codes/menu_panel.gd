@@ -15,6 +15,7 @@ extends PanelContainer
 @onready var controls_list: Array[Array]
 @onready var full_controls_list: Array[Array]
 @export var key_bind_check: PanelContainer
+@export var key_bind_add_check: PanelContainer
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_control_input_add()
@@ -47,6 +48,8 @@ func _force_close():
 	menu_button.visible = true
 	get_tree().paused = false
 	menu_panel.visible = false
+func _set_new_input(tracked_node: Control, event: InputEvent, ):
+	tracked_node.call_deferred("_add_input", event)
 func _on_menu_close_button_pressed() -> void:
 	if updated:
 		update_button.disabled = true
@@ -79,6 +82,7 @@ func _control_input_meiosis():
 	for i in controls_list[0].size():
 		var temp_list = [controls_list[0][i], controls_list[1][i]]
 		full_controls_list.append(temp_list)
+
 func _control_input_add():
 	_control_input_meiosis()
 	if not FileAccess.file_exists("user://saved_key_config.save") or update:
@@ -103,4 +107,5 @@ func _erase_key_bind_check(index: int, node: Control):
 	key_bind_check.visible = true
 	key_bind_check.call_deferred("_check_screen_show", index, node)
 func _add_key_bind(node: Control):
-	pass
+	key_bind_add_check.visible = true
+	key_bind_add_check.call_deferred("_add_check_appear", node)
