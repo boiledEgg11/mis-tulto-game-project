@@ -67,7 +67,7 @@ func _on_menu_close_button_pressed() -> void:
 func _check_screen_show():
 	parent.process_mode = Node.PROCESS_MODE_DISABLED
 func _control_input_meiosis():
-	controls_list.resize(2)
+	controls_list.resize(3)
 	var get_controls = FileAccess.open("res://assets/text/misc/control.txt", FileAccess.READ)
 	var full_control_text = get_controls.get_as_text()
 	get_controls.close()
@@ -76,13 +76,14 @@ func _control_input_meiosis():
 	for i in full_control_array[0]:
 		full_control_array[1] = i.split("_next_")
 		var temp_array = full_control_array[1]
-		full_control_array[2] = temp_array[1].split(",")
+		full_control_array[2] = temp_array[2].split(",")
 		controls_list[0].append(temp_array[0])
-		controls_list[1].append(full_control_array[2])
+		controls_list[1].append(temp_array[1])
+		controls_list[2].append(full_control_array[2])
 	for i in controls_list[0].size():
-		var temp_list = [controls_list[0][i], controls_list[1][i]]
+		var temp_list = [controls_list[0][i], controls_list[1][i], controls_list[2][i]]
 		full_controls_list.append(temp_list)
-
+	print(full_controls_list)
 func _control_input_add():
 	_control_input_meiosis()
 	if not FileAccess.file_exists("user://saved_key_config.save") or update:
@@ -96,13 +97,13 @@ func _control_input_add():
 	for controls in full_controls_list:
 		if not InputMap.has_action(controls[0]):
 			InputMap.add_action(controls[0])
-		for inputs in controls[1]:
+		for inputs in controls[0]:
 			var KeyEvent = InputEventKey.new()
 			KeyEvent.keycode = int(OS.find_keycode_from_string(inputs))
 			InputMap.action_add_event(controls[0], KeyEvent)
 		var new_input = preload("res://scenes/misc/key_config_per_input.tscn").instantiate()
 		$TabContainer/Controls/VBoxContainer.add_child(new_input)
-		new_input.call_deferred("_add_text", controls[0], controls[1], self)
+		new_input.call_deferred("_add_text", controls[0], controls[1], controls[2], self)
 func _erase_key_bind_check(index: int, node: Control):
 	key_bind_check.visible = true
 	key_bind_check.call_deferred("_check_screen_show", index, node)

@@ -1,10 +1,10 @@
-move_left_next_Left,A
-move_right_next_Right,D
-move_up_next_Up,W
-move_down_next_Down,S
-jump_next_Up,W
-crouch_next_Down,Space
-ability_use_next_Space
-possess_stop_next_Shift
-interact_stuff_next_Z,Enter
-menu_open_next_Tab,Enter
+move_left_next_Left movement_next_Left,A
+move_right_next_Right movement_next_Right,D
+move_up_next_Up movement_next_Up,W
+move_down_next_Down movement_next_Down,S
+jump_next_Jump_next_Up,W
+crouch_next_Crouch_next_Down,Space
+ability_use_next_Use Ability_next_Space
+possess_stop_next_Stop possessing_next_Z,Enter
+interact_stuff_next_Interact_next_Shift
+menu_open_next_Open menu_next_Tab,Enter
