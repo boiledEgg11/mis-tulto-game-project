@@ -54,10 +54,6 @@ func _special_text_call(text_num, pause):
 		current_text = 0
 		_text_open(current_text, pause)
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("j"):
-		_text_open(current_text, true)
-	if Input.is_action_just_pressed("i"):
-		_close_text()
 	if Autoloads.RESET:
 		_close_text()
 		current_text = 0

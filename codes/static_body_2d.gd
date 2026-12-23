@@ -77,8 +77,6 @@ func _raid_files_divide():
 	raid_files_complete.clear()
 	individual_raid_divide_packed.clear()
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("4"):
-		_read_data(true, "raid_1")
 	if raid:
 		if raid_enemies.all(alive_check) and raid:
 			raid_end()

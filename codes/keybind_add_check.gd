@@ -4,8 +4,11 @@ extends PanelContainer
 func _input(event: InputEvent) -> void:
 	if $Container/LineEdit.is_editing():
 		current_input_event = event.as_text()
-		print(current_input_event)
+		if current_input_event.ends_with(" Mouse Button"):
+			if $Container/Button._get_mouse_state():
+				return
 		if not current_input_event.begins_with("Mouse motion at position (("):
+			print(current_input_event)
 			$Container/LineEdit/Label.text = event.as_text()
 func _on_line_edit_text_changed(new_text: String) -> void:
 	if new_text != " ":

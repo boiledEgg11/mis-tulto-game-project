@@ -10,9 +10,6 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("3"):
-		print(Autoloads.SAVE_STUFF.progression_stage.raid_3)
-		Autoloads.SAVE_STUFF.progression_stage.raid_3 = true
 	if Autoloads.SAVE_SCREEN and FILE_OPEN:
 		$BoxContainer2.visible = true
 		

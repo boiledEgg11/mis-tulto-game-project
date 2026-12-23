@@ -197,13 +197,6 @@ func _process(delta: float) -> void:
 			SAVE_SAVE_FILE.close()
 			MAIN.call("_tutorial")
 	else:
-		if Input.is_action_pressed("t"):
-			CHARGE += 1
-			if CHARGE > 100 and Input.is_action_pressed("l"):
-				erase()
-				CHARGE = 0
-		else:
-			CHARGE = 0
 		if OPENED:
 			$Control/GameStarts.visible = false
 			$Control/Label.visible = false

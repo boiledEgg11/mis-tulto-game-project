@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://c1wnyw00u80ig" path="res://codes/menu_warning.gd" id="9_hs5e2"]
 [ext_resource type="Script" uid="uid://c1jn14k2jtypq" path="res://codes/keybind_delete_check.gd" id="11_dyoou"]
 [ext_resource type="Script" uid="uid://n4gfkjy76imr" path="res://codes/keybind_add_check.gd" id="12_ck40u"]
+[ext_resource type="Script" uid="uid://c733xa2pvlri5" path="res://codes/keybind_confirm.gd" id="13_x55pp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqr08"]
 bg_color = Color(0.16209018, 0.25327888, 0.12098902, 1)
@@ -359,6 +360,7 @@ layout_mode = 2
 theme = ExtResource("2_e2j42")
 text = "Comfirm Keybind
 "
+script = ExtResource("13_x55pp")
 
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/RetryButton" to="DeathScreen" method="_on_retry_button_pressed"]
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]

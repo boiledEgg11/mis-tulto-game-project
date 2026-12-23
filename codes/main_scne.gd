@@ -26,8 +26,6 @@ func _enemy_health_bar_set(max_health, current_health):
 	$Camera2D/EnemyHealth/EnemyHealthBar.max_value = tracked_enemy_health[0]
 	$Camera2D/EnemyHealth/EnemyHealthBar.value = tracked_enemy_health[1]
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("5"):
-		_force_erase()
 	if enemy_health_count:
 		$Camera2D/EnemyHealth/EnemyHealthBar.value = tracked_enemy_health
 func _remove_previous_enemy(file):
@@ -204,6 +202,9 @@ func _on_texture_button_5_pressed() -> void:
 	Autoloads.played_time.minute = Autoloads.played_time.hour * -60 + int(Autoloads.play_time / 60000)
 	_save_files(2)
 func _save_update(file):
+		var SAVE_ACCESS_SETTING = FileAccess.open("user://save_reuse.save", FileAccess.WRITE)
+		SAVE_ACCESS_SETTING.store_var(Autoloads.changed_options)
+		SAVE_ACCESS_SETTING.close()
 		var SAVE_ACCESS_1 = FileAccess.open("user://save_1.save", FileAccess.READ)
 		var SAVE_ACCESS_2 = FileAccess.open("user://save_2.save", FileAccess.READ)
 		var SAVE_ACCESS_3 = FileAccess.open("user://save_3.save", FileAccess.READ)

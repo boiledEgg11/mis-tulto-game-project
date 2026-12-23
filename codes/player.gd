@@ -336,7 +336,7 @@ func _possess_movements(delta: float):
 		if INVINCIBLE:
 			$DamageCollision/PlayerDamageCollision.shape.size = Vector2(0, 0)
 		if not DASH_MOVE:
-			if Input.is_action_just_pressed("space"):
+			if Input.is_action_just_pressed("ability_use"):
 				if ability_bar.value == 60:
 					_ability_use(stats.ability)
 func _movments_possessed(delta):
@@ -403,7 +403,7 @@ func _movments_possessed(delta):
 					stats.slide = 45
 				if not is_on_floor():
 					_gravity(2.5, delta)
-				if not Input.is_action_pressed("space"):
+				if not Input.is_action_pressed("ability_use"):
 					DASH_LOCK = true
 					if ability_bar.value >= 60:
 						_ability_use(stats.ability)
@@ -450,11 +450,11 @@ func _movments_possessed(delta):
 				else:
 					stats.slide = 30
 					stats.damage_multiplier = -1
-				if not is_on_floor() and not Input.is_action_pressed("space"):
+				if not is_on_floor() and not Input.is_action_pressed("ability_use"):
 					_basic_gravity(0.2, 1.5, delta)
 				if $groundchecker.is_colliding():
 					CHARGE = 0
-				if not Input.is_action_pressed("space"):
+				if not Input.is_action_pressed("ability_use"):
 					if ability_bar.value == 60:
 						_ability_use(stats.ability)
 					else:
@@ -474,7 +474,7 @@ func _movments_possessed(delta):
 					DASH_LOCK = false
 				if not MOVE_LOCK or not ABILITY_LOCK:
 					_facing(direction_full.x)
-					if queued_jump and not Input.is_action_pressed("space"):
+					if queued_jump and not Input.is_action_pressed("ability_use"):
 						if was_on_ground:
 							was_on_ground = false
 							_jump(0.5)
@@ -490,7 +490,7 @@ func _movments_possessed(delta):
 					Autoloads.move_amount = false
 					Autoloads.tile_move[stats.individual - 1] = 0
 				if not fixed_camera and stats.tag.has("camera_move"):
-					if not Input.is_action_pressed("space"):
+					if not Input.is_action_pressed("ability_use"):
 						camera.call("_camera_position", Autoloads.CAMERA_LOCATION.x, Autoloads.CAMERA_LOCATION.y, true)
 					else:
 						camera.call("_camera_position", position.x, position.y, false)
@@ -519,10 +519,10 @@ func _movments_possessed(delta):
 					_facing(direction_full.x)
 					if direction_full.x and HAS_TARGET == 0:
 						_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
-					if ($groundchecker.is_colliding() or is_on_floor()) and Input.is_action_pressed("up"):
+					if ($groundchecker.is_colliding() or is_on_floor()) and Input.is_action_pressed("move_up"):
 						_jump(0.5)
 					if not is_on_floor():
-						if Input.is_action_pressed("down"):
+						if Input.is_action_pressed("move_down"):
 							_jump(-1)
 						if not $groundchecker.is_colliding():
 							_gravity(0.5, delta)
@@ -539,9 +539,9 @@ func _movments_possessed(delta):
 					stats.damage_multiplier = -1
 				if not is_on_floor():
 					_basic_gravity(1.5, 2.5, delta)
-				if Input.is_action_just_pressed("space"):
+				if Input.is_action_just_pressed("ability_use"):
 					_charge_blink()
-				if not Input.is_action_pressed("space"):
+				if not Input.is_action_pressed("ability_use"):
 					SPEED_MULTIPLIER = 1
 					DASH_LOCK = true
 					if ability_bar.value >= 60:
@@ -568,16 +568,16 @@ func _movments_possessed(delta):
 						_call_jump(1)
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed("up"):
+	if Input.is_action_just_pressed("jump"):
 		queued_jump_timer = 0.5
 		queued_jump = true
-	if Input.is_action_just_released("up"):
+	if Input.is_action_just_released("jump"):
 		queued_jump = false
 	if queued_jump:
 		queued_jump_timer -= 0.1
 		if queued_jump_timer <= 0:
 			queued_jump = false
-	direction_full = Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("up", "down"))
+	direction_full = Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down"))
 	if abs(direction_full.x) <= 0.3:
 		direction_full.x = 0
 	if abs(direction_full.y) <= 0.3:
@@ -619,7 +619,7 @@ func _physics_process(delta: float) -> void:
 		if not body.is_in_group("tile_breakable"):
 			break
 		Autoloads.tile = body.local_to_map(body.position)
-	if Input.is_action_just_pressed("shift"):
+	if Input.is_action_just_pressed("interact_stuff"):
 		if SAVABLE:
 			parent.call("_sprite_change", "BoxContainer", "visible")
 			Autoloads.SAVE_SCREEN = true
@@ -647,7 +647,7 @@ func _physics_process(delta: float) -> void:
 	if Autoloads.PLAYER_POSSESSING:
 		_possess_movements(delta)
 		_movments_possessed(delta)
-		if Input.is_action_just_pressed("ability") or Autoloads.POSSESS_AMOUNT > 1 or POSSESS_END or not is_instance_valid(Autoloads.POSSESS_ENEMY):
+		if Input.is_action_just_pressed("ability_use") or Autoloads.POSSESS_AMOUNT > 1 or POSSESS_END or not is_instance_valid(Autoloads.POSSESS_ENEMY):
 			if stats.species == "spinny":
 				Autoloads.move_amount = false
 				Autoloads.tile_move[stats.individual - 1] = 0
@@ -672,7 +672,7 @@ func _physics_process(delta: float) -> void:
 			if not is_on_floor():
 				_basic_gravity(1.5, 2.5, delta)
 			if is_on_floor():
-				if Input.is_action_pressed("down"):
+				if Input.is_action_pressed("move_down"):
 					CROUCH = true
 					if not animation_lock and not hurt_animation:
 						next_animation = animation_enum.CROUCH
@@ -681,11 +681,11 @@ func _physics_process(delta: float) -> void:
 						CROUCH = false
 			if queued_jump:
 				_call_jump(1)
-			DASH_Y_CHANGE = Input.get_axis("up", "down")
+			DASH_Y_CHANGE = Input.get_axis("move_up", "move_down")
 			if current_state == states.NORMAL:
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 				if ability_bar.value == 60 and direction_full:
-					if Input.is_action_just_pressed("space"): 
+					if Input.is_action_just_pressed("ability_use"): 
 						_tulto_dash_fixed()
 			if hurt_animation:
 				next_animation = animation_enum.HURT
@@ -931,7 +931,7 @@ func _goal():
 	text_box.call_deferred("text_open", 4, true)
 	Progressions.progression.map_1_box = true
 func _charge_blink():
-	while Input.is_action_pressed("space"):
+	while Input.is_action_pressed("ability_use"):
 		await get_tree().create_timer(0.3).timeout
 		$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_explosive_charge.png")
 		await get_tree().create_timer(0.3).timeout
