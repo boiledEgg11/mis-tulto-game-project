@@ -1,0 +1,11 @@
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://w8ipolucoltm"]
+
+[ext_resource type="Texture2D" uid="uid://c3qg8lmvqyuew" path="res://assets/sprites/stylebox_special_pressed.png" id="1_imjdb"]
+
+[resource]
+texture = ExtResource("1_imjdb")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(0, 0, 64, 64)

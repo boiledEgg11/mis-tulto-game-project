@@ -1,20 +1,24 @@
 [gd_scene format=3 uid="uid://bd133sidbkciu"]
 
 [ext_resource type="Script" uid="uid://br8obgpq1utrh" path="res://codes/key_config.gd" id="1_a7bao"]
+[ext_resource type="StyleBox" uid="uid://d37ffnkljvtgc" path="res://assets/resources/special_box/special_idle.tres" id="3_7ftmp"]
 [ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="3_lo8dw"]
+[ext_resource type="StyleBox" uid="uid://w8ipolucoltm" path="res://assets/resources/special_box/special_pressed.tres" id="4_ichwu"]
+[ext_resource type="StyleBox" uid="uid://hk3se046urn2" path="res://assets/resources/special_box/special_selected.tres" id="5_55j4i"]
 
 [node name="Control" type="HSplitContainer" unique_id=804782063]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -5.5
 offset_right = -860.0
-offset_bottom = -628.0
+offset_bottom = -622.5
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-split_offsets = PackedInt32Array(140)
-split_offset = 140
+split_offsets = PackedInt32Array(120)
+split_offset = 120
 script = ExtResource("1_a7bao")
 
 [node name="Label" type="Label" parent="." unique_id=1127076350]
@@ -24,6 +28,11 @@ text = "Inputs"
 
 [node name="OptionButton" type="OptionButton" parent="." unique_id=1179089474]
 layout_mode = 2
+theme = ExtResource("3_lo8dw")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = ExtResource("3_7ftmp")
+theme_override_styles/pressed = ExtResource("4_ichwu")
+theme_override_styles/hover = ExtResource("5_55j4i")
 selected = 0
 item_count = 2
 popup/item_0/text = "See Controls"
