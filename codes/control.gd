@@ -3,16 +3,9 @@ var FILE_OPEN = false
 @onready var Test: Dictionary = {
 	
 }
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if Autoloads.SAVE_SCREEN and FILE_OPEN:
 		$BoxContainer2.visible = true
-		
 	else:
 		$BoxContainer2.visible = false
 	if Autoloads.SAVE_SCREEN and not FILE_OPEN:

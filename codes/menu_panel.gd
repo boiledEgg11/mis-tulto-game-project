@@ -97,7 +97,7 @@ func _control_input_add():
 	for controls in full_controls_list:
 		if not InputMap.has_action(controls[0]):
 			InputMap.add_action(controls[0])
-		for inputs in controls[0]:
+		for inputs in controls[2]:
 			var KeyEvent = InputEventKey.new()
 			KeyEvent.keycode = int(OS.find_keycode_from_string(inputs))
 			InputMap.action_add_event(controls[0], KeyEvent)
