@@ -1,4 +1,8 @@
 extends CharacterBody2D
+@onready var jump_wait: bool = false
+@onready var jump_wait_time: float
+@onready var jumped: bool = false
+@onready var jumped_timer: float = 0
 @onready var queued_jump_timer: float = 0
 @export var test_joystick: VirtualJoystick
 @onready var defeat_animation: bool = false
@@ -103,6 +107,7 @@ enum states {
 @onready var attack_time: bool = false
 @onready var attacking: float = 0
 @onready var hurt_animation: bool = false
+@onready var fast_fall: bool = false
 @onready var hurt_time: float = 0
 @onready var falling: bool = false
 @onready var moving: bool = false
@@ -124,6 +129,7 @@ enum animation_enum {
 	MOVE,
 	CROUCH,
 	FALL,
+	JUMP,
 	HURT,
 	DEFEAT,
 	DASH_HORIZONTAL,
@@ -163,7 +169,10 @@ func _basic_side_movment(base_mult, air_mult):
 		moving = false
 		velocity.x = move_toward(velocity.x, 0, stats.slide)
 func _basic_gravity(base_mult: float, fast_mult: float, delta: float):
-	if direction_full.y > 0:
+	if direction_full.y > 0 or fast_fall:
+		if velocity.y < 0:
+			velocity.y = 0
+		fast_fall = true
 		falling = true
 		_gravity(fast_mult, delta)
 	else:
@@ -187,6 +196,12 @@ func _movement(value: float, facing: float, air: bool):
 		else:
 			velocity.x = move_toward(velocity.x, facing * stats.speed * value, stats.slide * 2)
 func _jump(value: float):
+	jumped_timer = 0.5
+	jump_wait_time = 0.3
+	jump_wait = true
+func _actual_jump(value: float):
+	jump_wait = false
+	jumped = true
 	velocity.y = stats.jump * value
 func _facing(facing: float):
 	if facing > 0:
@@ -568,6 +583,10 @@ func _movments_possessed(delta):
 						_call_jump(1)
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
+	if jump_wait:
+		jump_wait_time -= 0.1
+		if jump_wait_time <= 0:
+			_actual_jump(1)
 	if Input.is_action_just_pressed("jump"):
 		queued_jump_timer = 0.5
 		queued_jump = true
@@ -635,6 +654,8 @@ func _physics_process(delta: float) -> void:
 			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
 	if is_on_floor():
+		jumped = false
+		fast_fall = false
 		was_on_ground = true
 		last_ground_time = 0.5 + abs(velocity.x / 240)
 		falling = false
@@ -1068,6 +1089,8 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 func _animation_change():
 	current_animation = next_animation
 	match next_animation:
+		animation_enum.JUMP:
+			$AnimatedSprite2D.play("jump")
 		animation_enum.DEFEAT:
 			$AnimatedSprite2D.play("defeat")
 		animation_enum.DASH_HORIZONTAL:
@@ -1110,6 +1133,9 @@ func _animation_fix():
 		"fall":
 			if not falling:
 				next_animation = animation_enum.IDLE
+		"jump":
+			if not (jumped or jump_wait):
+				next_animation = animation_enum.IDLE
 	_fix_to_animation()
 func _fix_to_animation():
 	if not dashing:
@@ -1117,6 +1143,8 @@ func _fix_to_animation():
 			next_animation = animation_enum.DEFEAT
 		elif hurt_animation:
 			next_animation = animation_enum.HURT
+		elif jumped or jump_wait:
+			next_animation = animation_enum.JUMP
 		elif falling:
 			next_animation = animation_enum.FALL
 		elif CROUCH:
