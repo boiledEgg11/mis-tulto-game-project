@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://c733xa2pvlri5" path="res://codes/keybind_confirm.gd" id="13_x55pp"]
 [ext_resource type="Texture2D" uid="uid://c3qg8lmvqyuew" path="res://assets/sprites/stylebox_special_pressed.png" id="14_xgvga"]
 [ext_resource type="Texture2D" uid="uid://831jrnoquteh" path="res://assets/sprites/stylebox_special_selected.png" id="15_q4oyu"]
+[ext_resource type="Script" uid="uid://dge5wrv3me8it" path="res://codes/text_box.gd" id="19_q4oyu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqr08"]
 bg_color = Color(0.16209018, 0.25327888, 0.12098902, 1)
@@ -406,6 +407,27 @@ mouse_filter = 1
 theme = ExtResource("2_e2j42")
 text = "Cancel Change"
 script = ExtResource("13_x55pp")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1607297296]
+offset_left = -140.0
+offset_top = 30.0
+offset_right = 140.0
+offset_bottom = 78.0
+theme = ExtResource("2_e2j42")
+theme_override_styles/panel = ExtResource("12_f6l5a")
+script = ExtResource("19_q4oyu")
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=35136601]
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer" unique_id=136041618]
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+text = "Hiii"
 
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/RetryButton" to="DeathScreen" method="_on_retry_button_pressed"]
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]

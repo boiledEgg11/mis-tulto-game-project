@@ -1,0 +1,11 @@
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://cq6wvc543l3us"]
+
+[ext_resource type="Texture2D" uid="uid://bx54nkd0if3f5" path="res://assets/sprites/stylebox_normal_idle.png" id="1_nnkag"]
+
+[resource]
+texture = ExtResource("1_nnkag")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(0, 0, 64, 64)

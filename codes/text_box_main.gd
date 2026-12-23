@@ -13,26 +13,7 @@ func _close_text():
 	$TextureButton.visible = false
 	current_text += 1
 func _normal_text_call(text_num, pause):
-	if text_num < max_line_length:
-		current_text = text_num
-		print(text_num)
-		match text_line[text_num]:
-			"text_break":
-				_close_text()
-			"normal_line":
-				line_is_special = false
-				_cycle_text(pause)
-			"special_line":
-				line_is_special = true
-				_cycle_text(pause)
-			_:
-				$TextureButton.texture_normal = load("res://assets/sprites/textbox_ui.png")
-				$TextureButton.texture_hover = load("res://assets/sprites/textbox_selected_ui.png")
-				$TextureButton.texture_pressed = load("res://assets/sprites/textbox_pressed_ui.png")
-				$TextureButton/RichTextLabel.text = str(text_line[text_num])
-	else:
-		current_text = 0
-		_text_open(current_text, pause)
+	pass
 func _special_text_call(text_num, pause):
 	if text_num < max_line_length:
 		current_text = text_num
