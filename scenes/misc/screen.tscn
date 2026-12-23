@@ -10,6 +10,8 @@
 [ext_resource type="Theme" uid="uid://dw2nj42ectt8" path="res://assets/font/menu_box_font.tres" id="7_rth7h"]
 [ext_resource type="Texture2D" uid="uid://d4ea25gbiotpk" path="res://assets/sprites/cross_sprite.png" id="8_4owlh"]
 [ext_resource type="Script" uid="uid://c1wnyw00u80ig" path="res://codes/menu_warning.gd" id="9_hs5e2"]
+[ext_resource type="Script" uid="uid://c1jn14k2jtypq" path="res://codes/keybind_delete_check.gd" id="11_dyoou"]
+[ext_resource type="Script" uid="uid://n4gfkjy76imr" path="res://codes/keybind_add_check.gd" id="12_ck40u"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqr08"]
 bg_color = Color(0.16209018, 0.25327888, 0.12098902, 1)
@@ -278,7 +280,7 @@ offset_right = 94.5
 offset_bottom = 37.0
 mouse_filter = 1
 mouse_behavior_recursive = 2
-script = ExtResource("9_hs5e2")
+script = ExtResource("11_dyoou")
 main_parent = NodePath("..")
 main_panel = NodePath("../PanelContainer")
 
@@ -313,6 +315,51 @@ theme = ExtResource("2_e2j42")
 text = "No
 "
 
+[node name="KeyBindAddCheck" type="PanelContainer" parent="MenuScreen" unique_id=552235336]
+process_mode = 3
+layout_mode = 0
+offset_left = -94.5
+offset_top = -37.0
+offset_right = 94.5
+offset_bottom = 37.0
+mouse_filter = 1
+mouse_behavior_recursive = 2
+script = ExtResource("12_ck40u")
+
+[node name="Container" type="VBoxContainer" parent="MenuScreen/KeyBindAddCheck" unique_id=161303490]
+layout_mode = 2
+alignment = 1
+
+[node name="RichTextLabel" type="RichTextLabel" parent="MenuScreen/KeyBindAddCheck/Container" unique_id=1731865255]
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+text = "Put next key below:"
+fit_content = true
+horizontal_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="MenuScreen/KeyBindAddCheck/Container" unique_id=1415922821]
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+theme_override_colors/caret_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
+text = " "
+placeholder_text = "Put next key here"
+alignment = 1
+max_length = 1
+keep_editing_on_text_submit = true
+backspace_deletes_composite_character_enabled = true
+
+[node name="Label" type="Label" parent="MenuScreen/KeyBindAddCheck/Container/LineEdit" unique_id=846185878]
+layout_mode = 0
+offset_right = 189.0
+offset_bottom = 19.0
+horizontal_alignment = 1
+
+[node name="Button" type="Button" parent="MenuScreen/KeyBindAddCheck/Container" unique_id=544769211]
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+text = "Comfirm Keybind
+"
+
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/RetryButton" to="DeathScreen" method="_on_retry_button_pressed"]
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]
 [connection signal="pressed" from="TextureButton" to="TextureButton" method="_on_pressed"]
@@ -327,3 +374,5 @@ text = "No
 [connection signal="pressed" from="MenuScreen/KeyBindDeleteCheck/Container/CheckBox" to="MenuScreen/KeyBindDeleteCheck" method="_on_check_box_pressed"]
 [connection signal="pressed" from="MenuScreen/KeyBindDeleteCheck/Container/HBoxContainer/YesButton" to="MenuScreen/KeyBindDeleteCheck" method="_on_yes_button_pressed"]
 [connection signal="pressed" from="MenuScreen/KeyBindDeleteCheck/Container/HBoxContainer/NoButton" to="MenuScreen/KeyBindDeleteCheck" method="_on_no_button_pressed"]
+[connection signal="editing_toggled" from="MenuScreen/KeyBindAddCheck/Container/LineEdit" to="MenuScreen/KeyBindAddCheck" method="_on_line_edit_editing_toggled"]
+[connection signal="text_changed" from="MenuScreen/KeyBindAddCheck/Container/LineEdit" to="MenuScreen/KeyBindAddCheck" method="_on_line_edit_text_changed"]

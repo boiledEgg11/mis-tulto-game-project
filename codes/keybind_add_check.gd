@@ -1,11 +1,12 @@
 extends PanelContainer
+@onready var current_input_event: String
 @onready var editting: bool = false
-func _process(delta: float) -> void:
-	if $Container/LineEdit.is_editing():
-		pass
-func _on_line_edit_editing_toggled(toggled_on: bool) -> void:
-	pass
 func _input(event: InputEvent) -> void:
-	print("writing")
 	if $Container/LineEdit.is_editing():
-		$Container/LineEdit.text = Input.to_string()
+		current_input_event = event.as_text()
+		print(current_input_event)
+		if not current_input_event.begins_with("Mouse motion at position (("):
+			$Container/LineEdit/Label.text = event.as_text()
+func _on_line_edit_text_changed(new_text: String) -> void:
+	if new_text != " ":
+		$Container/LineEdit.text = " "
