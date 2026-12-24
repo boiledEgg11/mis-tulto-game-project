@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var start_fall: bool = false
 @onready var jump_wait: bool = false
 @onready var jump_wait_time: float
 @onready var jumped: bool = false
@@ -129,6 +130,8 @@ enum animation_enum {
 	MOVE,
 	CROUCH,
 	FALL,
+	START_FALL,
+	FALL_IDLE,
 	JUMP,
 	HURT,
 	DEFEAT,
@@ -172,6 +175,7 @@ func _basic_gravity(base_mult: float, fast_mult: float, delta: float):
 	if direction_full.y > 0 or fast_fall:
 		if velocity.y < 0:
 			velocity.y = 0
+		start_fall = false
 		fast_fall = true
 		falling = true
 		_gravity(fast_mult, delta)
@@ -183,6 +187,7 @@ func _gravity(multiplier: float, value: float):
 	else:
 		velocity.y = get_gravity().y * value * multiplier * 15
 		falling = true
+		fast_fall = false
 		next_animation = animation_enum.FALL
 func _call_jump(value: float):
 	if was_on_ground:
@@ -583,6 +588,10 @@ func _movments_possessed(delta):
 						_call_jump(1)
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
+	if jumped:
+		if velocity.y > -30:
+			jumped = false
+			start_fall = true
 	if jump_wait:
 		jump_wait_time -= 0.1
 		if jump_wait_time <= 0:
@@ -1089,6 +1098,8 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 func _animation_change():
 	current_animation = next_animation
 	match next_animation:
+		animation_enum.START_FALL:
+			$AnimatedSprite2D.play("start_fall")
 		animation_enum.JUMP:
 			$AnimatedSprite2D.play("jump")
 		animation_enum.DEFEAT:
@@ -1133,9 +1144,15 @@ func _animation_fix():
 		"fall":
 			if not falling:
 				next_animation = animation_enum.IDLE
+		"start_fall":
+			if not start_fall:
+				next_animation = animation_enum.IDLE
 		"jump":
 			if not (jumped or jump_wait):
 				next_animation = animation_enum.IDLE
+		"start_fall":
+			if $AnimatedSprite2D.animation_finished:
+				next_animation = animation_enum.FALL
 	_fix_to_animation()
 func _fix_to_animation():
 	if not dashing:
@@ -1147,6 +1164,8 @@ func _fix_to_animation():
 			next_animation = animation_enum.JUMP
 		elif falling:
 			next_animation = animation_enum.FALL
+		elif start_fall:
+			next_animation = animation_enum.START_FALL
 		elif CROUCH:
 			next_animation = animation_enum.CROUCH
 		elif moving:
