@@ -1,5 +1,5 @@
 extends PanelContainer
-@export var menu_tab_list: Array[ScrollContainer]
+@export var menu_tab_list: Array[Node]
 @export var menu_panel: PanelContainer
 @export var menu_button: TextureButton
 @export var outside_menu_buttons:Container
@@ -20,8 +20,10 @@ extends PanelContainer
 @onready var options_list: Array
 @onready var full_options_list: Array[Array]
 # Called when the node enters the scene tree for the first time.
-func _changed_option(id: String, input, node: HSplitContainer):
-	list_changes.id = input
+func _changed_option(id: String, input, node: Container):
+	_option_changed()
+	list_changes[id] = input
+	print(list_changes)
 func _ready() -> void:
 	_option_add()
 	_control_input_add()
@@ -37,13 +39,10 @@ func _appear():
 func _option_changed():
 	updated = false
 	update_button.disabled = false
-func _on_check_button_toggled(toggled_on: bool) -> void:
-	_option_changed()
-	list_changes.defeat_screen = $TabContainer/MiscOptions/VBoxContainer/HSplitContainer/CheckButton.button_pressed
 func _on_update_button_pressed() -> void:
 	_option_update()
 func _options_fix():
-	$TabContainer/MiscOptions/VBoxContainer/HSplitContainer/CheckButton.button_pressed = list_changes.defeat_screen
+	pass
 func _force_close():
 	updated = false
 	update_button.disabled = true
@@ -89,7 +88,6 @@ func _control_input_meiosis():
 	for i in controls_list[0].size():
 		var temp_list = [controls_list[0][i], controls_list[1][i], controls_list[2][i]]
 		full_controls_list.append(temp_list)
-	print(full_controls_list)
 func _options_meiosis():
 	options_list.resize(5)
 	var get_options = FileAccess.open("res://assets/text/misc/config_options.txt", FileAccess.READ)
@@ -108,10 +106,11 @@ func _option_add():
 		match i[1]:
 			"bool":
 				new_option = preload("res://scenes/options/bool_option.tscn").instantiate()
+				$TabContainer/MiscOptions/VBoxContainer.add_child(new_option)
 			_:
 				print(i[1])
 				return
-		new_option.call_deferred("_start", i[0], i[2], i[3], i[4], menu_tab_list)
+		new_option.call_deferred("_start", i[0], i[2], i[3], i[4], self)
 func _control_input_add():
 	_control_input_meiosis()
 	if not FileAccess.file_exists("user://saved_key_config.save") or update:

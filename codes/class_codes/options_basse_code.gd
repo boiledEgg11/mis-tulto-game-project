@@ -4,6 +4,7 @@ enum option_category {
 	KEYBINDS,
 	OPTIONS
 }
+@onready var main_refer_node: Control
 @export var text_displayed: RichTextLabel
 @onready var category: int
 @onready var display_info: Array = [
@@ -11,13 +12,12 @@ enum option_category {
 	null,
 	null
 ]
-func _start(id: String, display_name: String, initial_value: String, this_category: String, possible_tabs: Array):
-	print(possible_tabs)
+func _start(id: String, display_name: String, initial_value: String, this_category: String, main_node: Control):
+	text_displayed.text = display_name
+	main_refer_node = main_node
 	match this_category:
 		"misc":
 			category = option_category.MISC
-			reparent(possible_tabs[0])
 		"keybinds":
 			category = option_category.KEYBINDS
-			reparent(possible_tabs[1])
 	display_info = [id, display_name, initial_value, category]
