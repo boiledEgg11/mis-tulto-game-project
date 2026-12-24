@@ -662,6 +662,7 @@ func _physics_process(delta: float) -> void:
 			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
 	if is_on_floor():
+		foward_fall = false
 		start_fall = false
 		jumped = false
 		fast_fall = false
@@ -791,6 +792,7 @@ func _dash_time_management():
 func _management():
 				_animation_fix()
 				if current_animation != next_animation:
+					print(next_animation)
 					_animation_change()
 				if CROUCH:
 					stats.speed = 30
@@ -1085,7 +1087,6 @@ func _load_possess_movement():
 	await get_tree().process_frame
 	$PossessArea.set_meta("possess_damage", 1)
 	foward_fall = true
-	next_animation = animation_enum.FALL
 	current_state = states.LOAD_JUMP
 	velocity = Vector2(0, -300)
 	animation_lock = true
@@ -1095,6 +1096,7 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 	if enemy.global_position < global_position:
 		velocity = Vector2(100,-100) * multiplier
 func _animation_change():
+	print(next_animation)
 	current_animation = next_animation
 	match next_animation:
 		animation_enum.FALL_IDLE:
@@ -1122,8 +1124,9 @@ func _animation_change():
 		animation_enum.DASH_DIAGONAL:
 			$AnimatedSprite2D.play("dash_diagonal")
 func _fix_to_idle():
-	print(currently_played_animation)
 	next_animation = animation_enum.IDLE
+	if next_animation == animation_enum.IDLE:
+		pass
 func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
@@ -1141,10 +1144,9 @@ func _animation_fix():
 				_fix_to_idle()
 		"crouch":
 			if not CROUCH:
-				print(CROUCH)
 				_fix_to_idle()
 		"move":
-			if not direction_full.x:
+			if not moving:
 				_fix_to_idle()
 		"fall":
 			if not foward_fall:
@@ -1160,6 +1162,7 @@ func _animation_fix():
 				_fix_to_idle()
 	_fix_to_animation()
 func _fix_to_animation():
+	print(moving)
 	if not dashing:
 		if defeat_animation:
 			next_animation = animation_enum.DEFEAT
