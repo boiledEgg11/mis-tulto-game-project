@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var foward_fall: bool = false
 @onready var start_fall: bool = false
 @onready var jump_wait: bool = false
 @onready var jump_wait_time: float
@@ -188,7 +189,6 @@ func _gravity(multiplier: float, value: float):
 		velocity.y = get_gravity().y * value * multiplier * 15
 		falling = true
 		fast_fall = false
-		next_animation = animation_enum.FALL
 func _call_jump(value: float):
 	if was_on_ground:
 		was_on_ground = false
@@ -252,7 +252,6 @@ func _health_process(DAMAGE: float, knockback: bool, way: float, inflicted_hitst
 		invincible_timer = 7.5
 		invincible_count = true
 		await get_tree().create_timer(0.2).timeout
-		TEXTURE_LOCK = false
 func _queued_damage():
 	return queued_damage
 func _death():
@@ -589,7 +588,7 @@ func _movments_possessed(delta):
 				_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 func _physics_process(delta: float) -> void:
 	if jumped:
-		if velocity.y > -30:
+		if velocity.y > -40:
 			jumped = false
 			start_fall = true
 	if jump_wait:
@@ -627,7 +626,7 @@ func _physics_process(delta: float) -> void:
 			ATTACK_COLLISION = true
 	if KNOCKBACK_DURATION > 0:
 		KNOCKBACK_DURATION -= 0.1
-	if not TEXTURE_LOCK and not Autoloads.PLAYER_POSSESSING:
+	if not Autoloads.PLAYER_POSSESSING:
 		$Sprite2D.visible = false
 		$AnimatedSprite2D.visible = true
 	if ATTACK_COLLISION:
@@ -663,6 +662,7 @@ func _physics_process(delta: float) -> void:
 			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
 	if is_on_floor():
+		start_fall = false
 		jumped = false
 		fast_fall = false
 		was_on_ground = true
@@ -789,7 +789,6 @@ func _dash_time_management():
 				ATTACK_COLLISION = true
 				velocity = Vector2(300 * direction_full.x, -250)
 func _management():
-			if not TEXTURE_LOCK:
 				_animation_fix()
 				if current_animation != next_animation:
 					_animation_change()
@@ -1085,7 +1084,7 @@ func _load_possess_movement():
 	$AnimatedSprite2D.play("idle")
 	await get_tree().process_frame
 	$PossessArea.set_meta("possess_damage", 1)
-	falling = true
+	foward_fall = true
 	next_animation = animation_enum.FALL
 	current_state = states.LOAD_JUMP
 	velocity = Vector2(0, -300)
@@ -1098,6 +1097,8 @@ func _attack_knockback(enemy: Node, multiplier: Vector2):
 func _animation_change():
 	current_animation = next_animation
 	match next_animation:
+		animation_enum.FALL_IDLE:
+			$AnimatedSprite2D.play("fall_idle")
 		animation_enum.START_FALL:
 			$AnimatedSprite2D.play("start_fall")
 		animation_enum.JUMP:
@@ -1120,39 +1121,43 @@ func _animation_change():
 			$AnimatedSprite2D.play("dash_vertical")
 		animation_enum.DASH_DIAGONAL:
 			$AnimatedSprite2D.play("dash_diagonal")
+func _fix_to_idle():
+	print(currently_played_animation)
+	next_animation = animation_enum.IDLE
 func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
 		"defeat":
 			if not defeat_animation:
-				next_animation = animation_enum.IDLE
+				_fix_to_idle()
 		"dash_vertical":
 			if not dashing:
-				next_animation = animation_enum.IDLE
+				_fix_to_idle()
 		"dash_diagonal":
 			if not dashing:
-				next_animation = animation_enum.IDLE
+				_fix_to_idle()
 		"dash":
 			if not dashing:
-				next_animation = animation_enum.IDLE
+				_fix_to_idle()
 		"crouch":
 			if not CROUCH:
-				next_animation = animation_enum.IDLE
+				print(CROUCH)
+				_fix_to_idle()
 		"move":
 			if not direction_full.x:
-				next_animation = animation_enum.IDLE
+				_fix_to_idle()
 		"fall":
-			if not falling:
-				next_animation = animation_enum.IDLE
+			if not foward_fall:
+				_fix_to_idle()
 		"start_fall":
 			if not start_fall:
-				next_animation = animation_enum.IDLE
+				_fix_to_idle()
 		"jump":
 			if not (jumped or jump_wait):
-				next_animation = animation_enum.IDLE
-		"start_fall":
-			if $AnimatedSprite2D.animation_finished:
-				next_animation = animation_enum.FALL
+				_fix_to_idle()
+		"fall_idle":
+			if not falling:
+				_fix_to_idle()
 	_fix_to_animation()
 func _fix_to_animation():
 	if not dashing:
@@ -1162,10 +1167,12 @@ func _fix_to_animation():
 			next_animation = animation_enum.HURT
 		elif jumped or jump_wait:
 			next_animation = animation_enum.JUMP
-		elif falling:
+		elif foward_fall:
 			next_animation = animation_enum.FALL
+		elif falling:
+			next_animation = animation_enum.FALL_IDLE
 		elif start_fall:
-			next_animation = animation_enum.START_FALL
+				next_animation = animation_enum.START_FALL
 		elif CROUCH:
 			next_animation = animation_enum.CROUCH
 		elif moving:
