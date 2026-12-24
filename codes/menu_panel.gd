@@ -19,11 +19,9 @@ extends PanelContainer
 @export var key_bind_add_check: PanelContainer
 @onready var options_list: Array
 @onready var full_options_list: Array[Array]
-# Called when the node enters the scene tree for the first time.
 func _changed_option(id: String, input, node: Container):
 	_option_changed()
 	list_changes[id] = input
-	print(list_changes)
 func _ready() -> void:
 	_option_add()
 	_control_input_add()

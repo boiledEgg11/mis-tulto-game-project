@@ -7,6 +7,7 @@ enum option_category {
 @onready var main_refer_node: Control
 @export var text_displayed: RichTextLabel
 @onready var category: int
+@export var input_button: Button
 @onready var display_info: Array = [
 	null,
 	null,
