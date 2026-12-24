@@ -20,8 +20,10 @@ extends PanelContainer
 @onready var options_list: Array
 @onready var full_options_list: Array[Array]
 # Called when the node enters the scene tree for the first time.
+func _changed_option(id: String, input, node: HSplitContainer):
+	list_changes.id = input
 func _ready() -> void:
-	_options_meiosis()
+	_option_add()
 	_control_input_add()
 	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
@@ -98,14 +100,16 @@ func _options_meiosis():
 	for i in options_list[0]:
 		options_list[1] = i.split(";")
 		full_options_list.append(options_list[1])
-	print(full_options_list)
 func _option_add():
+	_options_meiosis()
 	for i in full_options_list:
+		print(i[1])
 		var new_option:Control
-		match i[2]:
+		match i[1]:
 			"bool":
 				new_option = preload("res://scenes/options/bool_option.tscn").instantiate()
 			_:
+				print(i[1])
 				return
 		new_option.call_deferred("_start", i[0], i[2], i[3], i[4], menu_tab_list)
 func _control_input_add():

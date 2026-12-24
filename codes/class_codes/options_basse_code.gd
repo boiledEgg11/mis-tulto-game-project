@@ -4,8 +4,15 @@ enum option_category {
 	KEYBINDS,
 	OPTIONS
 }
+@export var text_displayed: RichTextLabel
 @onready var category: int
-func _start(id: String, display_name: String, initial_value: String, this_category: String, possible_tabs: Array[Node]):
+@onready var display_info: Array = [
+	null,
+	null,
+	null
+]
+func _start(id: String, display_name: String, initial_value: String, this_category: String, possible_tabs: Array):
+	print(possible_tabs)
 	match this_category:
 		"misc":
 			category = option_category.MISC
@@ -13,3 +20,4 @@ func _start(id: String, display_name: String, initial_value: String, this_catego
 		"keybinds":
 			category = option_category.KEYBINDS
 			reparent(possible_tabs[1])
+	display_info = [id, display_name, initial_value, category]
