@@ -15,10 +15,12 @@
 [ext_resource type="StyleBox" uid="uid://hk3se046urn2" path="res://assets/resources/special_box/special_selected.tres" id="12_6k5tf"]
 [ext_resource type="Script" uid="uid://n4gfkjy76imr" path="res://codes/keybind_add_check.gd" id="12_ck40u"]
 [ext_resource type="StyleBox" uid="uid://d37ffnkljvtgc" path="res://assets/resources/special_box/special_idle.tres" id="12_f6l5a"]
+[ext_resource type="StyleBox" uid="uid://cgxgqynalqkmo" path="res://assets/resources/special_box/special_disabled.tres" id="13_lh1oj"]
 [ext_resource type="Script" uid="uid://c733xa2pvlri5" path="res://codes/keybind_confirm.gd" id="13_x55pp"]
 [ext_resource type="Texture2D" uid="uid://c3qg8lmvqyuew" path="res://assets/sprites/stylebox_special_pressed.png" id="14_xgvga"]
 [ext_resource type="Texture2D" uid="uid://831jrnoquteh" path="res://assets/sprites/stylebox_special_selected.png" id="15_q4oyu"]
 [ext_resource type="Script" uid="uid://dge5wrv3me8it" path="res://codes/text_box.gd" id="19_q4oyu"]
+[ext_resource type="StyleBox" uid="uid://cq6wvc543l3us" path="res://assets/resources/plain_box/plain_idle.tres" id="20_a88sy"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqr08"]
 bg_color = Color(0.16209018, 0.25327888, 0.12098902, 1)
@@ -110,22 +112,11 @@ theme_override_font_sizes/font_size = 32
 disabled = true
 text = "Quit to home"
 
-[node name="Control" type="Control" parent="." unique_id=1018881159]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="TextureRect" type="TextureRect" parent="Control" unique_id=196624520]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
 [node name="TabBar" type="TabBar" parent="." unique_id=524703799]
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="TextureButton" type="TextureButton" parent="." unique_id=2021731879 node_paths=PackedStringArray("menu", "menu_outside_buttons")]
+[node name="MenuButton" type="TextureButton" parent="." unique_id=2021731879 node_paths=PackedStringArray("menu", "menu_outside_buttons")]
 process_mode = 3
 offset_left = 108.0
 offset_top = -78.0
@@ -159,11 +150,12 @@ theme = ExtResource("7_rth7h")
 theme_override_styles/panel = ExtResource("12_f6l5a")
 script = ExtResource("7_iax3x")
 menu_panel = NodePath(".")
-menu_button = NodePath("../../TextureButton")
+menu_button = NodePath("../../MenuButton")
 outside_menu_buttons = NodePath("../MarginContainer")
 parent = NodePath("..")
 update_button = NodePath("../MarginContainer/HBoxContainer/UpdateButton")
 warning_text = NodePath("../CloseSaveCheck")
+update = true
 tabs = NodePath("TabContainer")
 key_bind_check = NodePath("../KeyBindDeleteCheck")
 key_bind_add_check = NodePath("../KeyBindAddCheck")
@@ -247,6 +239,7 @@ theme = ExtResource("2_e2j42")
 theme_override_styles/normal = ExtResource("12_f6l5a")
 theme_override_styles/pressed = ExtResource("11_7proa")
 theme_override_styles/hover = ExtResource("12_6k5tf")
+theme_override_styles/disabled = ExtResource("13_lh1oj")
 text = "Update"
 
 [node name="CloseSaveCheck" type="PanelContainer" parent="MenuScreen" unique_id=1723649482 node_paths=PackedStringArray("main_parent", "main_panel")]
@@ -408,7 +401,8 @@ theme = ExtResource("2_e2j42")
 text = "Cancel Change"
 script = ExtResource("13_x55pp")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1607297296]
+[node name="TextBox" type="PanelContainer" parent="." unique_id=1607297296]
+z_index = 6
 offset_left = -140.0
 offset_top = 30.0
 offset_right = 140.0
@@ -416,22 +410,23 @@ offset_bottom = 78.0
 theme = ExtResource("2_e2j42")
 theme_override_styles/panel = ExtResource("12_f6l5a")
 script = ExtResource("19_q4oyu")
+stylebox_plain = ExtResource("20_a88sy")
+stylebox_special = ExtResource("12_f6l5a")
 
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=35136601]
+[node name="MarginContainer" type="MarginContainer" parent="TextBox" unique_id=35136601]
 layout_mode = 2
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 2
 theme_override_constants/margin_bottom = 2
 
-[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer" unique_id=136041618]
+[node name="RichTextLabel" type="RichTextLabel" parent="TextBox/MarginContainer" unique_id=136041618]
 layout_mode = 2
 theme = ExtResource("2_e2j42")
-text = "Hiii"
 
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/RetryButton" to="DeathScreen" method="_on_retry_button_pressed"]
 [connection signal="pressed" from="DeathScreen/Control/VBoxContainer/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]
-[connection signal="pressed" from="TextureButton" to="TextureButton" method="_on_pressed"]
+[connection signal="pressed" from="MenuButton" to="MenuButton" method="_on_pressed"]
 [connection signal="tab_button_pressed" from="MenuScreen/PanelContainer/TabContainer" to="MenuScreen/PanelContainer" method="_on_tab_container_tab_button_pressed"]
 [connection signal="tab_clicked" from="MenuScreen/PanelContainer/TabContainer" to="MenuScreen/PanelContainer" method="_on_tab_container_tab_clicked"]
 [connection signal="tab_selected" from="MenuScreen/PanelContainer/TabContainer" to="MenuScreen/PanelContainer" method="_on_tab_container_tab_selected"]

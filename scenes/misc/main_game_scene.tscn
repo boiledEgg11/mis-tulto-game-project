@@ -33,12 +33,9 @@
 [ext_resource type="Texture2D" uid="uid://ch0b75j42ipbv" path="res://assets/sprites/health_bar_border_player_low.png" id="30_4ay60"]
 [ext_resource type="FontFile" uid="uid://cgwdomnq3h6s2" path="res://assets/sprites/Mistultotest.ttf" id="31_1gm6l"]
 [ext_resource type="Texture2D" uid="uid://p5b0tf0malmn" path="res://assets/sprites/health_bar_base.png" id="31_024cb"]
+[ext_resource type="Script" uid="uid://bi2s2xt2y71wj" path="res://codes/health_ui.gd" id="31_tpr6w"]
 [ext_resource type="Script" uid="uid://8efb4j62k03y" path="res://codes/player_health.gd" id="32_6g6um"]
-[ext_resource type="Script" uid="uid://b45l2nto7dmhc" path="res://codes/text_box_main.gd" id="33_2uhwa"]
 [ext_resource type="Texture2D" uid="uid://cmngw7almf3bp" path="res://assets/sprites/ability_bar_border_player_charging.png" id="33_4ay60"]
-[ext_resource type="Texture2D" uid="uid://bpv4sritnurrv" path="res://assets/sprites/textbox_ui.png" id="34_mqlpm"]
-[ext_resource type="Texture2D" uid="uid://ctqis8dkyb25x" path="res://assets/sprites/textbox_pressed_ui.png" id="35_rqjy0"]
-[ext_resource type="Texture2D" uid="uid://8tcjiph7x6t5" path="res://assets/sprites/textbox_selected_ui.png" id="36_7k2ux"]
 [ext_resource type="Script" uid="uid://b2il5g8rqjwss" path="res://codes/ability_bar.gd" id="37_xq862"]
 [ext_resource type="Script" uid="uid://bfhsm3rl0554h" path="res://codes/player.gd" id="38_1ys7u"]
 [ext_resource type="Script" uid="uid://bogx1kmgoq4ea" path="res://codes/enemy_health.gd" id="38_4ay60"]
@@ -56,7 +53,10 @@
 [ext_resource type="Texture2D" uid="uid://b82704dwmt7im" path="res://assets/sprites/player_dash_vertical.png" id="44_6g6um"]
 [ext_resource type="Texture2D" uid="uid://by0xtcu6q3j2l" path="res://assets/placeholders/placeholder_player.png" id="44_8r1ph"]
 [ext_resource type="Texture2D" uid="uid://cs8xk0ud1nj5h" path="res://assets/placeholders/placeholder_explosion.png" id="45_d30cp"]
+[ext_resource type="Texture2D" uid="uid://dh6t7yj8fnkps" path="res://assets/sprites/player_fall_idle.png" id="47_5ejpo"]
+[ext_resource type="Texture2D" uid="uid://ctd82saoooryo" path="res://assets/sprites/player_jump.png" id="49_i62xn"]
 [ext_resource type="Texture2D" uid="uid://d35esnw5x54f" path="res://assets/sprites/player_defeat.png" id="49_tpr6w"]
+[ext_resource type="Texture2D" uid="uid://c3cgw3mykrebc" path="res://assets/sprites/player_start_fall.png" id="51_ustdj"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7u3wu"]
 
@@ -1955,14 +1955,6 @@ cache/0/36/0/underline_position = 5.375
 cache/0/36/0/underline_thickness = 1.796875
 cache/0/36/0/scale = 1.0
 
-[sub_resource type="InputEventKey" id="InputEventKey_wt704"]
-device = -1
-keycode = 90
-unicode = 122
-
-[sub_resource type="Shortcut" id="Shortcut_hq71a"]
-events = [SubResource("InputEventKey_wt704")]
-
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_024cb"]
 load_path = "res://.godot/imported/health_bar_base.png-8d7a97e24560d90b9659487f6360a54b.ctex"
 
@@ -2066,6 +2058,14 @@ region = Rect2(32, 0, 16, 18)
 atlas = ExtResource("42_crrov")
 region = Rect2(48, 0, 16, 18)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_d30cp"]
+atlas = ExtResource("47_5ejpo")
+region = Rect2(0, 0, 25, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_221sq"]
+atlas = ExtResource("47_5ejpo")
+region = Rect2(0, 22, 25, 22)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_7mj2a"]
 atlas = ExtResource("39_srasg")
 region = Rect2(0, 0, 20, 18)
@@ -2093,6 +2093,26 @@ region = Rect2(0, 0, 20, 18)
 [sub_resource type="AtlasTexture" id="AtlasTexture_7plk7"]
 atlas = ExtResource("40_laqfo")
 region = Rect2(40, 0, 20, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mqlpm"]
+atlas = ExtResource("49_i62xn")
+region = Rect2(0, 0, 25, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rqjy0"]
+atlas = ExtResource("49_i62xn")
+region = Rect2(25, 0, 25, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7k2ux"]
+atlas = ExtResource("49_i62xn")
+region = Rect2(50, 0, 25, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_srasg"]
+atlas = ExtResource("49_i62xn")
+region = Rect2(125, 0, 25, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_laqfo"]
+atlas = ExtResource("49_i62xn")
+region = Rect2(150, 0, 25, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_crrov"]
 atlas = ExtResource("41_wla53")
@@ -2125,6 +2145,30 @@ region = Rect2(48, 0, 24, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_eir7l"]
 atlas = ExtResource("41_wla53")
 region = Rect2(24, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uanib"]
+atlas = ExtResource("51_ustdj")
+region = Rect2(0, 0, 25, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_64an7"]
+atlas = ExtResource("51_ustdj")
+region = Rect2(0, 22, 25, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wla53"]
+atlas = ExtResource("51_ustdj")
+region = Rect2(0, 44, 25, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_241n0"]
+atlas = ExtResource("51_ustdj")
+region = Rect2(0, 66, 25, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_clpeo"]
+atlas = ExtResource("51_ustdj")
+region = Rect2(0, 88, 25, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8r1ph"]
+atlas = ExtResource("51_ustdj")
+region = Rect2(0, 110, 25, 22)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_5ejpo"]
 animations = [{
@@ -2235,6 +2279,17 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_d30cp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_221sq")
+}],
+"loop": 1,
+"name": &"fall_idle",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_7mj2a")
 }, {
 "duration": 1.0,
@@ -2266,6 +2321,26 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_mqlpm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rqjy0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7k2ux")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_srasg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_laqfo")
+}],
+"loop": 0,
+"name": &"jump",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_crrov")
 }, {
 "duration": 1.0,
@@ -2292,6 +2367,29 @@ animations = [{
 "loop": 1,
 "name": &"move",
 "speed": 10.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uanib")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_64an7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wla53")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_241n0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_clpeo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8r1ph")
+}],
+"loop": 0,
+"name": &"start_fall",
+"speed": 24.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tpr6w"]
@@ -2346,6 +2444,7 @@ script = ExtResource("5_jlpxa")
 
 [node name="Control" type="Control" parent="Node2D2/Camera2D" unique_id=1168118305]
 process_mode = 3
+visible = false
 z_index = 4
 z_as_relative = false
 layout_mode = 3
@@ -2580,31 +2679,37 @@ texture_normal = ExtResource("25_s2p5w")
 texture_pressed = ExtResource("26_wcx5q")
 texture_hover = ExtResource("27_3mit1")
 
-[node name="BoxContainer" type="BoxContainer" parent="Node2D2/Camera2D" unique_id=1031197847]
-process_mode = 3
-z_index = 3
-offset_left = -130.0
-offset_top = 52.5
-offset_right = -50.0
-offset_bottom = 80.5
-vertical = true
+[node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("camera", "parent_node") instance=ExtResource("43_5ejpo")]
+visible = false
+camera = NodePath("..")
+parent_node = NodePath("../..")
 
-[node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer" unique_id=74481017 node_paths=PackedStringArray("parent", "player")]
+[node name="HealthUI" type="Control" parent="Node2D2/Camera2D" unique_id=192795345]
+layout_mode = 3
+anchors_preset = 0
+offset_top = 52.0
+offset_bottom = 52.0
+script = ExtResource("31_tpr6w")
+
+[node name="EnemyHealth" type="BoxContainer" parent="Node2D2/Camera2D/HealthUI" unique_id=1235325191]
+layout_mode = 0
+offset_left = 58.0
+offset_right = 143.0
+offset_bottom = 12.0
+script = ExtResource("38_4ay60")
+
+[node name="EnemyHealthBar" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/EnemyHealth" unique_id=388005033]
 layout_mode = 2
-max_value = 10.0
+max_value = 0.0
 step = 0.01
-value = 9.0
 texture_under = ExtResource("29_crrov")
-texture_over = ExtResource("30_4ay60")
+texture_over = ExtResource("39_crrov")
 texture_progress = ExtResource("31_024cb")
 texture_progress_offset = Vector2(2, 2)
-tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
-tint_progress = Color(1, 1, 0.4392157, 1)
-script = ExtResource("32_6g6um")
-parent = NodePath("../../../Player")
-player = NodePath("../../../Player")
+tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
+tint_progress = Color(0.8901961, 0.2901961, 0.9882353, 1)
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/BoxContainer/PlayerHealth" unique_id=824790323]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/HealthUI/EnemyHealth/EnemyHealthBar" unique_id=1118155443]
 clip_contents = true
 layout_mode = 0
 offset_left = -10.0
@@ -2617,7 +2722,58 @@ theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 24
 text = "HP"
 
-[node name="HeathLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer/PlayerHealth" unique_id=2018045274]
+[node name="EnemyHealthLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/EnemyHealth/EnemyHealthBar" unique_id=1256496636]
+z_index = 4
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 83.0
+offset_bottom = 10.0
+max_value = 10.0
+step = 0.01
+fill_mode = 1
+texture_progress = SubResource("CompressedTexture2D_024cb")
+tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
+tint_progress = Color(1, 0.68191093, 0.5304904, 1)
+
+[node name="PlayerHealths" type="BoxContainer" parent="Node2D2/Camera2D/HealthUI" unique_id=1031197847]
+process_mode = 3
+z_index = 3
+layout_mode = 0
+offset_left = -130.0
+offset_right = -45.0
+offset_bottom = 28.0
+vertical = true
+
+[node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/PlayerHealths" unique_id=74481017 node_paths=PackedStringArray("parent", "player")]
+layout_mode = 2
+max_value = 10.0
+step = 0.01
+value = 9.0
+texture_under = ExtResource("29_crrov")
+texture_over = ExtResource("30_4ay60")
+texture_progress = ExtResource("31_024cb")
+texture_progress_offset = Vector2(2, 2)
+tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
+tint_progress = Color(1, 1, 0.4392157, 1)
+script = ExtResource("32_6g6um")
+parent = NodePath("../../../../Player")
+player = NodePath("../../../../Player")
+
+[node name="Label" type="Label" parent="Node2D2/Camera2D/HealthUI/PlayerHealths/PlayerHealth" unique_id=824790323]
+clip_contents = true
+layout_mode = 0
+offset_left = -10.0
+offset_right = 30.0
+offset_bottom = 23.0
+scale = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(0.856858, 0.7668405, 1, 1)
+theme_override_constants/shadow_outline_size = 0
+theme_override_fonts/font = ExtResource("31_1gm6l")
+theme_override_font_sizes/font_size = 24
+text = "HP"
+
+[node name="HeathLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/PlayerHealths/PlayerHealth" unique_id=2018045274]
 z_index = 4
 layout_mode = 0
 offset_left = 2.0
@@ -2632,7 +2788,7 @@ texture_progress_offset = Vector2(-8.1, 0)
 tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
 tint_progress = Color(0.73825485, 0.62727374, 9.62615e-07, 1)
 
-[node name="DashRecover" type="TextureProgressBar" parent="Node2D2/Camera2D/BoxContainer" unique_id=1439207170]
+[node name="DashRecover" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/PlayerHealths" unique_id=1439207170]
 layout_mode = 2
 max_value = 60.0
 value = 60.0
@@ -2644,7 +2800,7 @@ tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
 tint_progress = Color(0.9999998, 0.5738596, 0.2482692, 1)
 script = ExtResource("37_xq862")
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/BoxContainer/DashRecover" unique_id=1624454727]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/HealthUI/PlayerHealths/DashRecover" unique_id=1624454727]
 clip_contents = true
 layout_mode = 0
 offset_left = -10.0
@@ -2658,84 +2814,6 @@ theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 12
 text = "abilit"
 
-[node name="TextBox" type="Control" parent="Node2D2/Camera2D" unique_id=1106559565]
-z_index = 6
-layout_mode = 3
-anchors_preset = 0
-offset_left = -140.0
-offset_right = -100.0
-offset_bottom = 40.0
-script = ExtResource("33_2uhwa")
-
-[node name="TextureButton" type="TextureButton" parent="Node2D2/Camera2D/TextBox" unique_id=767895458]
-layout_mode = 0
-offset_top = 30.0
-offset_right = 280.0
-offset_bottom = 78.0
-shortcut = SubResource("Shortcut_hq71a")
-texture_normal = ExtResource("34_mqlpm")
-texture_pressed = ExtResource("35_rqjy0")
-texture_hover = ExtResource("36_7k2ux")
-
-[node name="RichTextLabel" type="RichTextLabel" parent="Node2D2/Camera2D/TextBox/TextureButton" unique_id=1303851286]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 4.0
-offset_right = 275.0
-offset_bottom = 42.0
-mouse_filter = 2
-theme = ExtResource("18_sn6l0")
-theme_override_font_sizes/normal_font_size = 16
-
-[node name="EnemyHealth" type="BoxContainer" parent="Node2D2/Camera2D" unique_id=1235325191]
-offset_left = 58.0
-offset_top = 68.0
-offset_right = 143.0
-offset_bottom = 80.0
-script = ExtResource("38_4ay60")
-
-[node name="EnemyHealthBar" type="TextureProgressBar" parent="Node2D2/Camera2D/EnemyHealth" unique_id=388005033]
-layout_mode = 2
-max_value = 0.0
-step = 0.01
-texture_under = ExtResource("29_crrov")
-texture_over = ExtResource("39_crrov")
-texture_progress = ExtResource("31_024cb")
-texture_progress_offset = Vector2(2, 2)
-tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
-tint_progress = Color(0.8901961, 0.2901961, 0.9882353, 1)
-
-[node name="Label" type="Label" parent="Node2D2/Camera2D/EnemyHealth/EnemyHealthBar" unique_id=1118155443]
-clip_contents = true
-layout_mode = 0
-offset_left = -10.0
-offset_right = 30.0
-offset_bottom = 23.0
-scale = Vector2(0.5, 0.5)
-theme_override_colors/font_color = Color(0.856858, 0.7668405, 1, 1)
-theme_override_constants/shadow_outline_size = 0
-theme_override_fonts/font = ExtResource("31_1gm6l")
-theme_override_font_sizes/font_size = 24
-text = "HP"
-
-[node name="EnemyHealthLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/EnemyHealth/EnemyHealthBar" unique_id=1256496636]
-z_index = 4
-layout_mode = 0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 83.0
-offset_bottom = 10.0
-max_value = 10.0
-step = 0.01
-fill_mode = 1
-texture_progress = SubResource("CompressedTexture2D_024cb")
-tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
-tint_progress = Color(1, 0.68191093, 0.5304904, 1)
-
-[node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("camera", "parent_node") instance=ExtResource("43_5ejpo")]
-camera = NodePath("..")
-parent_node = NodePath("../..")
-
 [node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1434221827 node_paths=PackedStringArray("screens", "parent", "health_bar", "ability_bar", "text_box", "camera") groups=["Player_collisoin", "SAVE", "player"]]
 process_mode = 1
 z_index = 1
@@ -2744,14 +2822,15 @@ collision_mask = 261
 script = ExtResource("38_1ys7u")
 screens = NodePath("../Camera2D/Screen")
 parent = NodePath("..")
-health_bar = NodePath("../Camera2D/BoxContainer/PlayerHealth")
-ability_bar = NodePath("../Camera2D/BoxContainer/DashRecover")
-text_box = NodePath("../Camera2D/TextBox")
+health_bar = NodePath("../Camera2D/HealthUI/PlayerHealths/PlayerHealth")
+ability_bar = NodePath("../Camera2D/HealthUI/PlayerHealths/DashRecover")
+text_box = NodePath("../Camera2D/Screen")
 camera = NodePath("../Camera2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=1276884340]
 sprite_frames = SubResource("SpriteFrames_5ejpo")
-animation = &"defeat"
+animation = &"fall_idle"
+frame_progress = 0.3649912
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=1103157393]
 texture = ExtResource("42_241n0")
@@ -2844,7 +2923,6 @@ shape = SubResource("RectangleShape2D_brrle")
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5" to="Node2D2" method="_on_texture_button_5_pressed"]
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6" to="Node2D2" method="_on_texture_button_6_pressed"]
 [connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer3/TextureButton3" to="Node2D2" method="_on_texture_button_3_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/TextBox/TextureButton" to="Node2D2/Camera2D/TextBox" method="_on_texture_button_pressed"]
 [connection signal="area_entered" from="Node2D2/Player/DamageCollision" to="Node2D2/Player" method="_on_damage_collision_area_entered"]
 [connection signal="area_exited" from="Node2D2/Player/DamageCollision" to="Node2D2/Player" method="_on_damage_collision_area_exited"]
 [connection signal="area_shape_entered" from="Node2D2/Player/DamageCollision" to="Node2D2/Player" method="_on_damage_collision_area_shape_entered"]
