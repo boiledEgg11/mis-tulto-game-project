@@ -136,7 +136,7 @@ offset_bottom = 40.0
 mouse_filter = 2
 mouse_behavior_recursive = 1
 
-[node name="PanelContainer" type="PanelContainer" parent="MenuScreen" unique_id=1198972384 node_paths=PackedStringArray("menu_panel", "menu_button", "outside_menu_buttons", "parent", "update_button", "warning_text", "tabs", "key_bind_check", "key_bind_add_check")]
+[node name="PanelContainer" type="PanelContainer" parent="MenuScreen" unique_id=1198972384 node_paths=PackedStringArray("menu_tab_list", "menu_panel", "menu_button", "outside_menu_buttons", "parent", "update_button", "warning_text", "tabs", "key_bind_check", "key_bind_add_check")]
 visible = false
 z_index = -1
 layout_mode = 0
@@ -149,6 +149,7 @@ mouse_behavior_recursive = 1
 theme = ExtResource("7_rth7h")
 theme_override_styles/panel = ExtResource("12_f6l5a")
 script = ExtResource("7_iax3x")
+menu_tab_list = [NodePath("TabContainer/MiscOptions"), NodePath("TabContainer/Controls")]
 menu_panel = NodePath(".")
 menu_button = NodePath("../../MenuButton")
 outside_menu_buttons = NodePath("../MarginContainer")

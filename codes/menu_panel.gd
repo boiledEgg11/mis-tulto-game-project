@@ -1,4 +1,5 @@
 extends PanelContainer
+@export var menu_tab_list: Array[ScrollContainer]
 @export var menu_panel: PanelContainer
 @export var menu_button: TextureButton
 @export var outside_menu_buttons:Container
@@ -16,8 +17,11 @@ extends PanelContainer
 @onready var full_controls_list: Array[Array]
 @export var key_bind_check: PanelContainer
 @export var key_bind_add_check: PanelContainer
+@onready var options_list: Array
+@onready var full_options_list: Array[Array]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	_options_meiosis()
 	_control_input_add()
 	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
@@ -84,6 +88,26 @@ func _control_input_meiosis():
 		var temp_list = [controls_list[0][i], controls_list[1][i], controls_list[2][i]]
 		full_controls_list.append(temp_list)
 	print(full_controls_list)
+func _options_meiosis():
+	options_list.resize(5)
+	var get_options = FileAccess.open("res://assets/text/misc/config_options.txt", FileAccess.READ)
+	var full_options_text = get_options.get_as_text()
+	get_options.close()
+	options_list[0] = full_options_text.split("\n")
+	options_list[0].erase("")
+	for i in options_list[0]:
+		options_list[1] = i.split(";")
+		full_options_list.append(options_list[1])
+	print(full_options_list)
+func _option_add():
+	for i in full_options_list:
+		var new_option:Control
+		match i[2]:
+			"bool":
+				new_option = preload("res://scenes/options/bool_option.tscn").instantiate()
+			_:
+				return
+		new_option.call_deferred("_start", i[0], i[2], i[3], i[4], menu_tab_list)
 func _control_input_add():
 	_control_input_meiosis()
 	if not FileAccess.file_exists("user://saved_key_config.save") or update:

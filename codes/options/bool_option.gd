@@ -1,0 +1,1 @@
+class_name bool_options extends options_base
