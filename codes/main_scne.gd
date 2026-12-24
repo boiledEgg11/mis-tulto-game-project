@@ -4,6 +4,12 @@ var save_info
 var bodies
 var reset = false
 var tile_positions
+@export var health_bar: TextureProgressBar
+@export var ability_bar: TextureProgressBar
+@export var enemy_health_bar: TextureProgressBar
+@export var health_bar_loss: TextureProgressBar
+@export var ability_label: Label
+@export var uis: Control
 var POSSESS_ENEMY: Node2D
 var SAVE_READY = true
 var dash_recover_value: int
@@ -23,11 +29,11 @@ func _force_erase():
 func _enemy_health_bar_set(max_health, current_health):
 	tracked_enemy_health[0] = max_health
 	tracked_enemy_health[1] = current_health
-	$Camera2D/EnemyHealth/EnemyHealthBar.max_value = tracked_enemy_health[0]
-	$Camera2D/EnemyHealth/EnemyHealthBar.value = tracked_enemy_health[1]
+	enemy_health_bar.max_value = tracked_enemy_health[0]
+	enemy_health_bar.value = tracked_enemy_health[1]
 func _process(delta: float) -> void:
 	if enemy_health_count:
-		$Camera2D/EnemyHealth/EnemyHealthBar.value = tracked_enemy_health
+		enemy_health_bar.value = tracked_enemy_health[0]
 func _remove_previous_enemy(file):
 	if is_instance_valid(POSSESS_ENEMY):
 		POSSESS_ENEMY.queue_free()
@@ -58,32 +64,32 @@ func _sprite_change(object, texture):
 		"Camera2D/BoxContainer":
 			match texture:
 				"visible":
-					$Camera2D/Control/BoxContainer.visible = true
+					visible = true
 		"PlayerHealth":
 			match texture:
 				"low_health":
-					$Camera2D/BoxContainer/PlayerHealth.texture_over = load("res://assets/sprites/health_bar_border_player_low.png")
-					$Camera2D/BoxContainer/PlayerHealth.tint_progress = Color("ff4d44ff")
-					$Camera2D/BoxContainer/PlayerHealth/HeathLoss.tint_progress = Color("ffb9b5")
+					health_bar.texture_over = load("res://assets/sprites/health_bar_border_player_low.png")
+					health_bar.tint_progress = Color("ff4d44ff")
+					health_bar_loss.tint_progress = Color("ffb9b5")
 				"middle_health":
-					$Camera2D/BoxContainer/PlayerHealth.texture_over = load("res://assets/sprites/health_bar_border_player_medium.png")
-					$Camera2D/BoxContainer/PlayerHealth.tint_progress = Color("f1ef00ff")
-					$Camera2D/BoxContainer/PlayerHealth/HeathLoss.tint_progress = Color("ffec9cff")
+					health_bar.texture_over = load("res://assets/sprites/health_bar_border_player_medium.png")
+					health_bar.tint_progress = Color("f1ef00ff")
+					health_bar_loss.tint_progress = Color("ffec9cff")
 				"high_health":
-					$Camera2D/BoxContainer/PlayerHealth.texture_over = load("res://assets/sprites/health_bar_border_player.png")
-					$Camera2D/BoxContainer/PlayerHealth.tint_progress = Color("a1fe00ff")
-					$Camera2D/BoxContainer/PlayerHealth/HeathLoss.tint_progress = Color("dfffc4ff")
+					health_bar.texture_over = load("res://assets/sprites/health_bar_border_player.png")
+					health_bar.tint_progress = Color("a1fe00ff")
+					health_bar_loss.tint_progress = Color("dfffc4ff")
 		"DashRecover":
 			match texture:
 				"max_dash":
-					$Camera2D/BoxContainer/DashRecover.texture_over = load("res://assets/sprites/ability_bar_border_player_max.png")
-					$Camera2D/BoxContainer/DashRecover.tint_progress = Color("ffd457")
+					ability_bar.texture_over = load("res://assets/sprites/ability_bar_border_player_max.png")
+					ability_bar.tint_progress = Color("ffd457")
 				"charge_dash":
-					$Camera2D/BoxContainer/DashRecover.texture_over = load("res://assets/sprites/ability_bar_border_player_charging.png")
-					$Camera2D/BoxContainer/DashRecover.tint_progress = Color("ff923f")
+					ability_bar.texture_over = load("res://assets/sprites/ability_bar_border_player_charging.png")
+					ability_bar.tint_progress = Color("ff923f")
 				"normal":
-					$Camera2D/BoxContainer/DashRecover.texture_over = load("res://assets/sprites/ability_bar_border_player.png")
-					$Camera2D/BoxContainer/DashRecover.tint_progress = Color("816bfa")
+					ability_bar.texture_over = load("res://assets/sprites/ability_bar_border_player.png")
+					ability_bar.tint_progress = Color("816bfa")
 func _erase_enemies():
 	$ObjectPlacement._normal_erase()
 func _add_enemies(level):
@@ -96,8 +102,8 @@ func _variable_set():
 	Player.velocity = Vector2(0, 0)
 	Player.DASH_LOCK = false
 	Player.ABILITY_LOCK = false
-	$Camera2D/BoxContainer/DashRecover.value = 30
-	$Camera2D/BoxContainer/PlayerHealth.value = 10
+	ability_bar.value = 30
+	health_bar.value = 19
 func _load(file):
 	Autoloads._load_game(file)
 	match Autoloads.location:
@@ -282,20 +288,20 @@ func _on_texture_button_6_pressed() -> void:
 	Autoloads.played_time.minute = Autoloads.played_time.hour * -60 + int(Autoloads.play_time / 60000)
 	_save_files(3)
 func _player_health(value, setting):
-	$Camera2D/BoxContainer/PlayerHealth.call_deferred("_health_value", value, setting)
+	health_bar.call_deferred("_health_value", value, setting)
 func _death():
 	$Player.call_deferred("_death")
 func _dash_recover(value, setting):
 	if setting:
-		$Camera2D/BoxContainer/DashRecover.value = value
+		ability_bar.value = value
 	else:
-		$Camera2D/BoxContainer/DashRecover.value += value
+		ability_bar.value += value
 func _ability_label(label):
-	$Camera2D/BoxContainer/DashRecover/Label.text = label
+	ability_label.text = label
 func _get_dash_recover_value():
-	return $Camera2D/BoxContainer/DashRecover.value
+	return ability_bar.value
 func _get_player_health():
-	return $Camera2D/BoxContainer/PlayerHealth.value
+	return health_bar.value
 
 func _raid(map, area):
 	$Camera2D.position_smoothing_enabled = true
