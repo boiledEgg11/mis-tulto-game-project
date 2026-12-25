@@ -19,6 +19,7 @@ extends PanelContainer
 @export var key_bind_add_check: PanelContainer
 @onready var options_list: Array
 @onready var full_options_list: Array[Array]
+@export var root: Node2D
 func _changed_option(id: String, input, node: Container, input_array_id: int):
 	_option_changed()
 	list_changes[id] = input
@@ -29,10 +30,13 @@ func _ready() -> void:
 	_control_input_add()
 	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
+func _list_stuff_call():
+	root.call_deferred("_health_bar_update_called", var_to_str(Autoloads.changed_options.health_position_top))
 func _option_update():
 	update_button.disabled = true
 	updated = true
-	Autoloads.changed_options = list_changes.duplicate( )
+	Autoloads.changed_options = list_changes.duplicate()
+	_list_stuff_call()
 	_menu_stuff_reassemble()
 func _appear():
 	update_button.disabled = true
@@ -149,6 +153,7 @@ func _control_input_add():
 		var new_input = preload("res://scenes/misc/key_config_per_input.tscn").instantiate()
 		$TabContainer/Controls/VBoxContainer.add_child(new_input)
 		new_input.call_deferred("_add_text", controls[0], controls[1], controls[2], self, full_controls_list.find(controls))
+	_list_stuff_call()
 func _key_bind_erase_finish(input: String, index: int):
 	full_controls_list[index][2].erase(input)
 func _erase_key_bind_check(index: int, node: Control):

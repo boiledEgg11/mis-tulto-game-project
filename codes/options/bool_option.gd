@@ -11,3 +11,4 @@ func _start(id: String, display_name: String, initial_value: String, this_catego
 			input_button.button_pressed = true
 		"false":
 			input_button.button_pressed = false
+	Autoloads.changed_options[id] = input_button.button_pressed
