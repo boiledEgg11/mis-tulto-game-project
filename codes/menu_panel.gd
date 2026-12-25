@@ -34,6 +34,9 @@ func _ready() -> void:
 	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
 func _list_stuff_call():
+	if Autoloads.changed_options.enable_all_enemy_entry == "true":
+		for i in $TabContainer/List.get_children():
+			i.call_deferred("_found")
 	root.call_deferred("_health_bar_update_called", var_to_str(Autoloads.changed_options.health_position_top))
 func _option_update():
 	update_button.disabled = true
@@ -116,13 +119,18 @@ func _option_add():
 		full_options_list = KEY_FILE.get_var()
 		KEY_FILE.close()
 	for i in full_options_list:
+		Autoloads.changed_options.get_or_add(i[0], i[3])
 		var new_option:Control
 		match i[1]:
 			"bool":
 				new_option = preload("res://scenes/options/bool_option.tscn").instantiate()
-				$TabContainer/MiscOptions/VBoxContainer.add_child(new_option)
 			_:
 				return
+		match i[4]:
+			"misc":
+				$TabContainer/MiscOptions/VBoxContainer.add_child(new_option)
+			"debug":
+				$TabContainer/DebugOptions/VBoxContainer.add_child(new_option)
 		new_option.call_deferred("_start", i[0], i[2], var_to_str(i[3]), i[4], self, full_options_list.find(i))
 func _menu_stuff_reassemble():
 	var key_bind_file = FileAccess.open("user://saved_key_config.save", FileAccess.READ_WRITE)
@@ -183,5 +191,4 @@ func _enemy_list_add():
 		var enemy_list_tab = preload("res://scenes/options/enemy_list.tscn").instantiate()
 		$TabContainer/List/HFlowContainer/GridContainer.add_child(enemy_list_tab)
 		enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i))
-
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false

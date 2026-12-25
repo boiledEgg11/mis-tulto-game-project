@@ -1,4 +1,6 @@
 extends PanelContainer
+@onready var saved_array: Array
+@onready var self_array_pos: int
 @export var enemy_name_label: Control
 @export var enemy_description: Control
 @export var enemy_sprite: Sprite2D
@@ -10,27 +12,33 @@ extends PanelContainer
 @export var invalid_stylebox: StyleBox
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false
 func _start(required_array: Array, place_in_array: int):
+	self_array_pos = place_in_array
+	saved_array = required_array
 	$MarginContainer/VBoxContainer.size_flags_vertical = SIZE_EXPAND_FILL
 	print(required_array)
-	match required_array[0]:
-		"normal":
-			remove_theme_stylebox_override("panel")
-			add_theme_stylebox_override("panel", normal_stylebox)
-		"miniboss":
-			remove_theme_stylebox_override("panel")
-			add_theme_stylebox_override("panel", miniboss_stylebox)
-		"boss":
-			remove_theme_stylebox_override("panel")
-			add_theme_stylebox_override("panel", boss_stylebox)
-	enemy_name_label.text = required_array[2]
-	enemy_description.text = required_array[4]
-	var load_sprite = sprite_path_string % required_array[3]
-	enemy_sprite.texture = load(load_sprite)
-	enemy_sprite.offset = enemy_sprite_background.size / Vector2(2, 2)
-	size.y *= 2
-	print(enemy_sprite.offset)
 	if required_array[5]:
-		return
+		_found()
 	else:
 		remove_theme_stylebox_override("panel")
-		add_theme_stylebox_override("panel", boss_stylebox)
+		add_theme_stylebox_override("panel", invalid_stylebox)
+		enemy_sprite.texture = load("res://assets/sprites/question_sprite.png")
+		enemy_name_label.text = "unknown enemy"
+		enemy_description.text = "Find this enemy to get this entry."
+	size.y *= 2
+	enemy_sprite.centered = true
+	enemy_sprite.offset = enemy_sprite_background.size / Vector2(2, 1)
+func _found():
+		match saved_array[0]:
+			"normal":
+				remove_theme_stylebox_override("panel")
+				add_theme_stylebox_override("panel", normal_stylebox)
+			"miniboss":
+				remove_theme_stylebox_override("panel")
+				add_theme_stylebox_override("panel", miniboss_stylebox)
+			"boss":
+				remove_theme_stylebox_override("panel")
+				add_theme_stylebox_override("panel", boss_stylebox)
+		enemy_name_label.text = saved_array[2]
+		enemy_description.text = saved_array[4]
+		var load_sprite = sprite_path_string % saved_array[3]
+		enemy_sprite.texture = load(load_sprite)
