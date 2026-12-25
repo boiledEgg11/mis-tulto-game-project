@@ -8,12 +8,14 @@ enum option_category {
 @export var text_displayed: RichTextLabel
 @onready var category: int
 @export var input_button: Button
+@onready var array_id: int
 @onready var display_info: Array = [
 	null,
 	null,
 	null
 ]
-func _start(id: String, display_name: String, initial_value: String, this_category: String, main_node: Control):
+func _start(id: String, display_name: String, initial_value: String, this_category: String, main_node: Control, id_in_array: int):
+	array_id = id_in_array
 	text_displayed.text = display_name
 	main_refer_node = main_node
 	match this_category:

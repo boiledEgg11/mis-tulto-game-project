@@ -19,9 +19,11 @@ extends PanelContainer
 @export var key_bind_add_check: PanelContainer
 @onready var options_list: Array
 @onready var full_options_list: Array[Array]
-func _changed_option(id: String, input, node: Container):
+func _changed_option(id: String, input, node: Container, input_array_id: int):
 	_option_changed()
 	list_changes[id] = input
+	var temp_hold_array = full_options_list[input_array_id]
+	temp_hold_array[3] = input
 func _ready() -> void:
 	_option_add()
 	_control_input_add()
@@ -117,7 +119,7 @@ func _option_add():
 			_:
 				return
 		print(i[2])
-		new_option.call_deferred("_start", i[0], i[2], i[3], i[4], self)
+		new_option.call_deferred("_start", i[0], i[2], var_to_str(i[3]), i[4], self, full_options_list.find(i))
 func _menu_stuff_reassemble():
 	var key_bind_file = FileAccess.open("user://saved_key_config.save", FileAccess.READ_WRITE)
 	key_bind_file.store_var(full_controls_list)

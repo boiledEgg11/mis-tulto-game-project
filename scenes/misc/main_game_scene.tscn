@@ -2419,9 +2419,14 @@ size = Vector2(15, 1)
 [node name="Main_game_scene" type="Node2D" unique_id=366536366]
 script = ExtResource("1_8vgr4")
 
-[node name="Node2D2" type="Node2D" parent="." unique_id=842731815 node_paths=PackedStringArray("Player", "player_shape")]
+[node name="Node2D2" type="Node2D" parent="." unique_id=842731815 node_paths=PackedStringArray("health_bar", "ability_bar", "enemy_health_bar", "health_bar_loss", "ability_label", "Player", "player_shape")]
 process_mode = 3
 script = ExtResource("2_wthio")
+health_bar = NodePath("Camera2D/HealthUI/PlayerHealths/PlayerHealth")
+ability_bar = NodePath("Camera2D/HealthUI/PlayerHealths/DashRecover")
+enemy_health_bar = NodePath("Camera2D/HealthUI/EnemyHealth/EnemyHealthBar")
+health_bar_loss = NodePath("Camera2D/HealthUI/PlayerHealths/PlayerHealth/HeathLoss")
+ability_label = NodePath("Camera2D/HealthUI/PlayerHealths/DashRecover/Label")
 Player = NodePath("Player")
 player_shape = NodePath("Player/Player_Shape")
 
@@ -2444,7 +2449,6 @@ script = ExtResource("5_jlpxa")
 
 [node name="Control" type="Control" parent="Node2D2/Camera2D" unique_id=1168118305]
 process_mode = 3
-visible = false
 z_index = 4
 z_as_relative = false
 layout_mode = 3
@@ -2680,15 +2684,16 @@ texture_pressed = ExtResource("26_wcx5q")
 texture_hover = ExtResource("27_3mit1")
 
 [node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("camera", "parent_node") instance=ExtResource("43_5ejpo")]
-visible = false
 camera = NodePath("..")
 parent_node = NodePath("../..")
 
 [node name="HealthUI" type="Control" parent="Node2D2/Camera2D" unique_id=192795345]
 layout_mode = 3
 anchors_preset = 0
-offset_top = 52.0
-offset_bottom = 52.0
+offset_top = -80.0
+offset_bottom = -80.0
+mouse_filter = 2
+mouse_behavior_recursive = 1
 script = ExtResource("31_tpr6w")
 
 [node name="EnemyHealth" type="BoxContainer" parent="Node2D2/Camera2D/HealthUI" unique_id=1235325191]
@@ -2743,10 +2748,12 @@ layout_mode = 0
 offset_left = -130.0
 offset_right = -45.0
 offset_bottom = 28.0
+mouse_filter = 2
 vertical = true
 
 [node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/PlayerHealths" unique_id=74481017 node_paths=PackedStringArray("parent", "player")]
 layout_mode = 2
+mouse_filter = 2
 max_value = 10.0
 step = 0.01
 value = 9.0
