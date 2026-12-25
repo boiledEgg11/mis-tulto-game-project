@@ -195,21 +195,16 @@ size_flags_vertical = 3
 
 [node name="List" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=826171784]
 layout_mode = 2
+horizontal_scroll_mode = 0
 metadata/_tab_index = 2
 
-[node name="HFlowContainer" type="HFlowContainer" parent="MenuScreen/PanelContainer/TabContainer/List" unique_id=2066291403]
+[node name="HFlowContainer" type="MarginContainer" parent="MenuScreen/PanelContainer/TabContainer/List" unique_id=1263649162]
 layout_mode = 2
-last_wrap_alignment = 1
+theme_override_constants/margin_top = 4
 
 [node name="GridContainer" type="GridContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HFlowContainer" unique_id=1217483093]
 layout_mode = 2
-columns = 4
-
-[node name="PanelContainer" type="PanelContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HFlowContainer" unique_id=1321717585]
-custom_minimum_size = Vector2(50, 0)
-layout_mode = 2
-theme = ExtResource("2_e2j42")
-theme_override_styles/panel = ExtResource("12_f6l5a")
+columns = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="MenuScreen" unique_id=1695815614]
 visible = false
