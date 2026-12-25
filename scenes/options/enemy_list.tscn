@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://htrwtygmiljs"]
+
+[ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="1_cfrwv"]
+[ext_resource type="Script" uid="uid://b1r55itqh7ug8" path="res://codes/options/enemy_list_option.gd" id="1_kxsp0"]
+[ext_resource type="StyleBox" uid="uid://tbugni8lb724" path="res://assets/resources/specific_style/boss_box.tres" id="2_20ah1"]
+[ext_resource type="StyleBox" uid="uid://d37ffnkljvtgc" path="res://assets/resources/special_box/special_idle.tres" id="2_0472e"]
+[ext_resource type="StyleBox" uid="uid://dul6rsaemgw3y" path="res://assets/resources/specific_style/mini_boss_box.tres" id="3_nolku"]
+
+[node name="Control" type="PanelContainer" unique_id=1092373233 node_paths=PackedStringArray("enemy_name_label", "enemy_description", "enemy_sprite", "enemy_sprite_background")]
+anchors_preset = -1
+anchor_right = 0.033
+anchor_bottom = 0.059000004
+offset_right = -2.0159988
+offset_bottom = 33.767998
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_cfrwv")
+theme_override_styles/panel = ExtResource("3_nolku")
+script = ExtResource("1_kxsp0")
+enemy_name_label = NodePath("VBoxContainer/Label")
+enemy_description = NodePath("VBoxContainer/Label2")
+enemy_sprite = NodePath("VBoxContainer/TextureRect/Sprite2D")
+enemy_sprite_background = NodePath("VBoxContainer/TextureRect")
+normal_stylebox = ExtResource("2_0472e")
+boss_stylebox = ExtResource("2_20ah1")
+miniboss_stylebox = ExtResource("3_nolku")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=147765500]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="VBoxContainer" unique_id=387145624]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="VBoxContainer/TextureRect" unique_id=1872438589]
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=1127148503]
+layout_mode = 2
+theme = ExtResource("1_cfrwv")
+text = "Hii"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="VBoxContainer" unique_id=332512460]
+layout_mode = 2
+theme = ExtResource("1_cfrwv")
+theme_override_font_sizes/font_size = 16
+text = "Hii"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -155,6 +155,7 @@ outside_menu_buttons = NodePath("../MarginContainer")
 parent = NodePath("..")
 update_button = NodePath("../MarginContainer/HBoxContainer/UpdateButton")
 warning_text = NodePath("../CloseSaveCheck")
+update = true
 tabs = NodePath("TabContainer")
 key_bind_check = NodePath("../KeyBindDeleteCheck")
 key_bind_add_check = NodePath("../KeyBindAddCheck")
@@ -196,16 +197,15 @@ size_flags_vertical = 3
 layout_mode = 2
 metadata/_tab_index = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/List" unique_id=196983952]
+[node name="HFlowContainer" type="HFlowContainer" parent="MenuScreen/PanelContainer/TabContainer/List" unique_id=2066291403]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-alignment = 2
+last_wrap_alignment = 1
 
-[node name="GridContainer" type="GridContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HBoxContainer" unique_id=1217483093]
+[node name="GridContainer" type="GridContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HFlowContainer" unique_id=1217483093]
 layout_mode = 2
+columns = 4
 
-[node name="PanelContainer" type="PanelContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HBoxContainer" unique_id=1321717585]
+[node name="PanelContainer" type="PanelContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HFlowContainer" unique_id=1321717585]
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 theme = ExtResource("2_e2j42")

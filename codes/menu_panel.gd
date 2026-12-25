@@ -182,5 +182,5 @@ func _enemy_list_add():
 	for i in full_enemy_list_list:
 		var enemy_list_tab = preload("res://scenes/options/enemy_list.tscn").instantiate()
 		enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i))
-		$TabContainer/List/HBoxContainer/GridContainer.add_child(enemy_list_tab)
+		$TabContainer/List/HFlowContainer/GridContainer.add_child(enemy_list_tab)
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false
