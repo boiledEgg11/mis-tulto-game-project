@@ -31,6 +31,7 @@ func _option_update():
 	update_button.disabled = true
 	updated = true
 	Autoloads.changed_options = list_changes.duplicate( )
+	_menu_stuff_reassemble()
 func _appear():
 	update_button.disabled = true
 	updated = true
@@ -98,6 +99,14 @@ func _options_meiosis():
 		full_options_list.append(options_list[1])
 func _option_add():
 	_options_meiosis()
+	if not FileAccess.file_exists("user://saved_menu_options.save") or update:
+		var NEW_FILE = FileAccess.open("user://saved_menu_options.save", FileAccess.WRITE)
+		NEW_FILE.store_var(full_options_list)
+	else:
+		var KEY_FILE = FileAccess.open("user://saved_menu_options.save", FileAccess.READ_WRITE)
+		full_options_list = KEY_FILE.get_var()
+		KEY_FILE.store_var(full_options_list)
+		KEY_FILE.close()
 	for i in full_options_list:
 		print(i[1])
 		var new_option:Control
@@ -106,9 +115,16 @@ func _option_add():
 				new_option = preload("res://scenes/options/bool_option.tscn").instantiate()
 				$TabContainer/MiscOptions/VBoxContainer.add_child(new_option)
 			_:
-				print(i[1])
 				return
 		new_option.call_deferred("_start", i[0], i[2], i[3], i[4], self)
+func _menu_stuff_reassemble():
+	var key_bind_file = FileAccess.open("user://saved_key_config.save", FileAccess.READ_WRITE)
+	key_bind_file.store_var(full_controls_list)
+	print(key_bind_file.get_var())
+	key_bind_file.close()
+	var misc_options_file = FileAccess.open("user://saved_menu_options.save", FileAccess.READ_WRITE)
+	misc_options_file.store_var(full_options_list)
+	misc_options_file.close()
 func _control_input_add():
 	_control_input_meiosis()
 	if not FileAccess.file_exists("user://saved_key_config.save") or update:
@@ -128,7 +144,9 @@ func _control_input_add():
 			InputMap.action_add_event(controls[0], KeyEvent)
 		var new_input = preload("res://scenes/misc/key_config_per_input.tscn").instantiate()
 		$TabContainer/Controls/VBoxContainer.add_child(new_input)
-		new_input.call_deferred("_add_text", controls[0], controls[1], controls[2], self)
+		new_input.call_deferred("_add_text", controls[0], controls[1], controls[2], self, full_controls_list.find(controls))
+func _key_bind_erase_finish(input: String, index: int):
+	full_controls_list[index][2].erase(input)
 func _erase_key_bind_check(index: int, node: Control):
 	key_bind_check.visible = true
 	key_bind_check.call_deferred("_check_screen_show", index, node)
