@@ -2683,15 +2683,16 @@ texture_normal = ExtResource("25_s2p5w")
 texture_pressed = ExtResource("26_wcx5q")
 texture_hover = ExtResource("27_3mit1")
 
-[node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("camera", "parent_node") instance=ExtResource("43_5ejpo")]
+[node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("health", "camera", "parent_node") instance=ExtResource("43_5ejpo")]
+health = NodePath("../HealthUI")
 camera = NodePath("..")
 parent_node = NodePath("../..")
 
 [node name="HealthUI" type="Control" parent="Node2D2/Camera2D" unique_id=192795345]
 layout_mode = 3
 anchors_preset = 0
-offset_top = -80.0
-offset_bottom = -80.0
+offset_top = 50.0
+offset_bottom = 50.0
 mouse_filter = 2
 mouse_behavior_recursive = 1
 script = ExtResource("31_tpr6w")
@@ -2699,8 +2700,9 @@ script = ExtResource("31_tpr6w")
 [node name="EnemyHealth" type="BoxContainer" parent="Node2D2/Camera2D/HealthUI" unique_id=1235325191]
 layout_mode = 0
 offset_left = 58.0
+offset_top = 16.0
 offset_right = 143.0
-offset_bottom = 12.0
+offset_bottom = 28.0
 script = ExtResource("38_4ay60")
 
 [node name="EnemyHealthBar" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/EnemyHealth" unique_id=388005033]

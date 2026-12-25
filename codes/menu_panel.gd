@@ -112,9 +112,7 @@ func _option_add():
 		var KEY_FILE = FileAccess.open("user://saved_menu_options.save", FileAccess.READ_WRITE)
 		full_options_list = KEY_FILE.get_var()
 		KEY_FILE.close()
-		print(full_options_list)
 	for i in full_options_list:
-		print(i[1])
 		var new_option:Control
 		match i[1]:
 			"bool":
@@ -122,7 +120,6 @@ func _option_add():
 				$TabContainer/MiscOptions/VBoxContainer.add_child(new_option)
 			_:
 				return
-		print(i[2])
 		new_option.call_deferred("_start", i[0], i[2], var_to_str(i[3]), i[4], self, full_options_list.find(i))
 func _menu_stuff_reassemble():
 	var key_bind_file = FileAccess.open("user://saved_key_config.save", FileAccess.READ_WRITE)
@@ -130,8 +127,6 @@ func _menu_stuff_reassemble():
 	key_bind_file.close()
 	var misc_options_file = FileAccess.open("user://saved_menu_options.save", FileAccess.READ_WRITE)
 	misc_options_file.store_var(full_options_list)
-	print(full_controls_list)
-	print(full_options_list)
 	misc_options_file.close()
 func _control_input_add():
 	_control_input_meiosis()
@@ -153,7 +148,6 @@ func _control_input_add():
 		var new_input = preload("res://scenes/misc/key_config_per_input.tscn").instantiate()
 		$TabContainer/Controls/VBoxContainer.add_child(new_input)
 		new_input.call_deferred("_add_text", controls[0], controls[1], controls[2], self, full_controls_list.find(controls))
-	_list_stuff_call()
 func _key_bind_erase_finish(input: String, index: int):
 	full_controls_list[index][2].erase(input)
 func _erase_key_bind_check(index: int, node: Control):

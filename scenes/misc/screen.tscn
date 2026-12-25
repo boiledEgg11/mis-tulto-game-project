@@ -136,8 +136,7 @@ offset_bottom = 40.0
 mouse_filter = 2
 mouse_behavior_recursive = 1
 
-[node name="PanelContainer" type="PanelContainer" parent="MenuScreen" unique_id=1198972384 node_paths=PackedStringArray("menu_tab_list", "menu_panel", "menu_button", "outside_menu_buttons", "parent", "update_button", "warning_text", "tabs", "key_bind_check", "key_bind_add_check")]
-visible = false
+[node name="PanelContainer" type="PanelContainer" parent="MenuScreen" unique_id=1198972384 node_paths=PackedStringArray("menu_tab_list", "menu_panel", "menu_button", "outside_menu_buttons", "parent", "update_button", "warning_text", "tabs", "key_bind_check", "key_bind_add_check", "root")]
 z_index = -1
 layout_mode = 0
 offset_left = -132.0
@@ -159,6 +158,7 @@ warning_text = NodePath("../CloseSaveCheck")
 tabs = NodePath("TabContainer")
 key_bind_check = NodePath("../KeyBindDeleteCheck")
 key_bind_add_check = NodePath("../KeyBindAddCheck")
+root = NodePath("../..")
 
 [node name="TabContainer" type="TabContainer" parent="MenuScreen/PanelContainer" unique_id=1951634350]
 z_index = 5
@@ -168,10 +168,11 @@ mouse_behavior_recursive = 2
 theme = ExtResource("2_e2j42")
 theme_override_constants/side_margin = 76
 theme_override_styles/panel = ExtResource("12_f6l5a")
-current_tab = 0
+current_tab = 2
 tab_0/title = "Misc"
 
 [node name="MiscOptions" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=1598286621]
+visible = false
 layout_mode = 2
 metadata/_tab_index = 0
 metadata/_tab_name = "Misc"
@@ -191,8 +192,24 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="TextEdit" type="TextEdit" parent="MenuScreen/PanelContainer/TabContainer/Controls/VBoxContainer" unique_id=1623424833]
+[node name="List" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=826171784]
 layout_mode = 2
+metadata/_tab_index = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/List" unique_id=196983952]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+alignment = 2
+
+[node name="GridContainer" type="GridContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HBoxContainer" unique_id=1217483093]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="MenuScreen/PanelContainer/TabContainer/List/HBoxContainer" unique_id=1321717585]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme = ExtResource("2_e2j42")
+theme_override_styles/panel = ExtResource("12_f6l5a")
 
 [node name="MarginContainer" type="MarginContainer" parent="MenuScreen" unique_id=1695815614]
 visible = false
@@ -389,6 +406,15 @@ mouse_filter = 1
 theme = ExtResource("2_e2j42")
 text = "Cancel Change"
 script = ExtResource("13_x55pp")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=232675306]
+offset_left = -124.0
+offset_top = -45.0
+offset_right = -124.0
+offset_bottom = -45.0
+
+[node name="GridContainer" type="GridContainer" parent="HBoxContainer" unique_id=826656133]
+layout_mode = 2
 
 [node name="TextBox" type="PanelContainer" parent="." unique_id=1607297296]
 z_index = 6
