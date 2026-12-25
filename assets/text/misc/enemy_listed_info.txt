@@ -1,2 +1,4 @@
-normal;slimy;placeholder_enemy;placeholder text
-normal;pyrofighto;placeholder_enemy_explosion;placeholder text
+normal;slimy;Slimy;placeholder_enemy;placeholder text;false
+normal;pyrofighto;PyroFighto;placeholder_enemy_explosion;placeholder text;false
+miniboss;big_slimy;Big Slimy;placeholder_enemy_big;place holder text;false
+boss;big_dropper;Big Dropper;placeholder_enemy_big_shoot;placeholder text;false

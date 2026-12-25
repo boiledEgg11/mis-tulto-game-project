@@ -28,7 +28,7 @@ func _changed_option(id: String, input, node: Container, input_array_id: int):
 	var temp_hold_array = full_options_list[input_array_id]
 	temp_hold_array[3] = input
 func _ready() -> void:
-	_enemy_list_meiosis()
+	_enemy_list_add()
 	_option_add()
 	_control_input_add()
 	list_changes = Autoloads.changed_options.duplicate()
@@ -176,10 +176,11 @@ func _enemy_list_add():
 		add_enemy_list.store_var(full_enemy_list_list)
 		add_enemy_list.close()
 	else:
-		var get_enemy_list = FileAccess.open("user://saved_enemy_list.save", FileAccess.READ)
+		var get_enemy_list = FileAccess.open("user://saved_enemy_list_state.save", FileAccess.READ)
 		full_enemy_list_list = get_enemy_list.get_var()
-		for i in full_enemy_list_list:
-			var enemy_list_tab = preload("res://scenes/options/enemy_list.tscn").instantiate()
-			enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i))
-			$TabContainer/List/HBoxContainer/GridContainer.add_child(enemy_list_tab)
+		get_enemy_list.close()
+	for i in full_enemy_list_list:
+		var enemy_list_tab = preload("res://scenes/options/enemy_list.tscn").instantiate()
+		enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i))
+		$TabContainer/List/HBoxContainer/GridContainer.add_child(enemy_list_tab)
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false
