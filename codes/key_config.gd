@@ -4,7 +4,6 @@ extends Control
 @onready var self_array_id: int
 @onready var complete_text: String = "ID is %s, name is %s, and 1 of inputs are %s"
 func _add_text(id: String, name: String, inputs: Array, parent: Node, id_in_array: int):
-	print(id_in_array)
 	self_array_id = id_in_array
 	parent_node = parent
 	$Label.text = name

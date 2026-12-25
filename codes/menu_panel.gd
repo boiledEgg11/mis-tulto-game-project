@@ -105,8 +105,8 @@ func _option_add():
 	else:
 		var KEY_FILE = FileAccess.open("user://saved_menu_options.save", FileAccess.READ_WRITE)
 		full_options_list = KEY_FILE.get_var()
-		KEY_FILE.store_var(full_options_list)
 		KEY_FILE.close()
+		print(full_options_list)
 	for i in full_options_list:
 		print(i[1])
 		var new_option:Control
@@ -116,14 +116,16 @@ func _option_add():
 				$TabContainer/MiscOptions/VBoxContainer.add_child(new_option)
 			_:
 				return
+		print(i[2])
 		new_option.call_deferred("_start", i[0], i[2], i[3], i[4], self)
 func _menu_stuff_reassemble():
 	var key_bind_file = FileAccess.open("user://saved_key_config.save", FileAccess.READ_WRITE)
 	key_bind_file.store_var(full_controls_list)
-	print(key_bind_file.get_var())
 	key_bind_file.close()
 	var misc_options_file = FileAccess.open("user://saved_menu_options.save", FileAccess.READ_WRITE)
 	misc_options_file.store_var(full_options_list)
+	print(full_controls_list)
+	print(full_options_list)
 	misc_options_file.close()
 func _control_input_add():
 	_control_input_meiosis()

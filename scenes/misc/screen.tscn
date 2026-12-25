@@ -156,7 +156,6 @@ outside_menu_buttons = NodePath("../MarginContainer")
 parent = NodePath("..")
 update_button = NodePath("../MarginContainer/HBoxContainer/UpdateButton")
 warning_text = NodePath("../CloseSaveCheck")
-update = true
 tabs = NodePath("TabContainer")
 key_bind_check = NodePath("../KeyBindDeleteCheck")
 key_bind_add_check = NodePath("../KeyBindAddCheck")
