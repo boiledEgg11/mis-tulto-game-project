@@ -179,4 +179,7 @@ func _enemy_list_add():
 		var get_enemy_list = FileAccess.open("user://saved_enemy_list.save", FileAccess.READ)
 		full_enemy_list_list = get_enemy_list.get_var()
 		for i in full_enemy_list_list:
-			pass
+			var enemy_list_tab = preload("res://scenes/options/enemy_list.tscn").instantiate()
+			enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i))
+			$TabContainer/List/HBoxContainer/GridContainer.add_child(enemy_list_tab)
+#normal;slimy;Slimy;placeholder_enemy;placeholder text;false
