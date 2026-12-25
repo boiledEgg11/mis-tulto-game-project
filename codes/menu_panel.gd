@@ -1,4 +1,6 @@
 extends PanelContainer
+@onready var enemy_list: Array
+@onready var full_enemy_list_list: Array
 @export var menu_tab_list: Array[Node]
 @export var menu_panel: PanelContainer
 @export var menu_button: TextureButton
@@ -26,6 +28,7 @@ func _changed_option(id: String, input, node: Container, input_array_id: int):
 	var temp_hold_array = full_options_list[input_array_id]
 	temp_hold_array[3] = input
 func _ready() -> void:
+	_enemy_list_meiosis()
 	_option_add()
 	_control_input_add()
 	list_changes = Autoloads.changed_options.duplicate()
@@ -156,3 +159,24 @@ func _erase_key_bind_check(index: int, node: Control):
 func _add_key_bind(node: Control):
 	key_bind_add_check.visible = true
 	key_bind_add_check.call_deferred("_add_check_appear", node)
+func _enemy_list_meiosis():
+	enemy_list.resize(5)
+	var read_enemy_list = FileAccess.open("res://assets/text/misc/enemy_listed_info.txt", FileAccess.READ)
+	enemy_list[0] = read_enemy_list.get_as_text()
+	enemy_list[1] = enemy_list[0].split("\n")
+	enemy_list[1].erase("")
+	for i in enemy_list[1]:
+		enemy_list[2] = i.split(";")
+		full_enemy_list_list.append(enemy_list[2])
+	print(full_enemy_list_list)
+func _enemy_list_add():
+	_enemy_list_meiosis()
+	if not FileAccess.file_exists("user://saved_enemy_list_state.save") or update:
+		var add_enemy_list = FileAccess.open("user://saved_enemy_list_state.save", FileAccess.WRITE)
+		add_enemy_list.store_var(full_enemy_list_list)
+		add_enemy_list.close()
+	else:
+		var get_enemy_list = FileAccess.open("user://saved_enemy_list.save", FileAccess.READ)
+		full_enemy_list_list = get_enemy_list.get_var()
+		for i in full_enemy_list_list:
+			pass

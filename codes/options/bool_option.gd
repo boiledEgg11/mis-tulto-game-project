@@ -12,3 +12,4 @@ func _start(id: String, display_name: String, initial_value: String, this_catego
 		"false":
 			input_button.button_pressed = false
 	Autoloads.changed_options[id] = input_button.button_pressed
+	main_refer_node.call_deferred("_list_stuff_call")

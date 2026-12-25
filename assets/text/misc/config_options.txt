@@ -1,0 +1,2 @@
+defeat_screen;bool;Enable Defeat Screen;true;misc
+health_position_top;bool;Health Bar at Top;false;misc

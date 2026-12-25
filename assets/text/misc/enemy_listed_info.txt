@@ -1,0 +1,2 @@
+normal;slimy;placeholder_enemy;placeholder text
+normal;pyrofighto;placeholder_enemy_explosion;placeholder text
