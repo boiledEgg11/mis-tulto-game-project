@@ -15,8 +15,7 @@ func _start(required_array: Array, place_in_array: int):
 	self_array_pos = place_in_array
 	saved_array = required_array
 	$MarginContainer/VBoxContainer.size_flags_vertical = SIZE_EXPAND_FILL
-	print(required_array)
-	if required_array[5]:
+	if required_array[5] == "true":
 		_found()
 	else:
 		remove_theme_stylebox_override("panel")
@@ -28,17 +27,22 @@ func _start(required_array: Array, place_in_array: int):
 	enemy_sprite.centered = true
 	enemy_sprite.offset = enemy_sprite_background.size / Vector2(2, 1)
 func _found():
-		match saved_array[0]:
-			"normal":
-				remove_theme_stylebox_override("panel")
-				add_theme_stylebox_override("panel", normal_stylebox)
-			"miniboss":
-				remove_theme_stylebox_override("panel")
-				add_theme_stylebox_override("panel", miniboss_stylebox)
-			"boss":
-				remove_theme_stylebox_override("panel")
-				add_theme_stylebox_override("panel", boss_stylebox)
-		enemy_name_label.text = saved_array[2]
-		enemy_description.text = saved_array[4]
-		var load_sprite = sprite_path_string % saved_array[3]
-		enemy_sprite.texture = load(load_sprite)
+	print("found!")
+	match saved_array[0]:
+		"normal":
+			remove_theme_stylebox_override("panel")
+			add_theme_stylebox_override("panel", normal_stylebox)
+		"miniboss":
+			remove_theme_stylebox_override("panel")
+			add_theme_stylebox_override("panel", miniboss_stylebox)
+		"boss":
+			remove_theme_stylebox_override("panel")
+			add_theme_stylebox_override("panel", boss_stylebox)
+	enemy_name_label.text = saved_array[2]
+	enemy_description.text = saved_array[4]
+	var load_sprite = sprite_path_string % saved_array[3]
+	enemy_sprite.texture = load(load_sprite)
+func _found_check(enemy: Node, sprite_path: String):
+	print(sprite_path.get_slice("placeholders/", 1))
+	if sprite_path.get_slice("res://assets/placeholders/", 1):
+		_found()

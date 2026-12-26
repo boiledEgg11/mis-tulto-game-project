@@ -34,8 +34,8 @@ func _ready() -> void:
 	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
 func _list_stuff_call():
-	if Autoloads.changed_options.enable_all_enemy_entry == "true":
-		for i in $TabContainer/List.get_children():
+	if var_to_str(Autoloads.changed_options.enable_all_enemy_entry) == "true":
+		for i in $TabContainer/List/HFlowContainer/GridContainer.get_children():
 			i.call_deferred("_found")
 	root.call_deferred("_health_bar_update_called", var_to_str(Autoloads.changed_options.health_position_top))
 func _option_update():
@@ -192,3 +192,6 @@ func _enemy_list_add():
 		$TabContainer/List/HFlowContainer/GridContainer.add_child(enemy_list_tab)
 		enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i))
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false
+func _found_enemy(enemy: Node, sprite_path: String):
+	for i in $TabContainer/List/HFlowContainer/GridContainer.get_children():
+		i.call_deferred("_found_check", enemy, sprite_path)

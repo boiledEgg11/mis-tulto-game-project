@@ -1,8 +1,12 @@
 extends Node
+func _input(event: InputEvent) -> void:
+	current_input = event
+@onready var current_input
 @onready var ENEMY_POSSESS: Dictionary = {
 	"species": null,
 	"individual": null
 }
+@onready var maini_screen_scene: Node2D
 @onready var progression: Array = [0]
 @export var progression_side = [0, 0]
 @export var player: Node2D
@@ -32,6 +36,10 @@ var PAUSE = false
 var LAST_LOADED = 1
 var play_time = 0
 var recorded_time = 0
+@onready var changed_options: Dictionary = {
+	"defeat_screen": true,
+	"health_position_top": true
+}
 var is_moving: Array = [
 	false,
 	false
@@ -58,7 +66,8 @@ var CURRENT_STATE = "home"
 	}
 }
 var START_TIME: int
-@onready var center 
+@onready var center: Node2D
+@onready var current_map: Node2D
 func _enemy_health():
 	pass
 func _load_game(file):

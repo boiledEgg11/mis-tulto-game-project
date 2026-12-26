@@ -156,6 +156,8 @@ func _process_full(sprite: Sprite2D, stun_sprite_path: String, turn_check_area: 
 		Autoloads.player.velocity = Vector2(0, 0)
 		sprite.texture = load(stun_sprite_path)
 func _damage_management(area: Area2D, damage_multiplier : float, possess_damage_multiplier: float):
+	if area.is_in_group("player_attack") or area.is_in_group("player_possess_attack"):
+		Autoloads.maini_screen_scene.call_deferred("_found_enemy", self, stats.sprite)
 	if area.is_in_group("player_possess_attack"):
 		if area.has_meta("knockback"):
 			_damage_calculation(area.get_meta("possess_damage") * possess_damage_multiplier, "possess", area.get_meta("hitstop_time"), true, area.get_meta("knockback"), area)
