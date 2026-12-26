@@ -10,11 +10,15 @@
 [ext_resource type="Theme" uid="uid://dw2nj42ectt8" path="res://assets/font/menu_box_font.tres" id="7_rth7h"]
 [ext_resource type="Texture2D" uid="uid://d4ea25gbiotpk" path="res://assets/sprites/cross_sprite.png" id="8_4owlh"]
 [ext_resource type="Script" uid="uid://c1wnyw00u80ig" path="res://codes/menu_warning.gd" id="9_hs5e2"]
+[ext_resource type="Texture2D" uid="uid://4kv0ikbmpc6j" path="res://assets/sprites/arrow_right_decriment.png" id="10_d857g"]
+[ext_resource type="Texture2D" uid="uid://x0kulqy5qogd" path="res://assets/sprites/arrow_right.png" id="10_vg0ll"]
+[ext_resource type="Texture2D" uid="uid://2ufn17asbsex" path="res://assets/sprites/arrow_left_decriment.png" id="11_3lri7"]
 [ext_resource type="StyleBox" uid="uid://w8ipolucoltm" path="res://assets/resources/special_box/special_pressed.tres" id="11_7proa"]
 [ext_resource type="Script" uid="uid://c1jn14k2jtypq" path="res://codes/keybind_delete_check.gd" id="11_dyoou"]
 [ext_resource type="StyleBox" uid="uid://hk3se046urn2" path="res://assets/resources/special_box/special_selected.tres" id="12_6k5tf"]
 [ext_resource type="Script" uid="uid://n4gfkjy76imr" path="res://codes/keybind_add_check.gd" id="12_ck40u"]
 [ext_resource type="StyleBox" uid="uid://d37ffnkljvtgc" path="res://assets/resources/special_box/special_idle.tres" id="12_f6l5a"]
+[ext_resource type="Texture2D" uid="uid://bxyxysndm2ocp" path="res://assets/sprites/arrow_left.png" id="13_jaydy"]
 [ext_resource type="StyleBox" uid="uid://cgxgqynalqkmo" path="res://assets/resources/special_box/special_disabled.tres" id="13_lh1oj"]
 [ext_resource type="Script" uid="uid://c733xa2pvlri5" path="res://codes/keybind_confirm.gd" id="13_x55pp"]
 [ext_resource type="Texture2D" uid="uid://c3qg8lmvqyuew" path="res://assets/sprites/stylebox_special_pressed.png" id="14_xgvga"]
@@ -155,7 +159,6 @@ outside_menu_buttons = NodePath("../MarginContainer")
 parent = NodePath("..")
 update_button = NodePath("../MarginContainer/HBoxContainer/UpdateButton")
 warning_text = NodePath("../CloseSaveCheck")
-update = true
 tabs = NodePath("TabContainer")
 key_bind_check = NodePath("../KeyBindDeleteCheck")
 key_bind_add_check = NodePath("../KeyBindAddCheck")
@@ -168,14 +171,33 @@ layout_mode = 2
 mouse_behavior_recursive = 2
 theme = ExtResource("2_e2j42")
 theme_override_constants/side_margin = 76
+theme_override_icons/increment = ExtResource("10_d857g")
+theme_override_icons/increment_highlight = ExtResource("10_vg0ll")
+theme_override_icons/decrement = ExtResource("11_3lri7")
+theme_override_icons/decrement_highlight = ExtResource("13_jaydy")
 theme_override_styles/panel = ExtResource("12_f6l5a")
-current_tab = 2
-tab_0/title = "Misc"
+theme_override_styles/tab_unselected = ExtResource("13_lh1oj")
+theme_override_styles/tab_hovered = ExtResource("12_6k5tf")
+theme_override_styles/tab_selected = ExtResource("12_f6l5a")
+current_tab = 3
+tab_0/title = "Debug"
+tab_1/title = "Misc"
+
+[node name="DebugOptions" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=821824259]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 0
+metadata/_tab_name = "Debug"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/DebugOptions" unique_id=904772804]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="MiscOptions" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=1598286621]
 visible = false
 layout_mode = 2
-metadata/_tab_index = 0
+metadata/_tab_index = 1
 metadata/_tab_name = "Misc"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/MiscOptions" unique_id=1236321616]
@@ -186,7 +208,7 @@ size_flags_vertical = 3
 [node name="Controls" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=838993529]
 visible = false
 layout_mode = 2
-metadata/_tab_index = 1
+metadata/_tab_index = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MenuScreen/PanelContainer/TabContainer/Controls" unique_id=968600153]
 layout_mode = 2
@@ -196,7 +218,7 @@ size_flags_vertical = 3
 [node name="List" type="ScrollContainer" parent="MenuScreen/PanelContainer/TabContainer" unique_id=826171784]
 layout_mode = 2
 horizontal_scroll_mode = 0
-metadata/_tab_index = 2
+metadata/_tab_index = 3
 
 [node name="HFlowContainer" type="MarginContainer" parent="MenuScreen/PanelContainer/TabContainer/List" unique_id=1263649162]
 layout_mode = 2

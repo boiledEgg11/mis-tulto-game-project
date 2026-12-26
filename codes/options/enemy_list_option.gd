@@ -21,11 +21,7 @@ func _start(required_array: Array, place_in_array: int, parent_node: Control):
 	if required_array[5] == "true":
 		_found()
 	else:
-		remove_theme_stylebox_override("panel")
-		add_theme_stylebox_override("panel", invalid_stylebox)
-		enemy_sprite.texture = load("res://assets/sprites/question_sprite.png")
-		enemy_name_label.text = "unknown enemy"
-		enemy_description.text = "Find this enemy to get this entry."
+		_unfound()
 func _found():
 	parent.call_deferred("_found_enemy_change_var", self_array_pos, true)
 	print("found!")
@@ -46,3 +42,10 @@ func _found():
 func _found_check(enemy: Node, sprite_path: String):
 	if sprite_path.get_slice("res://assets/placeholders/", 1).get_slice(".png", 0) == saved_array[3]:
 		_found()
+func _unfound():
+	parent.call_deferred("_found_enemy_change_var", self_array_pos, false)
+	remove_theme_stylebox_override("panel")
+	add_theme_stylebox_override("panel", invalid_stylebox)
+	enemy_sprite.texture = load("res://assets/sprites/question_sprite.png")
+	enemy_name_label.text = "unknown enemy"
+	enemy_description.text = "Find this enemy to get this entry."

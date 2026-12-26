@@ -5,6 +5,7 @@
 [ext_resource type="StyleBox" uid="uid://tbugni8lb724" path="res://assets/resources/specific_style/boss_box.tres" id="2_20ah1"]
 [ext_resource type="StyleBox" uid="uid://d37ffnkljvtgc" path="res://assets/resources/special_box/special_idle.tres" id="2_0472e"]
 [ext_resource type="StyleBox" uid="uid://dul6rsaemgw3y" path="res://assets/resources/specific_style/mini_boss_box.tres" id="3_nolku"]
+[ext_resource type="StyleBox" uid="uid://gc2hs3pknh0p" path="res://assets/resources/specific_style/invalid_entry.tres" id="6_4vtct"]
 [ext_resource type="StyleBox" uid="uid://cq6wvc543l3us" path="res://assets/resources/plain_box/plain_idle.tres" id="6_57271"]
 [ext_resource type="Texture2D" uid="uid://b0rusxg4dqnk8" path="res://assets/sprites/dim_light_sprite.png" id="7_57271"]
 
@@ -27,6 +28,7 @@ enemy_sprite_background = NodePath("MarginContainer/VBoxContainer/PanelContainer
 normal_stylebox = ExtResource("2_0472e")
 boss_stylebox = ExtResource("2_20ah1")
 miniboss_stylebox = ExtResource("3_nolku")
+invalid_stylebox = ExtResource("6_4vtct")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=286078136]
 layout_mode = 2
@@ -39,6 +41,8 @@ theme_override_constants/margin_bottom = 2
 layout_mode = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=670516656]
+custom_minimum_size = Vector2(108, 60)
+custom_maximum_size = Vector2(108, 60)
 layout_mode = 2
 size_flags_vertical = 3
 theme = ExtResource("1_cfrwv")
@@ -46,6 +50,7 @@ theme_override_styles/panel = ExtResource("6_57271")
 
 [node name="Sprite2D" type="Sprite2D" parent="MarginContainer/VBoxContainer/PanelContainer" unique_id=1872438589]
 texture = ExtResource("7_57271")
+offset = Vector2(54, 30)
 
 [node name="Label" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1127148503]
 layout_mode = 2

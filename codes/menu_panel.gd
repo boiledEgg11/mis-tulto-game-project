@@ -23,6 +23,14 @@ extends PanelContainer
 @onready var options_list: Array
 @onready var full_options_list: Array[Array]
 @export var root: Node2D
+func _option_button_toggled(id: String, node: Container, input_array_id: int):
+	match id:
+		"enable_all_enemy_entry":
+			for i in $TabContainer/List/HFlowContainer/GridContainer.get_children():
+				i.call_deferred("_found")
+		"disable_all_enemy_entry":
+			for i in $TabContainer/List/HFlowContainer/GridContainer.get_children():
+				i.call_deferred("_unfound")
 func _changed_option(id: String, input, node: Container, input_array_id: int):
 	_option_changed()
 	list_changes[id] = input

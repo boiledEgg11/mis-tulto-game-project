@@ -482,7 +482,7 @@ func _movments_possessed(delta):
 					DASH_LOCK = true
 				else:
 					if $groundchecker.is_colliding():
-						velocity.y = Input.get_axis("up", "down") * SPEED_MULTIPLIER * stats.air_speed
+						velocity.y = Input.get_axis("move_up", "move_down") * SPEED_MULTIPLIER * stats.air_speed
 					if not $groundchecker.is_colliding():
 						CHARGE += 1
 						if CHARGE > 30:
@@ -505,7 +505,7 @@ func _movments_possessed(delta):
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
 			"Spinny":
 				Autoloads.move_amount = true
-				if Input.is_action_just_pressed("ability"):
+				if Input.is_action_just_pressed("ability_use"):
 					Autoloads.move_amount = false
 					Autoloads.tile_move[stats.individual - 1] = 0
 				if not fixed_camera and stats.tag.has("camera_move"):
@@ -931,6 +931,8 @@ func _on_crouch_test_area_body_entered(body) -> void:
 		CROUCH_BLOCK = true
 func _on_damage_collision_area_entered(area: Node2D) -> void:
 	if current_state != states.DEFEATED:
+		if area.is_in_group("direct_connection"):
+			area.get_parent().call_deferred("_get_found_entry")
 		if area.is_in_group("damage"):
 			var knockback: int
 			ENEMY_COLLISION = true
@@ -1162,7 +1164,6 @@ func _animation_fix():
 				_fix_to_idle()
 	_fix_to_animation()
 func _fix_to_animation():
-	print(moving)
 	if not dashing:
 		if defeat_animation:
 			next_animation = animation_enum.DEFEAT
@@ -1205,12 +1206,12 @@ func _on_attack_collision_area_shape_entered(area_rid: RID, area: Area2D, area_s
 func _spinny_movement(direction):
 	match stats.individual:
 		3:
-			if Input.is_action_just_pressed("shift"):
+			if Input.is_action_just_pressed("interact_stuff"):
 				Autoloads.tile_move[stats.individual - 1] = direction * 20
 			else:
 				Autoloads.tile_move[stats.individual - 1] = direction * 2
 		_:
-			if Input.is_action_just_pressed("shift"):
+			if Input.is_action_just_pressed("interact_stuff"):
 				Autoloads.tile_move[stats.individual - 1] = direction * 10
 			else:
 				Autoloads.tile_move[stats.individual - 1] = direction
