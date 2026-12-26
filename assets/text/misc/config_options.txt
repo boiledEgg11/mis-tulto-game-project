@@ -1,3 +1,4 @@
 defeat_screen;bool;Enable Defeat Screen;true;misc
 health_position_top;bool;Health Bar at Top;false;misc
-enable_all_enemy_entry;bool;Show all enemy in list;false;debug
+enable_all_enemy_entry;button;Show all enemy in list;false;debug
+disable_all_enemy_entry;button;Show all enemy in list;false;debug

@@ -1,17 +1,29 @@
 [gd_scene format=3 uid="uid://cb1u36pnhejsy"]
 
 [ext_resource type="Script" uid="uid://ctdih0uf8l1ec" path="res://codes/options/bool_option.gd" id="1_idr6m"]
+[ext_resource type="Theme" uid="uid://bcwfe016yu7op" path="res://assets/font/font.res" id="2_sdq4w"]
 
-[node name="Control" type="HSplitContainer" unique_id=571858365]
+[node name="Control" type="MarginContainer" unique_id=361243176 node_paths=PackedStringArray("text_displayed", "input_button")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = -908.0
+offset_bottom = -624.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 3
 script = ExtResource("1_idr6m")
+text_displayed = NodePath("RichTextLabel")
+input_button = NodePath("CheckButton")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=1545104693]
 layout_mode = 2
+theme = ExtResource("2_sdq4w")
+text = "hii can you "
+vertical_alignment = 1
 
 [node name="CheckButton" type="CheckButton" parent="." unique_id=1153835704]
 layout_mode = 2
+
+[connection signal="pressed" from="CheckButton" to="." method="_on_check_button_pressed"]
+[connection signal="toggled" from="CheckButton" to="." method="_on_check_button_toggled"]

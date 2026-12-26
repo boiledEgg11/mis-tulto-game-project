@@ -23,7 +23,12 @@ extends PanelContainer
 @onready var options_list: Array
 @onready var full_options_list: Array[Array]
 @export var root: Node2D
+@export var button_warning: PanelContainer
 func _option_button_toggled(id: String, node: Container, input_array_id: int):
+	call_deferred("_check_screen_show")
+	button_warning.visible = true
+	button_warning.call_deferred("_show", id, node, input_array_id)
+func _option_button_confirmed(id: String, node: Container, input_array_id: int):
 	match id:
 		"enable_all_enemy_entry":
 			for i in $TabContainer/List/HFlowContainer/GridContainer.get_children():
@@ -133,6 +138,8 @@ func _option_add():
 		match i[1]:
 			"bool":
 				new_option = preload("res://scenes/options/bool_option.tscn").instantiate()
+			"button":
+				new_option = preload("res://scenes/options/button_option.tscn").instantiate()
 			_:
 				return
 		match i[4]:

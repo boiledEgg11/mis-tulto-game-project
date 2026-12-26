@@ -932,6 +932,7 @@ func _on_crouch_test_area_body_entered(body) -> void:
 func _on_damage_collision_area_entered(area: Node2D) -> void:
 	if current_state != states.DEFEATED:
 		if area.is_in_group("direct_connection"):
+			print("collided find")
 			area.get_parent().call_deferred("_get_found_entry")
 		if area.is_in_group("damage"):
 			var knockback: int
