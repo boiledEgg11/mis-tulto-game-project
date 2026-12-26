@@ -10,10 +10,13 @@ extends PanelContainer
 @export var boss_stylebox: StyleBox
 @export var miniboss_stylebox: StyleBox
 @export var invalid_stylebox: StyleBox
+@onready var parent: Control
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false
-func _start(required_array: Array, place_in_array: int):
+func _start(required_array: Array, place_in_array: int, parent_node: Control):
+	parent = parent_node
 	self_array_pos = place_in_array
 	saved_array = required_array
+	enemy_sprite.centered = true
 	$MarginContainer/VBoxContainer.size_flags_vertical = SIZE_EXPAND_FILL
 	if required_array[5] == "true":
 		_found()
@@ -23,10 +26,8 @@ func _start(required_array: Array, place_in_array: int):
 		enemy_sprite.texture = load("res://assets/sprites/question_sprite.png")
 		enemy_name_label.text = "unknown enemy"
 		enemy_description.text = "Find this enemy to get this entry."
-	size.y *= 2
-	enemy_sprite.centered = true
-	enemy_sprite.offset = enemy_sprite_background.size / Vector2(2, 1)
 func _found():
+	parent.call_deferred("_found_enemy_change_var", self_array_pos, true)
 	print("found!")
 	match saved_array[0]:
 		"normal":
@@ -43,6 +44,5 @@ func _found():
 	var load_sprite = sprite_path_string % saved_array[3]
 	enemy_sprite.texture = load(load_sprite)
 func _found_check(enemy: Node, sprite_path: String):
-	print(sprite_path.get_slice("placeholders/", 1))
-	if sprite_path.get_slice("res://assets/placeholders/", 1):
+	if sprite_path.get_slice("res://assets/placeholders/", 1).get_slice(".png", 0) == saved_array[3]:
 		_found()

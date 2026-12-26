@@ -1,4 +1,5 @@
 extends PanelContainer
+@onready var enemy_list_found: Array
 @onready var enemy_list: Array
 @onready var full_enemy_list_list: Array
 @export var menu_tab_list: Array[Node]
@@ -176,7 +177,13 @@ func _enemy_list_meiosis():
 	for i in enemy_list[1]:
 		enemy_list[2] = i.split(";")
 		full_enemy_list_list.append(enemy_list[2])
-	print(full_enemy_list_list)
+func _found_enemy_change_var(array_pos: int, found: bool):
+	var temp_save = full_enemy_list_list[array_pos]
+	temp_save[5] = var_to_str(found)
+	full_enemy_list_list[array_pos] = temp_save
+	var save_enemy_list = FileAccess.open("user://saved_enemy_list_state.save", FileAccess.WRITE)
+	save_enemy_list.store_var(full_enemy_list_list)
+	save_enemy_list.close()
 func _enemy_list_add():
 	_enemy_list_meiosis()
 	if not FileAccess.file_exists("user://saved_enemy_list_state.save") or update:
@@ -190,7 +197,7 @@ func _enemy_list_add():
 	for i in full_enemy_list_list:
 		var enemy_list_tab = preload("res://scenes/options/enemy_list.tscn").instantiate()
 		$TabContainer/List/HFlowContainer/GridContainer.add_child(enemy_list_tab)
-		enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i))
+		enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i), self)
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false
 func _found_enemy(enemy: Node, sprite_path: String):
 	for i in $TabContainer/List/HFlowContainer/GridContainer.get_children():

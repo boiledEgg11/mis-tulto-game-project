@@ -1,4 +1,4 @@
-extends enemy_normal
+class_name crystaline extends enemy_normal
 @export var attacking: bool = false
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
@@ -45,9 +45,11 @@ func _solved(place):
 			print("solved!")
 func _ready() -> void:
 	health = 1
+	possessable = true
 	max_health = 1
 	possess_health = 1
 	stats.merge(added_entry)
+	_initial_set($EnemyArea, $Sprite2D, "res://assets/placeholders/placeholder_enemy_crystal.png", "res://assets/placeholders/placeholder_enemy_crystal_stun.png")
 	parent_parent = parent.get_parent()
 	$EnemyArea/CollisionShape2D.disabled = false
 func _attack():
@@ -80,24 +82,9 @@ func _physics_process(delta: float) -> void:
 			parent.reparent(body)
 	if possess_health > 0:
 		if hitstopped:
-			hitstop_time -= 0.1
-			if hitstop_time <= 0:
-				hitstopped = false
-				health -= queued_damage
-				possess_health -= queued_possess_damage
-				queued_damage = 0
-				queued_possess_damage = 0
+			_hit_lag_management()
 		if not hitstopped:
-			if stunned:
-				$EnemyArea.remove_from_group("damage")
-				$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal_stun.png")
-				stun_time -= 0.1
-				charge = 0
-				if stun_time < 0:
-					$EnemyArea.add_to_group("damage")
-					$Sprite2D.texture = load("res://assets/placeholders/placeholder_enemy_crystal.png")
-					stunned = false
-					stun_time = 0
+			_stun_management($EnemyArea, $Sprite2D, false, "res://assets/placeholders/placeholder_enemy_crystal.png", "res://assets/placeholders/placeholder_enemy_crystal_stun.png")
 		if not standing:
 			if stats.individual != 5:
 				velocity += get_gravity() * delta * 1.5
@@ -109,8 +96,6 @@ func _physics_process(delta: float) -> void:
 				if charge_type != "always":
 					CHARGE = 0
 				_attack()
-		if position.y > 175:
-			queue_free()
 		POSSESSED = false
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
@@ -120,41 +105,13 @@ func _physics_process(delta: float) -> void:
 		$Enemy7Laser/Line2D._attack_change(false)
 		INVINCIBLE = true
 		POSSESSED = true
-		if Autoloads.PLAYER_POSSESS_STOP:
-			_possess_stop()
-func _on_enemy_area_area_entered(area) -> void:
-	if not INVINCIBLE:
-		if not hitstopped:
-			previous_velocity = velocity
-		if area.is_in_group("player_attack"):
-			if not hitstopped:
-				queued_damage += area.get_meta("damage")
-			hitstop_time = area.get_meta("hitstop_time")
-			hitstopped = true
-		if area.is_in_group("player_possess_attack"):
-			if not hitstopped:
-				queued_possess_damage += area.get_meta("possess_damage")
-			hitstop_time = area.get_meta("hitstop_time")
-			hitstopped = true
-		if area.is_in_group("player_damaging"):
-			health -= 1
-func _possess_stop() -> void:
-	stunned = true
-	stun_time = 24
-	$EnemyArea.add_to_group("damage")
-	Autoloads.PLAYER_POSSESS_STOP = false
-	possess_health = 1
-	health = 1
-	$Sprite2D.visible = true
-	INVINCIBLE = true
-	INVINCIBLE_COUNT = true
-	INVINCIBLE_COUNTER = 0
 func _attack_end():
 	CHARGE_LOW = false
 	CHARGE_LOCK = false
 	$Enemy7Laser.attacking = false
 	CHARGE = 0
 func _process(_delta: float) -> void:
+	_process_full($Sprite2D, "res://assets/placeholders/placeholder_enemy_crystal_stun.png", $LeftCollisionCheck, 1)
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
 		if INVINCIBLE_COUNTER > 6:
@@ -165,16 +122,6 @@ func _process(_delta: float) -> void:
 		LAZER_DURATION -= 1
 		if LAZER_DURATION < 0:
 			_attack_end()
-	if direction == 1:
-		$Sprite2D.flip_h = false
-	if direction == -1:
-		$Sprite2D.flip_h = true
-	if Autoloads.POSSESS_AMOUNT > 1 and POSSESSED:
-		_possess_stop()
-	if health <= 0:
-		queue_free()
-	if possess_health == 0:
-		_possess_start()
 func _on_ground_existing_checker_body_exited(body: Node2D) -> void:
 	if body.is_in_group("tile"):
 		direction *= -1
@@ -207,3 +154,9 @@ func _possess_start():
 	Autoloads.player.velocity = Vector2(0, 0)
 	position = Vector2(0, 0)
 	velocity = Vector2(0, 0)
+
+
+func _on_enemy_area_area_entered(area: Area2D) -> void:
+	print("hit!")
+	_damage_management(area, 1, 1)
+	print(queued_damage)
