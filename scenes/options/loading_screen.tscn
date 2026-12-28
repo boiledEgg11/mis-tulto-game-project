@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://c0o72ge7pe2k6"]
+
+[ext_resource type="Script" uid="uid://chywy1hln3wop" path="res://codes/options/loading.gd" id="1_gsooj"]
+[ext_resource type="Texture2D" uid="uid://bdk7rjt6gg073" path="res://assets/sprites/gui/progressbar/load_progress_base.png" id="2_g0jus"]
+[ext_resource type="Texture2D" uid="uid://chnogmsg70u8v" path="res://assets/sprites/gui/progressbar/loading_progress_progress.png" id="3_wf5us"]
+
+[node name="LoadingScreen" type="Control" unique_id=1880214461]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gsooj")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1129446201]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.44400004
+anchor_top = 0.432
+anchor_right = 0.44400004
+anchor_bottom = 0.432
+offset_left = -511.48804
+offset_top = -279.936
+offset_right = -223.48804
+offset_bottom = -117.936005
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=83117082]
+layout_mode = 2
+offset_transform_enabled = true
+alignment = 2
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="PanelContainer/VBoxContainer" unique_id=2088159702]
+layout_mode = 2
+value = 100.0
+texture_over = ExtResource("2_g0jus")
+texture_progress = ExtResource("3_wf5us")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/VBoxContainer" unique_id=1264757829]
+layout_mode = 2
