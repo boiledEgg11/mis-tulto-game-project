@@ -19,6 +19,7 @@ enum modes {
 	INGAME,
 	LOAD_BETWEEN
 }
+@onready var loaded: bool = false
 func _ready():
 	_load_start()
 	_load_tip_text()
@@ -31,20 +32,26 @@ func _load_tip_text():
 func _load_start():
 	ResourceLoader.load_threaded_request(load_scene_path)
 func _load_finish():
+	var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(load_scene_path)
+	main_game_scene = loaded_scene.instantiate()
+	add_child(main_game_scene)
+	main_menu.call_deferred("_camera_change", false)
+	$PanelContainer.visible = false
 	mode = modes.INGAME
 	$PanelContainer.visible = false
 	main_game_scene.visible = true
+
 func _load():
 	var load_status = ResourceLoader.load_threaded_get_status(load_scene_path, load_progress)
 	match load_status:
 		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			load_bar.value = load_progress[0] * 100
 		ResourceLoader.THREAD_LOAD_LOADED:
-			var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(load_scene_path)
-			main_game_scene = loaded_scene.instantiate()
-			main_menu.call_deferred("_camera_change", false)
-			if show_tutorial:
-				pass
+			if not loaded:
+				loaded = true
+				_load_finish()
+		ResourceLoader.THREAD_LOAD_FAILED:
+			breakpoint
 func _start(temp_var, parent):
 	main_menu = parent
 	match temp_var:
