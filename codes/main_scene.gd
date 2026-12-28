@@ -179,8 +179,6 @@ func _process(delta: float) -> void:
 		STARTED = true
 		$Camera2D.enabled = false
 		$Control.visible = false
-		MAIN = preload("res://scenes/misc/main_game_scene.tscn").instantiate()
-		add_child(MAIN)
 		await get_tree().process_frame
 		Autoloads.START_TIME = Time.get_ticks_msec()
 		if MODE == "new":
@@ -195,7 +193,10 @@ func _process(delta: float) -> void:
 			SAVE_FILE.store_var(SAVE_SAVE_FILE.get_var())
 			SAVE_FILE.close()
 			SAVE_SAVE_FILE.close()
-			MAIN.call("_tutorial")
+		var load = preload("res://scenes/options/loading_screen.tscn").instantiate()
+		add_child(load)
+		load.call_deferred("_start", MODE)
+		load.global_position = global_position + Vector2(144, -81)
 	else:
 		if OPENED:
 			$Control/GameStarts.visible = false
