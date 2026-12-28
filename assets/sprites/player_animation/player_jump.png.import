@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b82704dwmt7im"
-path="res://.godot/imported/player_dash_vertical.png-c94b23a84196b91be0cbb2d51477f67f.ctex"
+uid="uid://ctd82saoooryo"
+path="res://.godot/imported/player_jump.png-2bdad238748b6145a42c426eb7bf4a20.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player_dash_vertical.png"
-dest_files=["res://.godot/imported/player_dash_vertical.png-c94b23a84196b91be0cbb2d51477f67f.ctex"]
+source_file="res://assets/sprites/player_animation/player_jump.png"
+dest_files=["res://.godot/imported/player_jump.png-2bdad238748b6145a42c426eb7bf4a20.ctex"]
 
 [params]
 

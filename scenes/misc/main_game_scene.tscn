@@ -39,24 +39,25 @@
 [ext_resource type="Script" uid="uid://b2il5g8rqjwss" path="res://codes/ability_bar.gd" id="37_xq862"]
 [ext_resource type="Script" uid="uid://bfhsm3rl0554h" path="res://codes/player.gd" id="38_1ys7u"]
 [ext_resource type="Script" uid="uid://bogx1kmgoq4ea" path="res://codes/enemy_health.gd" id="38_4ay60"]
-[ext_resource type="Texture2D" uid="uid://bnxvoakjqh3as" path="res://assets/sprites/player_crouch.png" id="38_64an7"]
+[ext_resource type="Texture2D" uid="uid://bnxvoakjqh3as" path="res://assets/sprites/player_animation/player_crouch.png" id="38_64an7"]
 [ext_resource type="Texture2D" uid="uid://cpa2s0ptfigl6" path="res://assets/sprites/health_bar_border_enemy.png" id="39_crrov"]
-[ext_resource type="Texture2D" uid="uid://d05tg6cnnvuhb" path="res://assets/sprites/player_hurt.png" id="39_srasg"]
-[ext_resource type="Texture2D" uid="uid://be42siuktuoj2" path="res://assets/sprites/player_idle.png" id="40_laqfo"]
-[ext_resource type="Texture2D" uid="uid://dousl5g0sl2aj" path="res://assets/sprites/player_move.png" id="41_wla53"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_hurt.png" id="39_srasg"]
+[ext_resource type="Texture2D" uid="uid://be42siuktuoj2" path="res://assets/sprites/player_animation/player_idle.png" id="40_laqfo"]
+[ext_resource type="Texture2D" uid="uid://dousl5g0sl2aj" path="res://assets/sprites/player_animation/player_move.png" id="41_wla53"]
 [ext_resource type="Texture2D" uid="uid://q2xiqq3jrf1v" path="res://assets/placeholders/placeholder_player_indicator.png" id="42_241n0"]
-[ext_resource type="Texture2D" uid="uid://2mcw6c75a0qw" path="res://assets/sprites/player_fall.png" id="42_crrov"]
-[ext_resource type="Texture2D" uid="uid://boh830lhsike5" path="res://assets/sprites/player_dash.png" id="42_hq71a"]
-[ext_resource type="Texture2D" uid="uid://du48dsldqf7fu" path="res://assets/sprites/player_dash_diagonal.png" id="43_3kghw"]
+[ext_resource type="Texture2D" uid="uid://2mcw6c75a0qw" path="res://assets/sprites/player_animation/player_fall.png" id="42_crrov"]
+[ext_resource type="Texture2D" uid="uid://boh830lhsike5" path="res://assets/sprites/player_animation/player_dash.png" id="42_hq71a"]
+[ext_resource type="Texture2D" uid="uid://du48dsldqf7fu" path="res://assets/sprites/player_animation/player_dash_diagonal.png" id="43_3kghw"]
 [ext_resource type="PackedScene" uid="uid://c2i1gk8h8ivni" path="res://scenes/misc/screen.tscn" id="43_5ejpo"]
 [ext_resource type="Script" uid="uid://bb5icce710kjn" path="res://codes/collision_shape_2d.gd" id="43_clpeo"]
-[ext_resource type="Texture2D" uid="uid://b82704dwmt7im" path="res://assets/sprites/player_dash_vertical.png" id="44_6g6um"]
+[ext_resource type="Texture2D" uid="uid://b82704dwmt7im" path="res://assets/sprites/player_animation/player_dash_vertical.png" id="44_6g6um"]
 [ext_resource type="Texture2D" uid="uid://by0xtcu6q3j2l" path="res://assets/placeholders/placeholder_player.png" id="44_8r1ph"]
 [ext_resource type="Texture2D" uid="uid://cs8xk0ud1nj5h" path="res://assets/placeholders/placeholder_explosion.png" id="45_d30cp"]
-[ext_resource type="Texture2D" uid="uid://dh6t7yj8fnkps" path="res://assets/sprites/player_fall_idle.png" id="47_5ejpo"]
-[ext_resource type="Texture2D" uid="uid://ctd82saoooryo" path="res://assets/sprites/player_jump.png" id="49_i62xn"]
-[ext_resource type="Texture2D" uid="uid://d35esnw5x54f" path="res://assets/sprites/player_defeat.png" id="49_tpr6w"]
-[ext_resource type="Texture2D" uid="uid://c3cgw3mykrebc" path="res://assets/sprites/player_start_fall.png" id="51_ustdj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_fall_idle.png" id="47_5ejpo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_jump.png" id="49_i62xn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_defeat.png" id="49_tpr6w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_fall_initial_land.png" id="51_lkxyv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_start_fall.png" id="51_ustdj"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7u3wu"]
 
@@ -2094,6 +2095,58 @@ region = Rect2(0, 0, 20, 18)
 atlas = ExtResource("40_laqfo")
 region = Rect2(40, 0, 20, 18)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_yuhn5"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 0, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1hhb1"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 20, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjx7j"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 40, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gywh0"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 60, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uadsi"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 80, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ceeoo"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 100, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_juy0k"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 120, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_efcsd"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 140, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vbq78"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 160, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uqha7"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 180, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10asl"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 200, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pv5c6"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 220, 23, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cq625"]
+atlas = ExtResource("51_lkxyv")
+region = Rect2(0, 240, 23, 20)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_mqlpm"]
 atlas = ExtResource("49_i62xn")
 region = Rect2(0, 0, 25, 19)
@@ -2317,6 +2370,50 @@ animations = [{
 }],
 "loop": 1,
 "name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yuhn5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1hhb1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xjx7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gywh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uadsi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ceeoo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_juy0k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_efcsd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vbq78")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uqha7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10asl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pv5c6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cq625")
+}],
+"loop": 1,
+"name": &"initial_fall_land",
 "speed": 5.0
 }, {
 "frames": [{
@@ -2838,8 +2935,7 @@ camera = NodePath("../Camera2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=1276884340]
 sprite_frames = SubResource("SpriteFrames_5ejpo")
-animation = &"fall_idle"
-frame_progress = 0.3649912
+animation = &"initial_fall_land"
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=1103157393]
 texture = ExtResource("42_241n0")

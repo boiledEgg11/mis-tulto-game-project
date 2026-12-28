@@ -38,9 +38,7 @@ func _load_finish():
 	main_menu.call_deferred("_camera_change", false)
 	$PanelContainer.visible = false
 	mode = modes.INGAME
-	$PanelContainer.visible = false
 	main_game_scene.visible = true
-
 func _load():
 	var load_status = ResourceLoader.load_threaded_get_status(load_scene_path, load_progress)
 	match load_status:

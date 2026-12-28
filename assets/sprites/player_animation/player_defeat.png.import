@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dousl5g0sl2aj"
-path="res://.godot/imported/player_move.png-ec9d3f65b260d6c064bea5c8f4cdf180.ctex"
+uid="uid://d35esnw5x54f"
+path="res://.godot/imported/player_defeat.png-13f7ee56309c4c24a495affe0b199333.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player_move.png"
-dest_files=["res://.godot/imported/player_move.png-ec9d3f65b260d6c064bea5c8f4cdf180.ctex"]
+source_file="res://assets/sprites/player_animation/player_defeat.png"
+dest_files=["res://.godot/imported/player_defeat.png-13f7ee56309c4c24a495affe0b199333.ctex"]
 
 [params]
 

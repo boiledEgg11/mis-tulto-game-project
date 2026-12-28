@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3cgw3mykrebc"
-path="res://.godot/imported/player_start_fall.png-280420a51c5ed182ef39799c19cd1c02.ctex"
+uid="uid://dh6t7yj8fnkps"
+path="res://.godot/imported/player_fall_idle.png-94cd275bdd6fb4bfda4f8d53182388ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player_start_fall.png"
-dest_files=["res://.godot/imported/player_start_fall.png-280420a51c5ed182ef39799c19cd1c02.ctex"]
+source_file="res://assets/sprites/player_animation/player_fall_idle.png"
+dest_files=["res://.godot/imported/player_fall_idle.png-94cd275bdd6fb4bfda4f8d53182388ef.ctex"]
 
 [params]
 

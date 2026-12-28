@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du48dsldqf7fu"
-path="res://.godot/imported/player_dash_diagonal.png-bac784aa168dfadbcdca81d99999569d.ctex"
+uid="uid://c3cgw3mykrebc"
+path="res://.godot/imported/player_start_fall.png-91fd21fd0017afb4b58f1ef2a1ef8ac6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player_dash_diagonal.png"
-dest_files=["res://.godot/imported/player_dash_diagonal.png-bac784aa168dfadbcdca81d99999569d.ctex"]
+source_file="res://assets/sprites/player_animation/player_start_fall.png"
+dest_files=["res://.godot/imported/player_start_fall.png-91fd21fd0017afb4b58f1ef2a1ef8ac6.ctex"]
 
 [params]
 

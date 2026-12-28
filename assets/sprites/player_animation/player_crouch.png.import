@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctd82saoooryo"
-path="res://.godot/imported/player_jump.png-e3a51ef829eb04521631d54428e216de.ctex"
+uid="uid://bnxvoakjqh3as"
+path="res://.godot/imported/player_crouch.png-2e3bc3ce8e9d0d7e4930b399b9b1f12f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player_jump.png"
-dest_files=["res://.godot/imported/player_jump.png-e3a51ef829eb04521631d54428e216de.ctex"]
+source_file="res://assets/sprites/player_animation/player_crouch.png"
+dest_files=["res://.godot/imported/player_crouch.png-2e3bc3ce8e9d0d7e4930b399b9b1f12f.ctex"]
 
 [params]
 
