@@ -32,6 +32,8 @@ var SAVE_DEFAULT: Dictionary = {
 		"raid_3": false
 	}
 }
+func _camera_change(enable: bool):
+	$Camera2D.enabled = enable
 func _ready() -> void:
 	var initial_options = Autoloads.changed_options.duplicate()
 	if not FileAccess.file_exists("user://save_reuse.save"):
@@ -177,7 +179,6 @@ func _process(delta: float) -> void:
 		$Control/SaveFiles.visible = false
 		$Control/Return.visible = false
 		STARTED = true
-		$Camera2D.enabled = false
 		$Control.visible = false
 		await get_tree().process_frame
 		Autoloads.START_TIME = Time.get_ticks_msec()
@@ -195,8 +196,10 @@ func _process(delta: float) -> void:
 			SAVE_SAVE_FILE.close()
 		var load = preload("res://scenes/options/loading_screen.tscn").instantiate()
 		add_child(load)
-		load.call_deferred("_start", MODE)
-		load.global_position = global_position + Vector2(144, -81)
+		load.call_deferred("_start", MODE, self)
+		load.global_position = global_position + Vector2(-144, -81)
+		$Camera2D.global_position = load.global_position + Vector2(144, 81)
+		print(load.global_position)
 	else:
 		if OPENED:
 			$Control/GameStarts.visible = false

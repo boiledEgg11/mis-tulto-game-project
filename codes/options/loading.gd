@@ -3,9 +3,13 @@ extends Control
 @onready var mode: int = 0
 @export var load_bar: TextureProgressBar
 @onready var tip_timer: float = 0
+@onready var load_text_update: float
+const load_text_cool: float = 6
+@onready var load_text: RichTextLabel = $PanelContainer/VBoxContainer/HBoxContainer/RichTextLabel
 @onready var random_num = RandomNumberGenerator.new()
 @onready var tip_text_full: Array
-const tip_text_time: float = 6
+@onready var main_menu: Node
+const tip_text_time: float = 12
 @export var load_scene_path = "res://scenes/misc/main_game_scene.tscn"
 @onready var load_progress: Array = []
 enum modes {
@@ -37,13 +41,26 @@ func _load():
 		ResourceLoader.THREAD_LOAD_LOADED:
 			var loaded_scene = ResourceLoader.load_threaded_get(load_scene_path)
 			get_tree().change_scene_to_packed(loaded_scene)
-func _start(temp_var):
-	pass
+			main_menu.call_deferred("_camera_change", false)
+func _start(temp_var, parent):
+	main_menu = parent
 func _process(delta: float) -> void:
 	match mode:
 		modes.LOAD_START:
 			tip_timer -= 0.1
+			load_text_update -= 0.1
 			_load()
+			if load_text_update <= 0:
+				load_text_update = load_text_cool
+				match load_text.text:
+					"Loading":
+						load_text.text = "Loading."
+					"Loading.":
+						load_text.text = "Loading.."
+					"Loading..":
+						load_text.text = "Loading..."
+					"Loading...":
+						load_text.text = "Loading"
 			if tip_timer <= 0:
 				tip_timer = tip_text_time
 				$PanelContainer/VBoxContainer/RichTextLabel.text = tip_text_full[random_num.randi_range(0, tip_text_full.size() - 1)]
