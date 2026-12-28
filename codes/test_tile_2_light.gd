@@ -25,8 +25,6 @@ func _process(delta: float) -> void:
 		tile_move_value.y = 1.5
 	if position.y > initial_pos.y + 64:
 		tile_move_value.y = -1.5
-
-
 func _on_area_entered(area: Area2D) -> void:
 	if area.is_in_group("enemy7"):
 		light_hit = true

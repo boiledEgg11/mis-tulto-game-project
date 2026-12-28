@@ -12,6 +12,7 @@ const load_text_cool: float = 6
 const tip_text_time: float = 12
 @export var load_scene_path = "res://scenes/misc/main_game_scene.tscn"
 @onready var load_progress: Array = []
+@onready var show_tutorial: bool
 enum modes {
 	START,
 	LOAD_START,
@@ -39,11 +40,16 @@ func _load():
 		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			load_bar.value = load_progress[0] * 100
 		ResourceLoader.THREAD_LOAD_LOADED:
-			var loaded_scene = ResourceLoader.load_threaded_get(load_scene_path)
-			get_tree().change_scene_to_packed(loaded_scene)
+			var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(load_scene_path)
+			main_game_scene = loaded_scene.instantiate()
 			main_menu.call_deferred("_camera_change", false)
+			if show_tutorial:
+				pass
 func _start(temp_var, parent):
 	main_menu = parent
+	match temp_var:
+		"new":
+			show_tutorial = true
 func _process(delta: float) -> void:
 	match mode:
 		modes.LOAD_START:
@@ -60,6 +66,8 @@ func _process(delta: float) -> void:
 					"Loading..":
 						load_text.text = "Loading..."
 					"Loading...":
+						load_text.text = "Loading"
+					_:
 						load_text.text = "Loading"
 			if tip_timer <= 0:
 				tip_timer = tip_text_time

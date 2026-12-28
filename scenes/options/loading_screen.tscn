@@ -43,18 +43,17 @@ vertical_alignment = 2
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1521515738]
 layout_mode = 2
 
-[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1331021040]
-custom_minimum_size = Vector2(160, 32)
-custom_maximum_size = Vector2(160, 32)
-layout_mode = 2
-theme = ExtResource("2_wf5us")
-text = "Loading"
-horizontal_alignment = 2
-vertical_alignment = 1
-
 [node name="TextureProgressBar" type="TextureProgressBar" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=2088159702]
 layout_mode = 2
 value = 100.0
 texture_over = ExtResource("2_g0jus")
 texture_progress = ExtResource("3_wf5us")
 texture_progress_offset = Vector2(6, 6)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1331021040]
+custom_minimum_size = Vector2(160, 32)
+custom_maximum_size = Vector2(160, 32)
+layout_mode = 2
+theme = ExtResource("2_wf5us")
+text = "Loading"
+vertical_alignment = 1
