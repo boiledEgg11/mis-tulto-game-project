@@ -92,44 +92,44 @@ func _variable_set():
 	Player.DASH_LOCK = false
 	Player.ABILITY_LOCK = false
 	ability_bar.value = 30
-	health_bar.value = 19
+	health_bar.value = 10
 func _load(file):
 	Autoloads._load_game(file)
 	match Autoloads.location:
 		"test_1":
-			Player._change_map("test_level_map_1", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_1, -1)
 			Player.position = Vector2i(360, -8)
 			designated_position_player = Vector2(360, -8)
 		"test_2":
-			Player._change_map("test_level_map_1", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_1, -1)
 			Player.position = Vector2i(1048, -60)
 			designated_position_player = Vector2(1048, -60)
 		"test_3":
-			Player._change_map("test_level_map_2", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_2, -1)
 			Player.position = Vector2i(-24, 20)
 			designated_position_player = Vector2(-24, 20)
 		"test_4":
-			Player._change_map("test_level_map_2", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_2, -1)
 			Player.position = Vector2i(-1050, 20)
 			designated_position_player = Vector2(-1050, 20)
 		"test_5":
-			Player._change_map("test_level_map_3", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_3, -1)
 			Player.position = Vector2(-8, 20)
 			designated_position_player = Vector2(-8, 20)
 		"test_6":
-			Player._change_map("test_level_map_4", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_4, -1)
 			Player.position = Vector2(0, -28)
 			designated_position_player = Vector2(0, -28)
 		"test_7":
-			Player._change_map("test_level_map_4", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_4, -1)
 			Player.position = Vector2(-864, -44)
 			designated_position_player = Vector2(-864, -44)
 		"test_8":
-			Player._change_map("test_level_map_5", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_5, -1)
 			Player.position = Vector2(24, 4)
 			designated_position_player = Vector2(24, 4)
 		_:
-			Player._change_map("test_level_map_1", -1)
+			Player._initial_map_addition(Autoloads.map_list.test_map_1, -1)
 			Player.position = Vector2i(0, 0)
 			designated_position_player = Vector2(0, 0)
 	Player._raid_end()

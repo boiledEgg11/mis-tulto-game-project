@@ -1025,6 +1025,24 @@ func _change_map_finish(next_map, location, added_map):
 					global_position = Vector2(0, 0)
 				1:
 					global_position = Vector2(-8, 0)
+func _initial_map_addition(next_map, location):
+	parent.call("_set_data")
+	parent.call("_erase_enemies")
+	if is_instance_valid(MAP):
+		MAP.call_deferred("_erase")
+	match next_map:
+		Autoloads.map_list.test_map_1:
+			MAP = preload("res://scenes/tile_map/test_level_map.tscn").instantiate()
+		Autoloads.map_list.test_map_2:
+			MAP = preload("res://scenes/tile_map/test_level_map_2.tscn").instantiate()
+		Autoloads.map_list.test_map_3:
+			MAP = preload("res://scenes/tile_map/test_level_map_3.tscn").instantiate()
+		Autoloads.map_list.test_map_4:
+			MAP = preload("res://scenes/tile_map/test_level_map_4.tscn").instantiate()
+		Autoloads.map_list.test_map_5:
+			MAP = preload("res://scenes/tile_map/test_level_map_5.tscn").instantiate()
+	owner.add_child(MAP)
+	_change_map_finish(next_map, location, MAP)
 func _change_map(next_map, location):
 	parent.call("_set_data")
 	parent.call("_erase_enemies")
