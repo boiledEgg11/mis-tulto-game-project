@@ -41,7 +41,7 @@
 [ext_resource type="Script" uid="uid://bogx1kmgoq4ea" path="res://codes/enemy_health.gd" id="38_4ay60"]
 [ext_resource type="Texture2D" uid="uid://bnxvoakjqh3as" path="res://assets/sprites/player_animation/player_crouch.png" id="38_64an7"]
 [ext_resource type="Texture2D" uid="uid://cpa2s0ptfigl6" path="res://assets/sprites/health_bar_border_enemy.png" id="39_crrov"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player_hurt.png" id="39_srasg"]
+[ext_resource type="Texture2D" uid="uid://d05tg6cnnvuhb" path="res://assets/sprites/player_animation/player_hurt.png" id="39_srasg"]
 [ext_resource type="Texture2D" uid="uid://be42siuktuoj2" path="res://assets/sprites/player_animation/player_idle.png" id="40_laqfo"]
 [ext_resource type="Texture2D" uid="uid://dousl5g0sl2aj" path="res://assets/sprites/player_animation/player_move.png" id="41_wla53"]
 [ext_resource type="Texture2D" uid="uid://q2xiqq3jrf1v" path="res://assets/placeholders/placeholder_player_indicator.png" id="42_241n0"]
@@ -53,11 +53,11 @@
 [ext_resource type="Texture2D" uid="uid://b82704dwmt7im" path="res://assets/sprites/player_animation/player_dash_vertical.png" id="44_6g6um"]
 [ext_resource type="Texture2D" uid="uid://by0xtcu6q3j2l" path="res://assets/placeholders/placeholder_player.png" id="44_8r1ph"]
 [ext_resource type="Texture2D" uid="uid://cs8xk0ud1nj5h" path="res://assets/placeholders/placeholder_explosion.png" id="45_d30cp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player_fall_idle.png" id="47_5ejpo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player_jump.png" id="49_i62xn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player_defeat.png" id="49_tpr6w"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player_fall_initial_land.png" id="51_lkxyv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player_start_fall.png" id="51_ustdj"]
+[ext_resource type="Texture2D" uid="uid://dh6t7yj8fnkps" path="res://assets/sprites/player_animation/player_fall_idle.png" id="47_5ejpo"]
+[ext_resource type="Texture2D" uid="uid://ctd82saoooryo" path="res://assets/sprites/player_animation/player_jump.png" id="49_i62xn"]
+[ext_resource type="Texture2D" uid="uid://d35esnw5x54f" path="res://assets/sprites/player_animation/player_defeat.png" id="49_tpr6w"]
+[ext_resource type="Texture2D" uid="uid://byuupowi21jro" path="res://assets/sprites/player_animation/player_fall_initial_land.png" id="51_lkxyv"]
+[ext_resource type="Texture2D" uid="uid://c3cgw3mykrebc" path="res://assets/sprites/player_animation/player_start_fall.png" id="51_ustdj"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7u3wu"]
 
@@ -2935,7 +2935,7 @@ camera = NodePath("../Camera2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=1276884340]
 sprite_frames = SubResource("SpriteFrames_5ejpo")
-animation = &"initial_fall_land"
+animation = &"jump"
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=1103157393]
 texture = ExtResource("42_241n0")

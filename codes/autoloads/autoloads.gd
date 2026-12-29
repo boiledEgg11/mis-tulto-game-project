@@ -1,4 +1,4 @@
-extends Node
+	extends Node
 func _input(event: InputEvent) -> void:
 	current_input = event
 @onready var current_input
@@ -16,6 +16,7 @@ func _input(event: InputEvent) -> void:
 	0,
 	0
 ]
+@onready var loading_screen: Control
 @onready var tracked_health: Node
 @export var enemy_health_bar: Node
 var tiles: Array

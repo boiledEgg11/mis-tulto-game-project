@@ -12,6 +12,7 @@ const load_text_cool: float = 6
 const tip_text_time: float = 12
 @export var load_scene_path = "res://scenes/misc/main_game_scene.tscn"
 @onready var load_progress: Array = []
+@onready var load_screen_needed: bool = false
 @onready var show_tutorial: bool
 enum modes {
 	START,
@@ -20,7 +21,10 @@ enum modes {
 	LOAD_BETWEEN
 }
 @onready var loaded: bool = false
+func _get_instantiated_scene(scene: Node):
+	main_game_scene = scene
 func _ready():
+	Autoloads.loading_screen = self
 	_load_start()
 	_load_tip_text()
 func _load_tip_text():
@@ -33,12 +37,10 @@ func _load_start():
 	ResourceLoader.load_threaded_request(load_scene_path)
 func _load_finish():
 	var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(load_scene_path)
-	main_game_scene = loaded_scene.instantiate()
-	add_child(main_game_scene)
+	get_tree().change_scene_to_packed(loaded_scene)
 	main_menu.call_deferred("_camera_change", false)
 	$PanelContainer.visible = false
 	mode = modes.INGAME
-	main_game_scene.visible = true
 func _load():
 	var load_status = ResourceLoader.load_threaded_get_status(load_scene_path, load_progress)
 	match load_status:
@@ -56,28 +58,29 @@ func _start(temp_var, parent):
 		"new":
 			show_tutorial = true
 func _process(delta: float) -> void:
-	match mode:
-		modes.LOAD_START:
-			tip_timer -= 0.1
-			load_text_update -= 0.1
-			_load()
-			if load_text_update <= 0:
-				load_text_update = load_text_cool
-				match load_text.text:
-					"Loading":
-						load_text.text = "Loading."
-					"Loading.":
-						load_text.text = "Loading.."
-					"Loading..":
-						load_text.text = "Loading..."
-					"Loading...":
-						load_text.text = "Loading"
-					_:
-						load_text.text = "Loading"
-			if tip_timer <= 0:
-				tip_timer = tip_text_time
-				$PanelContainer/VBoxContainer/RichTextLabel.text = tip_text_full[random_num.randi_range(0, tip_text_full.size() - 1)]
-		modes.INGAME: 
-			pass
-		_:
-			pass
+	if load_screen_needed:
+		match mode:
+			modes.LOAD_START:
+				tip_timer -= 0.1
+				load_text_update -= 0.1
+				_load()
+				if load_text_update <= 0:
+					load_text_update = load_text_cool
+					match load_text.text:
+						"Loading":
+							load_text.text = "Loading."
+						"Loading.":
+							load_text.text = "Loading.."
+						"Loading..":
+							load_text.text = "Loading..."
+						"Loading...":
+							load_text.text = "Loading"
+						_:
+							load_text.text = "Loading"
+				if tip_timer <= 0:
+					tip_timer = tip_text_time
+					$PanelContainer/VBoxContainer/RichTextLabel.text = tip_text_full[random_num.randi_range(0, tip_text_full.size() - 1)]
+			modes.INGAME: 
+				pass
+			_:	
+				pass
