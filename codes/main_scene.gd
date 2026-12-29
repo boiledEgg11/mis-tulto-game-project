@@ -199,7 +199,6 @@ func _process(delta: float) -> void:
 		load.call_deferred("_start", MODE, self)
 		load.global_position = global_position + Vector2(-144, -81)
 		$Camera2D.global_position = load.global_position + Vector2(144, 81)
-		print(load.global_position)
 	else:
 		if OPENED:
 			$Control/GameStarts.visible = false

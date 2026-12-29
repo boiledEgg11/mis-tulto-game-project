@@ -12,7 +12,7 @@ const load_text_cool: float = 6
 const tip_text_time: float = 12
 @export var load_scene_path = "res://scenes/misc/main_game_scene.tscn"
 @onready var load_progress: Array = []
-@onready var load_screen_needed: bool = false
+@onready var load_screen_needed: bool = true
 @onready var show_tutorial: bool
 enum modes {
 	START,

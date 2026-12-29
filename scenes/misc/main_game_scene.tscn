@@ -2412,9 +2412,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_cq625")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"initial_fall_land",
-"speed": 5.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -2935,7 +2935,7 @@ camera = NodePath("../Camera2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=1276884340]
 sprite_frames = SubResource("SpriteFrames_5ejpo")
-animation = &"jump"
+animation = &"initial_fall_land"
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=1103157393]
 texture = ExtResource("42_241n0")

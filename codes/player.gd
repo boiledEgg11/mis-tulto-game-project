@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var fall_stun: bool = false
 @onready var foward_fall: bool = false
 @onready var start_fall: bool = false
 @onready var jump_wait: bool = false
@@ -138,7 +139,8 @@ enum animation_enum {
 	DEFEAT,
 	DASH_HORIZONTAL,
 	DASH_VERTICAL,
-	DASH_DIAGONAL
+	DASH_DIAGONAL,
+	INIT_FALL_LAND
 }
 @onready var current_dash_direction: int
 @onready var queued_damage: float = 0
@@ -629,10 +631,7 @@ func _physics_process(delta: float) -> void:
 	if not Autoloads.PLAYER_POSSESSING:
 		$Sprite2D.visible = false
 		$AnimatedSprite2D.visible = true
-	if ATTACK_COLLISION:
-		$AttackCollision/CollisionShape2D.disabled = false
-	if not ATTACK_COLLISION:
-		$AttackCollision/CollisionShape2D.disabled = true
+	$AttackCollision/CollisionShape2D.disabled = not ATTACK_COLLISION
 	var standing = $GroundExistingChecker.get_overlapping_bodies()
 	for body in standing:
 			if body.is_in_group("tile_move"):
@@ -662,7 +661,12 @@ func _physics_process(delta: float) -> void:
 			_health_process(health, false, 0, 0.1, Vector2(0, 0))
 	move_and_slide()
 	if is_on_floor():
-		foward_fall = false
+		if foward_fall:
+			foward_fall = false
+			fall_stun = true
+			next_animation = animation_enum.INIT_FALL_LAND
+			animation_lock = true
+			$AnimatedSprite2D.play("initial_fall_land")
 		start_fall = false
 		jumped = false
 		fast_fall = false
@@ -1087,11 +1091,12 @@ func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
 	$AnimatedSprite2D.play("idle")
+	position += Vector2(0, -20)
 	await get_tree().process_frame
+	velocity = Vector2(0, -300)
 	$PossessArea.set_meta("possess_damage", 1)
 	foward_fall = true
 	current_state = states.LOAD_JUMP
-	velocity = Vector2(0, -300)
 	animation_lock = true
 func _attack_knockback(enemy: Node, multiplier: Vector2):
 	if enemy.global_position > global_position:
@@ -1116,6 +1121,8 @@ func _animation_change():
 			$AnimatedSprite2D.play("move")
 		animation_enum.CROUCH:
 			$AnimatedSprite2D.play("crouch")
+		animation_enum.INIT_FALL_LAND:
+			$AnimatedSprite2D.play("initial_fall_land")
 		animation_enum.FALL:
 			$AnimatedSprite2D.play("fall")
 		animation_enum.HURT:
@@ -1133,6 +1140,9 @@ func _fix_to_idle():
 func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
+		"initial_fall_land":
+			if not fall_stun:
+				_fix_to_idle()
 		"defeat":
 			if not defeat_animation:
 				_fix_to_idle()

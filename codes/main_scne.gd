@@ -59,6 +59,7 @@ func _reset(file):
 	_variable_set()
 	load_file = file
 	_force_erase()
+	Player.call_deferred("_load_possess_movement")
 func _sprite_change(object, texture):
 	match object:
 		"Camera2D/BoxContainer":
@@ -177,7 +178,6 @@ func _enemy_set():
 			$ObjectPlacement.call_deferred("_character_set", POSSESS_ENEMY, -1)
 			POSSESS_ENEMY.child.call_deferred("_stun_start", 480)
 			POSSESS_ENEMY.global_position = designated_position_player
-			Player.call_deferred("_load_possess_movement")
 		Player.INVINCIBLE = false
 func _set_data():
 	$ObjectPlacement._read_data(false, -1)
