@@ -2516,7 +2516,7 @@ size = Vector2(15, 1)
 [node name="Main_game_scene" type="Node2D" unique_id=366536366]
 script = ExtResource("1_8vgr4")
 
-[node name="Node2D2" type="Node2D" parent="." unique_id=842731815 node_paths=PackedStringArray("health_bar", "ability_bar", "enemy_health_bar", "health_bar_loss", "ability_label", "Player", "player_shape")]
+[node name="Node2D2" type="Node2D" parent="." unique_id=842731815 node_paths=PackedStringArray("health_bar", "ability_bar", "enemy_health_bar", "health_bar_loss", "ability_label", "uis", "Player", "player_shape")]
 process_mode = 3
 script = ExtResource("2_wthio")
 health_bar = NodePath("Camera2D/HealthUI/PlayerHealths/PlayerHealth")
@@ -2524,6 +2524,7 @@ ability_bar = NodePath("Camera2D/HealthUI/PlayerHealths/DashRecover")
 enemy_health_bar = NodePath("Camera2D/HealthUI/EnemyHealth/EnemyHealthBar")
 health_bar_loss = NodePath("Camera2D/HealthUI/PlayerHealths/PlayerHealth/HeathLoss")
 ability_label = NodePath("Camera2D/HealthUI/PlayerHealths/DashRecover/Label")
+uis = NodePath("Camera2D/HealthUI")
 Player = NodePath("Player")
 player_shape = NodePath("Player/Player_Shape")
 
@@ -2780,11 +2781,6 @@ texture_normal = ExtResource("25_s2p5w")
 texture_pressed = ExtResource("26_wcx5q")
 texture_hover = ExtResource("27_3mit1")
 
-[node name="Screen" parent="Node2D2/Camera2D" unique_id=2001649282 node_paths=PackedStringArray("health", "camera", "parent_node") instance=ExtResource("43_5ejpo")]
-health = NodePath("../HealthUI")
-camera = NodePath("..")
-parent_node = NodePath("../..")
-
 [node name="HealthUI" type="Control" parent="Node2D2/Camera2D" unique_id=192795345]
 layout_mode = 3
 anchors_preset = 0
@@ -2920,7 +2916,12 @@ theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 12
 text = "abilit"
 
-[node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1434221827 node_paths=PackedStringArray("screens", "parent", "health_bar", "ability_bar", "text_box", "camera") groups=["Player_collisoin", "SAVE", "player"]]
+[node name="Screen" parent="Node2D2/Camera2D" unique_id=1596265674 node_paths=PackedStringArray("health", "camera", "parent_node") instance=ExtResource("43_5ejpo")]
+health = NodePath("../HealthUI")
+camera = NodePath("..")
+parent_node = NodePath("../..")
+
+[node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1434221827 node_paths=PackedStringArray("screens", "parent", "health_bar", "ability_bar", "camera") groups=["Player_collisoin", "SAVE", "player"]]
 process_mode = 1
 z_index = 1
 collision_layer = 16
@@ -2930,7 +2931,6 @@ screens = NodePath("../Camera2D/Screen")
 parent = NodePath("..")
 health_bar = NodePath("../Camera2D/HealthUI/PlayerHealths/PlayerHealth")
 ability_bar = NodePath("../Camera2D/HealthUI/PlayerHealths/DashRecover")
-text_box = NodePath("../Camera2D/Screen")
 camera = NodePath("../Camera2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=1276884340]
@@ -2980,6 +2980,7 @@ metadata/damage = 0.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D2/Player/AttackCollision" unique_id=25179350]
 shape = SubResource("RectangleShape2D_r78fe")
+disabled = true
 debug_color = Color(0.42352942, 0, 0.6039216, 0.5882353)
 
 [node name="PossessArea" type="Area2D" parent="Node2D2/Player" unique_id=1820968989 groups=["player_possess_attack"]]
@@ -2992,6 +2993,7 @@ metadata/player_hitstop_time = 0.0
 
 [node name="PossessShape" type="CollisionShape2D" parent="Node2D2/Player/PossessArea" unique_id=1140885113]
 shape = SubResource("RectangleShape2D_sn6l0")
+disabled = true
 debug_color = Color(3.465414e-06, 0.6276734, 0.50268704, 0.41960785)
 
 [node name="ExtraAttack" type="Area2D" parent="Node2D2/Player" unique_id=466307645 groups=["player_attack", "tile_break"]]
@@ -3009,6 +3011,7 @@ debug_color = Color(0.7005621, 0.3218768, 0.92896277, 0.41960785)
 target_position = Vector2(0, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="Node2D2/Player/ExtraAttack" unique_id=402929489]
+visible = false
 texture = ExtResource("45_d30cp")
 
 [node name="groundchecker" type="RayCast2D" parent="Node2D2/Player" unique_id=160692297]

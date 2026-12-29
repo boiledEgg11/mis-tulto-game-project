@@ -20,10 +20,10 @@ var health_value: int
 @onready var designated_position_player:Vector2
 @onready var stage: int = 0
 @onready var enemy_health_count: bool = false
+@onready var reset_needed: bool = true
 @onready var tracked_enemy_health: Array[float] = [0, 0]
 var count_format = "x %s"
-func _ready():
-	_reset(Autoloads.LAST_LOADED)
+
 func _force_erase():
 	$ObjectPlacement.call_deferred("_force_erase")
 func _enemy_health_bar_set(max_health, current_health):
@@ -32,6 +32,9 @@ func _enemy_health_bar_set(max_health, current_health):
 	enemy_health_bar.max_value = tracked_enemy_health[0]
 	enemy_health_bar.value = tracked_enemy_health[1]
 func _process(delta: float) -> void:
+	if reset_needed:
+		reset_needed = false
+		_reset(Autoloads.LAST_LOADED)
 	if enemy_health_count:
 		enemy_health_bar.value = tracked_enemy_health[0]
 func _remove_previous_enemy(file):

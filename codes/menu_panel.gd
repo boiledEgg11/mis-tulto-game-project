@@ -41,12 +41,16 @@ func _changed_option(id: String, input, node: Container, input_array_id: int):
 	list_changes[id] = input
 	var temp_hold_array = full_options_list[input_array_id]
 	temp_hold_array[3] = input
-func _ready() -> void:
+	
+func _calls():
+	return
 	_enemy_list_add()
 	_option_add()
 	_control_input_add()
-	list_changes = Autoloads.changed_options.duplicate()
 	_options_fix()
+func _ready() -> void:
+	list_changes = Autoloads.changed_options.duplicate()
+	call_thread_safe("_calls")
 func _list_stuff_call():
 	if var_to_str(Autoloads.changed_options.enable_all_enemy_entry) == "true":
 		for i in $TabContainer/List/HFlowContainer/GridContainer.get_children():
@@ -144,9 +148,9 @@ func _option_add():
 				return
 		match i[4]:
 			"misc":
-				$TabContainer/MiscOptions/VBoxContainer.add_child(new_option)
+				$TabContainer/MiscOptions/VBoxContainer.add_child.call_deferred(new_option)
 			"debug":
-				$TabContainer/DebugOptions/VBoxContainer.add_child(new_option)
+				$TabContainer/DebugOptions/VBoxContainer.add_child.call_deferred(new_option)
 		new_option.call_deferred("_start", i[0], i[2], var_to_str(i[3]), i[4], self, full_options_list.find(i))
 func _menu_stuff_reassemble():
 	var key_bind_file = FileAccess.open("user://saved_key_config.save", FileAccess.READ_WRITE)
@@ -173,7 +177,7 @@ func _control_input_add():
 			KeyEvent.keycode = int(OS.find_keycode_from_string(inputs))
 			InputMap.action_add_event(controls[0], KeyEvent)
 		var new_input = preload("res://scenes/misc/key_config_per_input.tscn").instantiate()
-		$TabContainer/Controls/VBoxContainer.add_child(new_input)
+		$TabContainer/Controls/VBoxContainer.add_child.call_deferred(new_input)
 		new_input.call_deferred("_add_text", controls[0], controls[1], controls[2], self, full_controls_list.find(controls))
 func _key_bind_erase_finish(input: String, index: int):
 	full_controls_list[index][2].erase(input)
@@ -211,7 +215,7 @@ func _enemy_list_add():
 		get_enemy_list.close()
 	for i in full_enemy_list_list:
 		var enemy_list_tab = preload("res://scenes/options/enemy_list.tscn").instantiate()
-		$TabContainer/List/HFlowContainer/GridContainer.add_child(enemy_list_tab)
+		$TabContainer/List/HFlowContainer/GridContainer.add_child.call_deferred(enemy_list_tab)
 		enemy_list_tab.call_deferred("_start", i, full_enemy_list_list.find(i), self)
 #normal;slimy;Slimy;placeholder_enemy;placeholder text;false
 func _found_enemy(enemy: Node, sprite_path: String):

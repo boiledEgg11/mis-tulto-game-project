@@ -217,15 +217,7 @@ func _facing(facing: float):
 		$Sprite2D.flip_h = true
 func _ready() -> void:
 	Autoloads.player = self
-	MAP = preload("res://scenes/tile_map/test_level_map.tscn").instantiate()
-	owner.add_child.call_deferred(MAP)
-	$ExtraAttack/Sprite2D.visible = false
-	$CrouchTestArea/CollisionShape2D.shape.size = Vector2(15.5, 15.5)
 	health_bar.call_deferred("_health_value", 10, true)
-	$AttackCollision/CollisionShape2D.disabled = true
-	$PossessArea/PossessShape.disabled = true
-	$DamageCollision/PlayerDamageCollision.disabled = false
-	$DamageCollision/PlayerDamageCollision.shape.size = Vector2(15, 15)
 func _dash_hold_stop():
 	await get_tree().create_timer(0.05).timeout
 	if is_on_floor():
@@ -992,7 +984,8 @@ func _change_map(next_map, location):
 	parent.call("_erase_enemies")
 	match next_map:
 		"test_level_map_1":
-			MAP.call_deferred("_erase")
+			if is_instance_valid(MAP):
+				MAP.call_deferred("_erase")
 			MAP = preload("res://scenes/tile_map/test_level_map.tscn").instantiate()
 			match location:
 				0:
@@ -1002,7 +995,8 @@ func _change_map(next_map, location):
 			owner.add_child.call_deferred(MAP)
 			parent.call("_erase_enemies")
 		"test_level_map_2":
-			MAP.call_deferred("_erase")
+			if is_instance_valid(MAP):
+				MAP.call_deferred("_erase")
 			MAP = preload("res://scenes/tile_map/test_level_map_2.tscn").instantiate()
 			match location:
 				0:
@@ -1016,7 +1010,8 @@ func _change_map(next_map, location):
 			owner.add_child.call_deferred(MAP)
 			parent.call("_erase_enemies")
 		"test_level_map_3":
-			MAP.call_deferred("_erase")
+			if is_instance_valid(MAP):
+				MAP.call_deferred("_erase")
 			MAP = preload("res://scenes/tile_map/test_level_map_3.tscn").instantiate()
 			match location:
 				0:
@@ -1028,7 +1023,8 @@ func _change_map(next_map, location):
 			owner.add_child.call_deferred(MAP)
 			parent.call("_erase_enemies")
 		"test_level_map_4":
-			MAP.call_deferred("_erase")
+			if is_instance_valid(MAP):
+				MAP.call_deferred("_erase")
 			MAP = preload("res://scenes/tile_map/test_level_map_4.tscn").instantiate()
 			match location:
 				0:
@@ -1040,7 +1036,8 @@ func _change_map(next_map, location):
 			owner.add_child.call_deferred(MAP)
 			parent.call("_erase_enemies")
 		"test_level_map_5":
-			MAP.call_deferred("_erase")
+			if is_instance_valid(MAP):
+				MAP.call_deferred("_erase")
 			MAP = preload("res://scenes/tile_map/test_level_map_5.tscn").instantiate()
 			match location:
 				0:

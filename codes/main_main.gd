@@ -1,7 +1,12 @@
 extends Node2D
 var START_TIME: int = 0
 var count_format = "x %s"
-func _ready() -> void:
+@onready var not_loaded: bool = false
+func _process(delta: float) -> void:
+	if not_loaded:
+		not_loaded = false
+		call_thread_safe("_load_stuff")
+func _load_stuff():
 	var SAVE_ACCESS_1 = FileAccess.open("user://save_1.save", FileAccess.READ)
 	var SAVE_ACCESS_2 = FileAccess.open("user://save_2.save", FileAccess.READ)
 	var SAVE_ACCESS_3 = FileAccess.open("user://save_3.save", FileAccess.READ)
