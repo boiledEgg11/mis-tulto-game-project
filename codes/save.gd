@@ -2,7 +2,8 @@ extends object_base
 @export var location: String
 func _ready() -> void:
 	node_type = types.SAVE
-	Autoloads.center.call_deferred("_type_set", node_type, self)
+	if is_instance_valid(Autoloads.center):
+		Autoloads.center.call_deferred("_type_set", node_type, self)
 func _erase():
 	$Savepoint.call("_erase")
 	queue_free()
@@ -41,6 +42,7 @@ func _placement(placement):
 		_:
 			queue_free()
 	location = placement
+
 func _save_2(file):
 	var SAVE_FILE
 	if file == 1:

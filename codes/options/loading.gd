@@ -10,7 +10,7 @@ const load_text_cool: float = 6
 @onready var tip_text_full: Array
 @onready var main_menu: Node
 const tip_text_time: float = 12
-@export var load_scene_path = "res://scenes/misc/main_game_scene.tscn"
+@export var load_scene_path = "res://scenes/tile_map/test_level_map.tscn"
 @onready var load_progress: Array = []
 @onready var load_screen_needed: bool = true
 @onready var show_tutorial: bool
@@ -37,7 +37,8 @@ func _load_start():
 	ResourceLoader.load_threaded_request(load_scene_path)
 func _load_finish():
 	var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(load_scene_path)
-	get_tree().change_scene_to_packed(loaded_scene)
+
+	add_child.call_deferred(loaded_scene.instantiate())
 	main_menu.call_deferred("_camera_change", false)
 	$PanelContainer.visible = false
 	mode = modes.INGAME
@@ -50,6 +51,7 @@ func _load():
 			if not loaded:
 				loaded = true
 				_load_finish()
+				print("working...")
 		ResourceLoader.THREAD_LOAD_FAILED:
 			breakpoint
 func _start(temp_var, parent):
@@ -58,7 +60,6 @@ func _start(temp_var, parent):
 		"new":
 			show_tutorial = true
 func _process(delta: float) -> void:
-	if load_screen_needed:
 		match mode:
 			modes.LOAD_START:
 				tip_timer -= 0.1
@@ -80,7 +81,3 @@ func _process(delta: float) -> void:
 				if tip_timer <= 0:
 					tip_timer = tip_text_time
 					$PanelContainer/VBoxContainer/RichTextLabel.text = tip_text_full[random_num.randi_range(0, tip_text_full.size() - 1)]
-			modes.INGAME: 
-				pass
-			_:	
-				pass

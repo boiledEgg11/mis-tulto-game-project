@@ -36,7 +36,8 @@ func _summon_individual_set(individual_set):
 	child.stats.individual = individual
 	child.START = true
 func _ready() -> void:
-	Autoloads.center.call_deferred("_type_set", node_type, self)
+	if is_instance_valid(Autoloads.center):
+		Autoloads.center.call_deferred("_type_set", node_type, self)
 	_summon_individual_set(individual)
 func _get_possess():
 	if is_instance_valid(child):
