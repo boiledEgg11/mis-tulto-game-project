@@ -985,6 +985,7 @@ func _on_crouch_exit_test_area_area_entered(body) -> void:
 		body.remove_from_group("goal")
 func _change_map_finish(next_map, location, added_map):
 	MAP = added_map
+	Autoloads.current_map = added_map
 	match next_map:
 		Autoloads.map_list.test_map_1:
 			match location:
@@ -1031,18 +1032,17 @@ func _change_map(next_map, location):
 		MAP.call_deferred("_erase")
 	match next_map:
 		Autoloads.map_list.test_map_1:
-				#func _start_scene_load(path, reparent_node):
-			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map.tscn", owner)
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map.tscn", owner, [next_map, location])
 		Autoloads.map_list.test_map_2:
-			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_2.tscn", owner)
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_2.tscn", owner, [next_map, location])
 		Autoloads.map_list.test_map_3:
-			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_3.tscn", owner)
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_3.tscn", owner, [next_map, location])
 		Autoloads.map_list.test_map_4:
-			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_4.tscn", owner)
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_4.tscn", owner, [next_map, location])
 		Autoloads.map_list.test_map_5:
-			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_5.tscn", owner)
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_5.tscn", owner, [next_map, location])
 	parent.call("_erase_enemies")
-	Autoloads.current_map = MAP
+	get_tree().paused = true
 func _on_extra_attack_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int) -> void:
 	if body.is_in_group("tile_breakable"):
 		var tiles = body.get_coords_for_body_rid(body_rid)

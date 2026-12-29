@@ -24,6 +24,7 @@ enum modes {
 	LOAD_BETWEEN,
 	NEXT_MAP_LOAD
 }
+@onready var saved_resource_info
 @onready var loaded: bool = false
 func _get_instantiated_scene(scene: Node):
 	main_game_scene = scene
@@ -46,12 +47,15 @@ func _load_finish():
 	$PanelContainer.visible = false
 	mode = modes.INGAME
 func _next_scene_load_finish():
+	Autoloads.player.get_tree().paused = false
 	var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(next_load_scene_path)
 	next_scene = loaded_scene.instantiate()
 	next_parent_node.call_thread_safe("add_child", next_scene)
+	Autoloads.player.call_thread_safe("_change_map_finish", saved_resource_info[0], saved_resource_info[1], next_scene)
 	$PanelContainer.visible = false
 	mode = modes.INGAME
-func _load(path):
+#_change_map_finish(next_map, location, added_map):
+func _load(path, initial: bool):
 	var load_status = ResourceLoader.load_threaded_get_status(path, load_progress)
 	match load_status:
 		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -59,7 +63,10 @@ func _load(path):
 		ResourceLoader.THREAD_LOAD_LOADED:
 			if not loaded:
 				loaded = true
-				_load_finish()
+				if initial:
+					_load_finish()
+				else:
+					_next_scene_load_finish()
 		ResourceLoader.THREAD_LOAD_FAILED:
 			breakpoint
 func _start(temp_var, parent: Node):
@@ -68,7 +75,11 @@ func _start(temp_var, parent: Node):
 	match temp_var:
 		"new":
 			show_tutorial = true
-func _start_scene_load(path, reparent_node):
+func _start_scene_load(path, reparent_node, resource_info: Array):
+	global_position = Autoloads.camera.global_position
+	ResourceLoader.load_threaded_request(path)
+	$PanelContainer.visible = true
+	saved_resource_info = resource_info
 	next_parent_node = reparent_node
 	next_load_scene_path = path
 	mode = modes.NEXT_MAP_LOAD
@@ -96,7 +107,7 @@ func _process(delta: float) -> void:
 			modes.NEXT_MAP_LOAD:
 				_text_cycle()
 				if next_load_scene_path != null:
-					_load(next_load_scene_path)
+					_load(next_load_scene_path, false)
 			modes.LOAD_START:
-				_load(load_scene_path)
+				_load(load_scene_path, true)
 				_text_cycle()

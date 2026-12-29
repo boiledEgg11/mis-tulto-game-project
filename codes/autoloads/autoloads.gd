@@ -2,6 +2,7 @@ extends Node
 func _input(event: InputEvent) -> void:
 	current_input = event
 @onready var current_input
+@onready var camera: Camera2D
 @onready var ENEMY_POSSESS: Dictionary = {
 	"species": null,
 	"individual": null
