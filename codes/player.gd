@@ -49,8 +49,9 @@ enum states {
 	NORMAL,
 	LOAD_JUMP,
 	LOAD_JUMP_FALL,
+	LOAD_JUMP_LAND,
 	STUNNED,
-	DEFEATED
+	DEFEATED,
 }
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
@@ -687,7 +688,7 @@ func _physics_process(delta: float) -> void:
 				current_state = states.LOAD_JUMP_FALL
 		if current_state ==  states.LOAD_JUMP_FALL:
 			if is_on_floor():
-				current_state = states.NORMAL
+				current_state = states.LOAD_JUMP_LAND
 				$PossessArea/PossessShape.disabled  = true
 		ability_bar.call_deferred("_ability_label", stats.ability_display)
 		$PlayerIndicator.visible = false
@@ -1087,10 +1088,11 @@ func _end_possess():
 func _possess_reset():
 	Autoloads.PLAYER_POSSESSING = false
 func _load_possess_movement():
-	$AnimatedSprite2D.play("idle")
-	position += Vector2(0, -20)
-	await get_tree().process_frame
+	falling = false
+	fast_fall = false
+	position += Vector2(0, -4)
 	velocity = Vector2(0, -300)
+	await get_tree().process_frame
 	$PossessArea.set_meta("possess_damage", 1)
 	foward_fall = true
 	current_state = states.LOAD_JUMP
@@ -1138,6 +1140,8 @@ func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
 		"initial_fall_land":
+			if $AnimatedSprite2D.animation_finished:
+				current_state = states.NORMAL
 			if not fall_stun:
 				_fix_to_idle()
 		"defeat":

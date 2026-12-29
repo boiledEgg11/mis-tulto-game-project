@@ -34,35 +34,21 @@ func _enemy_health_bar_set(max_health, current_health):
 func _process(delta: float) -> void:
 	if reset_needed:
 		reset_needed = false
-		_reset(Autoloads.LAST_LOADED)
+		call_thread_safe("_reset", Autoloads.LAST_LOADED)
 	if enemy_health_count:
 		enemy_health_bar.value = tracked_enemy_health[0]
-func _remove_previous_enemy(file):
-	if is_instance_valid(POSSESS_ENEMY):
-		POSSESS_ENEMY.queue_free()
-	call_deferred("_reset_previous", file)
-func _reset_previous(file):
-	$Player._variable_set()
-	reset = true
-	Autoloads.RESET = true
-	_enemy_set()
-func _load_data(file):
-	Autoloads.RESET = false
-	_load(file)
-func _enemy_read(file):
-	$ObjectPlacement.call_deferred("_read_data", false, null)
-	_force_erase()
-	call_deferred("_load_data", file)
 func _erase_finish():
 	call_deferred("_variable_set")
 	call_deferred("_load", load_file)
-func _reset(file):
+func _reset_calls(file):
 	player_shape.disabled = true
 	Player.POSSESS_END = false
 	_variable_set()
 	load_file = file
 	_force_erase()
 	Player.call_deferred("_load_possess_movement")
+func _reset(file):
+	call_thread_safe("_reset_calls", file)
 func _sprite_change(object, texture):
 	match object:
 		"Camera2D/BoxContainer":
@@ -117,32 +103,32 @@ func _load(file):
 			designated_position_player = Vector2(360, -8)
 		"test_2":
 			Player._change_map("test_level_map_1", -1)
-			Player.position = Vector2i(1048, -56)
-			designated_position_player = Vector2(1048, -56)
+			Player.position = Vector2i(1048, -60)
+			designated_position_player = Vector2(1048, -60)
 		"test_3":
 			Player._change_map("test_level_map_2", -1)
-			Player.position = Vector2i(-24, 24)
-			designated_position_player = Vector2(-24, 24)
+			Player.position = Vector2i(-24, 20)
+			designated_position_player = Vector2(-24, 20)
 		"test_4":
 			Player._change_map("test_level_map_2", -1)
-			Player.position = Vector2i(-1050, 24)
-			designated_position_player = Vector2(-1050, 24)
+			Player.position = Vector2i(-1050, 20)
+			designated_position_player = Vector2(-1050, 20)
 		"test_5":
 			Player._change_map("test_level_map_3", -1)
-			Player.position = Vector2(-8, 24)
-			designated_position_player = Vector2(-8, 24)
+			Player.position = Vector2(-8, 20)
+			designated_position_player = Vector2(-8, 20)
 		"test_6":
 			Player._change_map("test_level_map_4", -1)
-			Player.position = Vector2(0, -24)
-			designated_position_player = Vector2(0, -24)
+			Player.position = Vector2(0, -28)
+			designated_position_player = Vector2(0, -28)
 		"test_7":
 			Player._change_map("test_level_map_4", -1)
-			Player.position = Vector2(-864, -40)
-			designated_position_player = Vector2(-864, -40)
+			Player.position = Vector2(-864, -44)
+			designated_position_player = Vector2(-864, -44)
 		"test_8":
 			Player._change_map("test_level_map_5", -1)
-			Player.position = Vector2(24, 8)
-			designated_position_player = Vector2(24, 8)
+			Player.position = Vector2(24, 4)
+			designated_position_player = Vector2(24, 4)
 		_:
 			Player._change_map("test_level_map_1", -1)
 			Player.position = Vector2i(0, 0)
