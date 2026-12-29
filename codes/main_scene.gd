@@ -201,11 +201,15 @@ func _process(delta: float) -> void:
 		$Camera2D.global_position = load.global_position + Vector2(144, 81)
 	else:
 		if OPENED:
-			$Control/GameStarts.visible = false
-			$Control/Label.visible = false
-			$Control/SaveFiles.visible = true
-			$Control/Return.visible = true
+			_option_open()
 		if not OPENED:
+			_option_close()
+func _option_open():
+	$Control/GameStarts.visible = false
+	$Control/Label.visible = false
+	$Control/SaveFiles.visible = true
+	$Control/Return.visible = true
+func _option_close():
 			$Control/Label.visible = true
 			$Control/GameStarts.visible = true
 			$Control/SaveFiles.visible = false

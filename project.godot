@@ -12,14 +12,15 @@ config_version=5
 
 config/name="Mis-tulto- Week 7"
 config/description="A platformer game that you play as this little ghost; possess enemies and lead your way. -by Boiled"
-run/main_scene="uid://bficcnd31abcj"
-config/features=PackedStringArray("4.7", "Forward Plus")
+run/main_scene="uid://bbuopa3jp6pek"
+config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="uid://dwbhkpngynbx1"
 
 [autoload]
 
 Autoloads="*uid://r5d8jl1g67yx"
 Progressions="*uid://cymowlipehihq"
+Node2d="*uid://bficcnd31abcj"
 
 [display]
 
@@ -63,11 +64,59 @@ player_damagable=""
 player_attack="player's attack"
 player_possess_attack="player's attack that can cause possess"
 no_self_damage=""
+direct_connection="The area is directly connected to the enemy."
 
 [gui]
 
 common/snap_controls_to_pixels=false
 theme/default_font_multichannel_signed_distance_field=true
+
+[input]
+
+move_up={
+"deadzone": 0.2,
+"events": []
+}
+move_down={
+"deadzone": 0.2,
+"events": []
+}
+move_left={
+"deadzone": 0.2,
+"events": []
+}
+move_right={
+"deadzone": 0.2,
+"events": []
+}
+jump={
+"deadzone": 0.2,
+"events": []
+}
+crouch={
+"deadzone": 0.2,
+"events": []
+}
+interact_stuff={
+"deadzone": 0.2,
+"events": []
+}
+ability_use={
+"deadzone": 0.2,
+"events": []
+}
+possess_stop={
+"deadzone": 0.2,
+"events": []
+}
+menu_open={
+"deadzone": 0.2,
+"events": []
+}
+confirm_text={
+"deadzone": 0.2,
+"events": []
+}
 
 [physics]
 

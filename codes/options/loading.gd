@@ -10,7 +10,7 @@ const load_text_cool: float = 6
 @onready var tip_text_full: Array
 @onready var main_menu: Node
 const tip_text_time: float = 12
-@export var load_scene_path = "res://scenes/tile_map/test_level_map.tscn"
+@export var load_scene_path = "res://scenes/misc/main_game_scene.tscn"
 @onready var load_progress: Array = []
 @onready var load_screen_needed: bool = true
 @onready var show_tutorial: bool
@@ -37,8 +37,7 @@ func _load_start():
 	ResourceLoader.load_threaded_request(load_scene_path)
 func _load_finish():
 	var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(load_scene_path)
-
-	add_child.call_deferred(loaded_scene.instantiate())
+	get_tree().change_scene_to_packed(loaded_scene)
 	main_menu.call_deferred("_camera_change", false)
 	$PanelContainer.visible = false
 	mode = modes.INGAME

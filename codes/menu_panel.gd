@@ -43,7 +43,6 @@ func _changed_option(id: String, input, node: Container, input_array_id: int):
 	temp_hold_array[3] = input
 	
 func _calls():
-	return
 	_enemy_list_add()
 	_option_add()
 	_control_input_add()
