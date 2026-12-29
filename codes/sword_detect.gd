@@ -1,14 +1,5 @@
 extends Area2D
 @onready var solved = false
-
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
 func _puzzle_solved():
 	if not solved:
 		$Sprite2D.texture = load("res://assets/sprites/sword_hit_sprite.png")

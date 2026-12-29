@@ -1,7 +1,7 @@
 class_name map_change_door extends Node2D
 @onready var player: CharacterBody2D
 @onready var player_collision: bool
-func _door_interact(map: String, position: int):
+func _door_interact(map: int, position: int):
 	print("map changed")
 	player.map_changable = 60
 	player.velocity = Vector2(0, 0)

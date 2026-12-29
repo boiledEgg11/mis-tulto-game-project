@@ -1,4 +1,4 @@
-	extends Node
+extends Node
 func _input(event: InputEvent) -> void:
 	current_input = event
 @onready var current_input
@@ -16,6 +16,13 @@ func _input(event: InputEvent) -> void:
 	0,
 	0
 ]
+enum map_list {
+	test_map_1,
+	test_map_2,
+	test_map_3,
+	test_map_4,
+	test_map_5
+}
 @onready var loading_screen: Control
 @onready var tracked_health: Node
 @export var enemy_health_bar: Node

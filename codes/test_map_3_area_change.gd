@@ -6,7 +6,7 @@ func _process(delta: float) -> void:
 		get_parent().call_deferred("_attack_end")
 		player.map_changable = 60
 		player.velocity = Vector2(0, 0)
-		player.call("_change_map", "test_level_map_4", 1)
+		player.call("_change_map", Autoloads.map_list.test_map_4, 1)
 		player.velocity = Vector2(0, 0)
 func _on_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):

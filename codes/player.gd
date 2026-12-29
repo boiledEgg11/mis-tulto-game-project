@@ -983,25 +983,16 @@ func _on_crouch_exit_test_area_area_entered(body) -> void:
 		print("congrats!")
 		_goal()
 		body.remove_from_group("goal")
-func _change_map(next_map, location):
-	parent.call("_set_data")
-	parent.call("_erase_enemies")
+func _change_map_finish(next_map, location, added_map):
+	MAP = added_map
 	match next_map:
-		"test_level_map_1":
-			if is_instance_valid(MAP):
-				MAP.call_deferred("_erase")
-			MAP = preload("res://scenes/tile_map/test_level_map.tscn").instantiate()
+		Autoloads.map_list.test_map_1:
 			match location:
 				0:
 					global_position = Vector2(0, 0)
 				1:
 					global_position = Vector2(912, -208)
-			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
-		"test_level_map_2":
-			if is_instance_valid(MAP):
-				MAP.call_deferred("_erase")
-			MAP = preload("res://scenes/tile_map/test_level_map_2.tscn").instantiate()
+		Autoloads.map_list.test_map_2:
 			match location:
 				0:
 					global_position = Vector2(0, 0)
@@ -1011,12 +1002,7 @@ func _change_map(next_map, location):
 					global_position = Vector2(-1144, 88)
 				_:
 					global_position = Vector2(0, 0)
-			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
-		"test_level_map_3":
-			if is_instance_valid(MAP):
-				MAP.call_deferred("_erase")
-			MAP = preload("res://scenes/tile_map/test_level_map_3.tscn").instantiate()
+		Autoloads.map_list.test_map_3:
 			match location:
 				0:
 					global_position = Vector2(0, 0)
@@ -1024,12 +1010,7 @@ func _change_map(next_map, location):
 					global_position = Vector2(24, 16)
 				_:
 					global_position = Vector2(0, 0)
-			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
-		"test_level_map_4":
-			if is_instance_valid(MAP):
-				MAP.call_deferred("_erase")
-			MAP = preload("res://scenes/tile_map/test_level_map_4.tscn").instantiate()
+		Autoloads.map_list.test_map_4:
 			match location:
 				0:
 					global_position = Vector2(0, 0)
@@ -1037,19 +1018,30 @@ func _change_map(next_map, location):
 					global_position = Vector2(0, -268)
 				2:
 					global_position = Vector2(-1608, -64)
-			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
-		"test_level_map_5":
-			if is_instance_valid(MAP):
-				MAP.call_deferred("_erase")
-			MAP = preload("res://scenes/tile_map/test_level_map_5.tscn").instantiate()
+		Autoloads.map_list.test_map_5:
 			match location:
 				0:
 					global_position = Vector2(0, 0)
 				1:
 					global_position = Vector2(-8, 0)
-			owner.add_child.call_deferred(MAP)
-			parent.call("_erase_enemies")
+func _change_map(next_map, location):
+	parent.call("_set_data")
+	parent.call("_erase_enemies")
+	if is_instance_valid(MAP):
+		MAP.call_deferred("_erase")
+	match next_map:
+		Autoloads.map_list.test_map_1:
+				#func _start_scene_load(path, reparent_node):
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map.tscn", owner)
+		Autoloads.map_list.test_map_2:
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_2.tscn", owner)
+		Autoloads.map_list.test_map_3:
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_3.tscn", owner)
+		Autoloads.map_list.test_map_4:
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_4.tscn", owner)
+		Autoloads.map_list.test_map_5:
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_5.tscn", owner)
+	parent.call("_erase_enemies")
 	Autoloads.current_map = MAP
 func _on_extra_attack_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int) -> void:
 	if body.is_in_group("tile_breakable"):

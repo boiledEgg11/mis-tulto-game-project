@@ -1,3 +1,3 @@
 extends map_change_door
 func _door_middle():
-	_door_interact("test_level_map_2", 1)
+	_door_interact(Autoloads.map_list.test_map_2, 1)
