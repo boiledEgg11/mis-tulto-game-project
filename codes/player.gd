@@ -193,9 +193,10 @@ func _gravity(multiplier: float, value: float):
 		falling = true
 		fast_fall = false
 func _call_jump(value: float):
-	if was_on_ground:
-		was_on_ground = false
-		_jump(value)
+	if current_state == states.NORMAL:
+		if was_on_ground:
+			was_on_ground = false
+			_jump(value)
 func _movement(value: float, facing: float, air: bool):
 	moving = true
 	if KNOCKBACK_DURATION <= 0:
@@ -655,6 +656,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if is_on_floor():
 		if foward_fall:
+			$PossessArea/PossessShape.disabled = true
+			current_state = states.LOAD_JUMP_LAND
 			foward_fall = false
 			fall_stun = true
 			next_animation = animation_enum.INIT_FALL_LAND
@@ -1090,7 +1093,6 @@ func _possess_reset():
 func _load_possess_movement():
 	falling = false
 	fast_fall = false
-	position += Vector2(0, -4)
 	velocity = Vector2(0, -300)
 	await get_tree().process_frame
 	$PossessArea.set_meta("possess_damage", 1)
@@ -1140,7 +1142,9 @@ func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
 		"initial_fall_land":
-			if $AnimatedSprite2D.animation_finished:
+			if $AnimatedSprite2D.frame_progress == 1.0: 
+				fall_stun = false
+				animation_lock = false
 				current_state = states.NORMAL
 			if not fall_stun:
 				_fix_to_idle()
@@ -1183,6 +1187,8 @@ func _fix_to_animation():
 			next_animation = animation_enum.HURT
 		elif jumped or jump_wait:
 			next_animation = animation_enum.JUMP
+		elif fall_stun:
+			next_animation = animation_enum.INIT_FALL_LAND
 		elif foward_fall:
 			next_animation = animation_enum.FALL
 		elif falling:

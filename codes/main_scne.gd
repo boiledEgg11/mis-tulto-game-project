@@ -46,7 +46,6 @@ func _reset_calls(file):
 	_variable_set()
 	load_file = file
 	_force_erase()
-	Player.call_deferred("_load_possess_movement")
 func _reset(file):
 	call_thread_safe("_reset_calls", file)
 func _sprite_change(object, texture):
@@ -168,6 +167,7 @@ func _enemy_set():
 			POSSESS_ENEMY.child.call_deferred("_stun_start", 480)
 			POSSESS_ENEMY.global_position = designated_position_player
 		Player.INVINCIBLE = false
+	Player.call_deferred("_load_possess_movement")
 func _set_data():
 	$ObjectPlacement._read_data(false, -1)
 func _on_texture_button_pressed() -> void:
