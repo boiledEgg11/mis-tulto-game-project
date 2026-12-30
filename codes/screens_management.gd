@@ -13,3 +13,5 @@ func _health_bar_update_called(change: String):
 	health.call_deferred("_health_ui_update", change)
 func _found_enemy(enemy: Node, sprite_path: String):
 	$MenuScreen/PanelContainer.call_deferred("_found_enemy", enemy, sprite_path)
+func _camera_zoom_change():
+	pass

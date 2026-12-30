@@ -1,7 +1,7 @@
 extends Node2D
 var START_TIME: int = 0
 var count_format = "x %s"
-@onready var not_loaded: bool = false
+@onready var not_loaded: bool = true
 func _process(delta: float) -> void:
 	if not_loaded:
 		not_loaded = false
@@ -58,18 +58,18 @@ func _load_stuff():
 	var time_1_display = time_format % [DATA_1.hour, DATA_1.minute]
 	var time_2_display = time_format % [DATA_2.hour, DATA_2.minute]
 	var time_3_display = time_format % [DATA_3.hour, DATA_3.minute]
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton4/TextureRect/Label4.text = count_format % treasure_amount_1
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton5/TextureRect/Label4.text = count_format % treasure_amount_2
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton6/TextureRect/Label4.text = count_format % treasure_amount_3
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton4/Label.text = time_1_display
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton4/Label2.text = DATA_1.place
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton4/Label3.text = DATA_1.enemy
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton5/Label.text = time_2_display
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton5/Label2.text = DATA_2.place
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton5/Label3.text = DATA_2.enemy
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton6/Label.text = time_3_display
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton6/Label2.text = DATA_3.place
-	$Node2D2/Camera2D/Control/BoxContainer2/TextureButton6/Label3.text = DATA_3.enemy
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/TextureRect/Label4.text = count_format % treasure_amount_1
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/TextureRect/Label4.text = count_format % treasure_amount_2
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/TextureRect/Label4.text = count_format % treasure_amount_3
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label.text = time_1_display
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label2.text = DATA_1.place
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label3.text = DATA_1.enemy
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label.text = time_2_display
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label2.text = DATA_2.place
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label3.text = DATA_2.enemy
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label.text = time_3_display
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label2.text = DATA_3.place
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label3.text = DATA_3.enemy
 func _pause():
 	get_tree().paused = true
 	Autoloads.PAUSE = true
@@ -78,8 +78,8 @@ func _restart():
 	Autoloads.PAUSE = false
 	$Node2D2/Player.call("_possess_revisible")
 func _on_home_return_pressed() -> void:
-	if $Node2D2/Camera2D/Control.FILE_OPEN:
-		$Node2D2/Camera2D/Controlol.FILE_OPEN = false
+	if $Node2D2/Camera2D/Control2/Control.FILE_OPEN:
+		$Node2D2/Camera2D/Control2/Controlol.FILE_OPEN = false
 	else:
 		get_tree().paused = false
 	Autoloads.CURRENT_STATE = "home"

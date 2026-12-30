@@ -1,8 +1,5 @@
 extends Control
 var FILE_OPEN = false
-@onready var Test: Dictionary = {
-	
-}
 func _process(delta: float) -> void:
 	if Autoloads.SAVE_SCREEN and FILE_OPEN:
 		$BoxContainer2.visible = true
@@ -16,3 +13,5 @@ func _process(delta: float) -> void:
 		$BoxContainer3.visible = true
 	else:
 		$BoxContainer3.visible = false
+func _camera_zoom_change():
+	pass

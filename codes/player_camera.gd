@@ -19,6 +19,4 @@ func _zoom_change(zoom_amount:float, mult: bool):
 		zoom *= Vector2(zoom_amount, zoom_amount)
 	else:
 		zoom = Vector2(zoom_amount, zoom_amount)
-	for i in get_children():
-		i.scale = Vector2(4, 4) / zoom
-	health_ui.call_deferred("_size_update")
+	$Control2.call_deferred("_camera_zoom_change")
