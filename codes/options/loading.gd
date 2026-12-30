@@ -39,6 +39,7 @@ func _load_tip_text():
 	tip_text_full.erase("")
 	mode = modes.LOAD_START
 func _load_start():
+	loaded = false
 	ResourceLoader.load_threaded_request(load_scene_path)
 func _load_finish():
 	var loaded_scene: PackedScene = ResourceLoader.load_threaded_get(load_scene_path)
@@ -57,7 +58,10 @@ func _next_scene_load_finish():
 #_change_map_finish(next_map, location, added_map):
 func _load(path, initial: bool):
 	var load_status = ResourceLoader.load_threaded_get_status(path, load_progress)
+	print(load_status)
 	match load_status:
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			breakpoint
 		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			load_bar.value = load_progress[0] * 100
 		ResourceLoader.THREAD_LOAD_LOADED:
@@ -69,6 +73,8 @@ func _load(path, initial: bool):
 					_next_scene_load_finish()
 		ResourceLoader.THREAD_LOAD_FAILED:
 			breakpoint
+		_:
+			breakpoint
 func _start(temp_var, parent: Node):
 	next_parent_node = parent
 	main_menu = parent
@@ -76,7 +82,8 @@ func _start(temp_var, parent: Node):
 		"new":
 			show_tutorial = true
 func _start_scene_load(path, reparent_node, resource_info: Array):
-	global_position = Autoloads.camera.global_position
+	loaded = false
+	global_position = Autoloads.camera.global_position + Vector2(-144, -81)
 	ResourceLoader.load_threaded_request(path)
 	$PanelContainer.visible = true
 	saved_resource_info = resource_info
@@ -108,6 +115,8 @@ func _process(delta: float) -> void:
 				_text_cycle()
 				if next_load_scene_path != null:
 					_load(next_load_scene_path, false)
+				else:
+					breakpoint
 			modes.LOAD_START:
 				_load(load_scene_path, true)
 				_text_cycle()

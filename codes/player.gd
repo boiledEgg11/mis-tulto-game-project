@@ -7,7 +7,6 @@ extends CharacterBody2D
 @onready var jumped: bool = false
 @onready var jumped_timer: float = 0
 @onready var queued_jump_timer: float = 0
-@export var test_joystick: VirtualJoystick
 @onready var defeat_animation: bool = false
 @onready var direction_full: Vector2
 @onready var queued_defeat: bool = false
@@ -213,10 +212,11 @@ func _actual_jump(value: float):
 	jumped = true
 	velocity.y = stats.jump * value
 func _facing(facing: float):
-	if facing > 0:
-		$Sprite2D.flip_h = false
-	if facing < 0:
-		$Sprite2D.flip_h = true
+	if current_state == states.NORMAL:
+		if facing > 0:
+			$Sprite2D.flip_h = false
+		if facing < 0:
+			$Sprite2D.flip_h = true
 func _ready() -> void:
 	Autoloads.player = self
 	health_bar.call_deferred("_health_value", 10, true)
@@ -978,12 +978,10 @@ func _possess_revisible():
 	$Sprite2D.visible = true
 	$AnimatedSprite2D.visible = false
 	$PlayerIndicator.visible = true
-func _on_crouch_exit_test_area_area_entered(body) -> void:
-	if body.is_in_group("goal"):
-		print("congrats!")
-		_goal()
-		body.remove_from_group("goal")
 func _change_map_finish(next_map, location, added_map):
+	if jump_wait:
+		jump_wait = false
+	owner.visible = true
 	MAP = added_map
 	Autoloads.current_map = added_map
 	match next_map:
@@ -1045,6 +1043,7 @@ func _initial_map_addition(next_map, location):
 	_change_map_finish(next_map, location, MAP)
 func _change_map(next_map, location):
 	parent.call("_set_data")
+	owner.visible = false
 	parent.call("_erase_enemies")
 	if is_instance_valid(MAP):
 		MAP.call_deferred("_erase")
@@ -1146,8 +1145,6 @@ func _animation_change():
 			$AnimatedSprite2D.play("dash_diagonal")
 func _fix_to_idle():
 	next_animation = animation_enum.IDLE
-	if next_animation == animation_enum.IDLE:
-		pass
 func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:

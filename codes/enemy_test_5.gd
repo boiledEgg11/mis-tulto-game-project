@@ -57,24 +57,26 @@ func _physics_process(_delta: float) -> void:
 			_hit_lag_management()
 		if stunned:
 			_stun_management($EnemyArea, $Sprite2D, false, "res://assets/placeholders/placeholder_gear.png", "res://assets/placeholders/placeholder_gear_stun.png")
-		match stats.individual:
-			2:
-				Autoloads.tile_move[stats.individual - 1] = -0.5
-			3:
-				Autoloads.tile_move[stats.individual - 1] = 0
-			1:
-				Autoloads.tile_move[stats.individual - 1] = 0.5
-			4:
-				if Progressions.progression.raid_2:
-					velocity = Vector2(0, -300)
-					if global_position.y < -200:
-						queue_free()
-				else:
-					velocity = Vector2(0, 0)
+		if not stunned:
+			match stats.individual:
+				2:
+					Autoloads.tile_move[stats.individual - 1] = -0.5
+				3:
+					Autoloads.tile_move[stats.individual - 1] = 0
+				1:
+					Autoloads.tile_move[stats.individual - 1] = 0.5
+				4:
+					if Progressions.progression.raid_2:
+						velocity = Vector2(0, -300)
+						if global_position.y < -200:
+							queue_free()
+					else:
+						velocity = Vector2(0, 0)
 		if stats.individual != 4:
 			velocity = Vector2(0, 0)
 		POSSESSED = false
-		rotation += Autoloads.tile_move[stats.individual - 1] / 5
+		if not stunned:
+			rotation += Autoloads.tile_move[stats.individual - 1] / 5
 		$EnemyArea/CollisionShape2D.disabled = false
 		$Sprite2D.visible = true
 	if possess_health == -1:

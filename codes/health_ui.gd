@@ -1,4 +1,6 @@
 extends Control
+func _size_update():
+	scale = Vector2(4, 4) / Autoloads.camera.zoom
 func _health_ui_update(change: String):
 	match change:
 		"false":
