@@ -3,6 +3,7 @@ extends enemy_normal
 @export var charge: float = 0.0
 @export var player_colliding: Node2D
 @export var parent_parent: Node2D
+@onready var non_self_spin: bool = false
 @export var default_stats: Dictionary = {
 	"speed": 0,
 	"jump": -0,
@@ -47,6 +48,7 @@ func _physics_process(_delta: float) -> void:
 	if START:
 		match stats.individual:
 			4:
+				non_self_spin = true
 				stats.tag.erase("camera_move")
 				set_collision_layer_value(1, false)
 		Initial = position
@@ -65,14 +67,14 @@ func _physics_process(_delta: float) -> void:
 					Autoloads.tile_move[stats.individual - 1] = 0
 				1:
 					Autoloads.tile_move[stats.individual - 1] = 0.5
-				4:
-					if Progressions.progression.raid_2:
-						velocity = Vector2(0, -300)
-						if global_position.y < -200:
-							queue_free()
-					else:
-						velocity = Vector2(0, 0)
-		if stats.individual != 4:
+		if stats.individual == 4:
+			if Progressions.progression.raid_2:
+				velocity = Vector2(0, -300)
+				if global_position.y < -200:
+					queue_free()
+			else:
+				velocity = Vector2(0, 0)
+		else:
 			velocity = Vector2(0, 0)
 		POSSESSED = false
 		if not stunned:
@@ -92,7 +94,6 @@ func _physics_process(_delta: float) -> void:
 		Autoloads.PLAYER_POSITION_X = Initial.x
 		Autoloads.PLAYER_POSITION_Y = Initial.y
 		position = Initial
-		rotation = 0
 		INVINCIBLE = true
 		POSSESSED = true
 		$EnemyArea/CollisionShape2D.disabled = true
@@ -108,7 +109,21 @@ func _on_enemy_area_area_entered(area) -> void:
 func _process(_delta: float) -> void:
 	_process_full($Sprite2D, "res://assets/placeholders/placeholder_gear_stun.png", $LeftCollisionCheck, 0)
 func _possess_end(sprite):
-	super(sprite)
+	POSSESSED = false
+	state = "possess_released"
+	stunned = true
+	stun_time = 12
+	position = Vector2(0, 0)
+	parent.global_position = global_position
+	parent.call_deferred("reparent", Autoloads.current_map)
+	Autoloads.PLAYER_POSSESS_STOP = false
+	possess_health = 1
+	health = 1
+	sprite.visible = true
+	INVINCIBLE = true
+	INVINCIBLE_COUNT = true
+	INVINCIBLE_COUNTER = 0
+	Autoloads.player.call_deferred("_end_possess")
 	Autoloads.tile_move[stats.individual - 1] = 0
 func _possess_start():
 	state = "possessed"

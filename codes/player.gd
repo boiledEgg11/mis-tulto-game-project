@@ -51,6 +51,8 @@ enum states {
 	LOAD_JUMP_LAND,
 	STUNNED,
 	DEFEATED,
+	LONG_FALL,
+	LONG_FALL_STUN
 }
 @export var DEF_stats: Dictionary = {
 	"speed": 120,
@@ -140,7 +142,8 @@ enum animation_enum {
 	DASH_HORIZONTAL,
 	DASH_VERTICAL,
 	DASH_DIAGONAL,
-	INIT_FALL_LAND
+	INIT_FALL_LAND,
+	FOWARD_FALL_IDLE
 }
 @onready var current_dash_direction: int
 @onready var queued_damage: float = 0
@@ -153,6 +156,10 @@ enum generized_dash_direction_list {
 	VERTICAL,
 	DIAGONAL
 }
+func _fast_fall():
+	current_state = states.LONG_FALL
+	next_animation = animation_enum.FOWARD_FALL_IDLE
+	foward_fall = true
 func _basic_slide_set(base_slide, air_slide, crouch_slide, base_damage, air_damage, crouch_damage):
 	if not is_on_floor():
 		stats.slide = air_slide
@@ -1155,6 +1162,8 @@ func _animation_fix():
 				current_state = states.NORMAL
 			if not fall_stun:
 				_fix_to_idle()
+			if current_state == states.NORMAL:
+				fall_stun = false
 		"defeat":
 			if not defeat_animation:
 				_fix_to_idle()
