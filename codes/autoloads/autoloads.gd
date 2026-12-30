@@ -11,6 +11,7 @@ func _input(event: InputEvent) -> void:
 @onready var progression: Array = [0]
 @export var progression_side = [0, 0]
 @export var player: Node2D
+@onready var save_points: Array
 @export var tile_move: Array[float] = [
 	0,
 	0,

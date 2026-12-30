@@ -212,6 +212,8 @@ func _jump(value: float):
 	jumped_timer = 0.5
 	jump_wait_time = 0.3
 	jump_wait = true
+func _immediate_jump(value: float):
+	velocity.y = stats.jump * value
 func _actual_jump(value: float):
 	jump_wait = false
 	jumped = true
@@ -286,7 +288,6 @@ func _whistledash():
 	DASH_LOCK = true
 	TARGET_POS = get_local_mouse_position()
 func _ability_use(ability):
-	print(ability)
 	if stats.tag.has("no_recover_usage"):
 		ability_bar.call("_ability_value", 0, true)
 	match ability:
@@ -499,10 +500,10 @@ func _movments_possessed(delta):
 					if queued_jump and not Input.is_action_pressed("ability_use"):
 						if was_on_ground:
 							was_on_ground = false
-							_jump(0.5)
+							_immediate_jump(0.5)
 						else:
 							if $groundchecker.is_colliding():
-								_jump(0.25)
+								_immediate_jump(0.25)
 					_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 					if ABILITY_LOCK:
 						velocity.x = move_toward(velocity.x, 0, stats.slide)
@@ -542,10 +543,10 @@ func _movments_possessed(delta):
 					if direction_full.x and HAS_TARGET == 0:
 						_basic_side_movment(SPEED_MULTIPLIER, SPEED_MULTIPLIER)
 					if ($groundchecker.is_colliding() or is_on_floor()) and Input.is_action_pressed("move_up"):
-						_jump(0.5)
+						_immediate_jump(0.5)
 					if not is_on_floor():
 						if Input.is_action_pressed("move_down"):
-							_jump(-1)
+							_immediate_jump(-1)
 						if not $groundchecker.is_colliding():
 							_gravity(0.5, delta)
 						else:
@@ -1256,12 +1257,12 @@ func _on_attack_collision_area_shape_entered(area_rid: RID, area: Area2D, area_s
 func _spinny_movement(direction):
 	match stats.individual:
 		3:
-			if Input.is_action_just_pressed("interact_stuff"):
+			if Input.is_action_pressed("interact_stuff"):
 				Autoloads.tile_move[stats.individual - 1] = direction * 20
 			else:
 				Autoloads.tile_move[stats.individual - 1] = direction * 2
 		_:
-			if Input.is_action_just_pressed("interact_stuff"):
+			if Input.is_action_pressed("interact_stuff"):
 				Autoloads.tile_move[stats.individual - 1] = direction * 10
 			else:
 				Autoloads.tile_move[stats.individual - 1] = direction

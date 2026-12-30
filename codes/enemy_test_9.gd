@@ -67,8 +67,6 @@ func _defeat(area, sprite, stun_sprite_path: String, knockback):
 	defeat_time = 24
 	super(area, sprite, stun_sprite_path, knockback)
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed("5"):
-		_attack()
 	if START:
 		match stats.individual:
 			-2:
