@@ -54,7 +54,7 @@ func _basic_management(sprite):
 		sprite.flip_h = false
 	if possess_health == 0:
 		_possess_start()
-	if global_position.y > 195:
+	if global_position.y > Autoloads.current_death_height:
 		parent.call_deferred("_erase")
 func _physics_check(ground_checker):
 	standing = ground_checker.get_overlapping_bodies()

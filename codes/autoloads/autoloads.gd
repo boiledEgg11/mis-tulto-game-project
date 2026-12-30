@@ -19,6 +19,7 @@ func _input(event: InputEvent) -> void:
 	0
 ]
 enum map_list {
+	start_map,
 	test_map_1,
 	test_map_2,
 	test_map_3,
@@ -76,6 +77,8 @@ var CURRENT_STATE = "home"
 	}
 }
 var START_TIME: int
+@onready var current_death_height: float
+@onready var current_camera_limit: Vector4
 @onready var center: Node2D
 @onready var current_map: Node2D
 func _enemy_health():

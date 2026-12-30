@@ -656,7 +656,7 @@ func _physics_process(delta: float) -> void:
 		if treasure_gettable:
 			treasure.call_deferred("_found", self)
 	if not queued_defeat:
-		if global_position.y > 200:
+		if global_position.y > Autoloads.current_death_height:
 			current_state = states.DEFEATED
 			velocity = Vector2(0, 0)
 			queued_defeat = true
@@ -1037,6 +1037,8 @@ func _initial_map_addition(next_map, location):
 	if is_instance_valid(MAP):
 		MAP.call_deferred("_erase")
 	match next_map:
+		Autoloads.map_list.start_map:
+			MAP = preload("res://scenes/tile_map/portion1/start_map.tscn").instantiate()
 		Autoloads.map_list.test_map_1:
 			MAP = preload("res://scenes/tile_map/test_level_map.tscn").instantiate()
 		Autoloads.map_list.test_map_2:
