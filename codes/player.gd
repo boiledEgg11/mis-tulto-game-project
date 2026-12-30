@@ -114,6 +114,7 @@ enum states {
 @onready var hurt_animation: bool = false
 @onready var fast_fall: bool = false
 @onready var hurt_time: float = 0
+@onready var load_jump_fall_idle: bool = false
 @onready var falling: bool = false
 @onready var moving: bool = false
 @onready var currently_played_animation: String
@@ -1157,7 +1158,11 @@ func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
 		"foward_fall_idle":
+			if not load_jump_fall_idle:
+				_fix_to_idle()
 			if is_on_floor():
+				fall_stun = true
+				load_jump_fall_idle = false
 				next_animation = animation_enum.INIT_FALL_LAND
 				current_state = states.LONG_FALL_STUN
 		"initial_fall_land":
@@ -1202,6 +1207,7 @@ func _animation_fix():
 	_fix_to_animation()
 func _fast_fall():
 	current_state = states.LONG_FALL
+	load_jump_fall_idle = true
 	next_animation = animation_enum.FOWARD_FALL_IDLE
 func _fix_to_animation():
 	if not dashing:
@@ -1211,7 +1217,7 @@ func _fix_to_animation():
 			next_animation = animation_enum.HURT
 		elif jumped or jump_wait:
 			next_animation = animation_enum.JUMP
-		elif current_animation == states.LONG_FALL:
+		elif load_jump_fall_idle:
 			next_animation = animation_enum.FOWARD_FALL_IDLE
 		elif fall_stun:
 			next_animation = animation_enum.INIT_FALL_LAND
