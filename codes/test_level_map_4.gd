@@ -24,6 +24,7 @@ func _process(delta: float) -> void:
 			$EnemyRaidStart/CollisionShape2D.disabled = true
 			$Area2D/Sprite2D.visible = false
 func _raid_start():
+	Autoloads.camera.call_deferred("_slow_zoom_change", 0.25, true)
 	current_phase = 1
 	Autoloads.player.call_deferred("_raid", "test_level_4", self)
 	await get_tree().create_timer(0.5).timeout
@@ -34,7 +35,10 @@ func _on_enemy_raid_start_body_entered(body: Node2D) -> void:
 func _raid_end():
 	if current_phase == 1:
 		current_phase = 2
+		$Area2D/Sprite2D.visible = true
 		Autoloads.player.call_deferred("_raid", "test_level_4_2", self)
+		await get_tree().create_timer(0.5).timeout
+		$Area2D/Sprite2D.visible = false
 	elif current_phase == 2:
 		bar_move_state = 2
 		$EnemyRaidStart/CollisionShape2D.disabled = true
