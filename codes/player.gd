@@ -992,6 +992,7 @@ func _change_map_finish(next_map, location, added_map):
 	owner.visible = true
 	MAP = added_map
 	Autoloads.current_map = added_map
+	Autoloads.current_map.call_deferred("_zoom_recalculate")
 	match next_map:
 		Autoloads.map_list.test_map_1:
 			match location:

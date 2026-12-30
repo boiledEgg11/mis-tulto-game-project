@@ -77,7 +77,7 @@ var CURRENT_STATE = "home"
 	}
 }
 var START_TIME: int
-@onready var current_death_height: float
+@onready var current_death_height: float = 999
 @onready var current_camera_limit: Vector4
 @onready var center: Node2D
 @onready var current_map: Node2D

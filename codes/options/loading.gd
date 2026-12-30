@@ -58,7 +58,6 @@ func _next_scene_load_finish():
 #_change_map_finish(next_map, location, added_map):
 func _load(path, initial: bool):
 	var load_status = ResourceLoader.load_threaded_get_status(path, load_progress)
-	print(load_status)
 	match load_status:
 		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			breakpoint
