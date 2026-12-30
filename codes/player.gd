@@ -156,10 +156,7 @@ enum generized_dash_direction_list {
 	VERTICAL,
 	DIAGONAL
 }
-func _fast_fall():
-	current_state = states.LONG_FALL
-	next_animation = animation_enum.FOWARD_FALL_IDLE
-	foward_fall = true
+
 func _basic_slide_set(base_slide, air_slide, crouch_slide, base_damage, air_damage, crouch_damage):
 	if not is_on_floor():
 		stats.slide = air_slide
@@ -341,6 +338,8 @@ func _possess_movements(delta: float):
 		else:
 			ability_bar.call("_ability_label", "")
 		if POSSESS_START:
+			foward_fall = false
+			current_state = states.NORMAL
 			$Player_Shape.position = Vector2(0, 0)
 			$AnimatedSprite2D.play("idle")
 			next_animation = animation_enum.IDLE
@@ -1124,6 +1123,8 @@ func _animation_change():
 	print(next_animation)
 	current_animation = next_animation
 	match next_animation:
+		animation_enum.FOWARD_FALL_IDLE:
+			$AnimatedSprite2D.play("foward_fall_idle")
 		animation_enum.FALL_IDLE:
 			$AnimatedSprite2D.play("fall_idle")
 		animation_enum.START_FALL:
@@ -1155,6 +1156,10 @@ func _fix_to_idle():
 func _animation_fix():
 	currently_played_animation = $AnimatedSprite2D.animation
 	match currently_played_animation:
+		"foward_fall_idle":
+			if is_on_floor():
+				next_animation = animation_enum.INIT_FALL_LAND
+				current_state = states.LONG_FALL_STUN
 		"initial_fall_land":
 			if $AnimatedSprite2D.frame_progress == 1.0: 
 				fall_stun = false
@@ -1195,6 +1200,9 @@ func _animation_fix():
 			if not falling:
 				_fix_to_idle()
 	_fix_to_animation()
+func _fast_fall():
+	current_state = states.LONG_FALL
+	next_animation = animation_enum.FOWARD_FALL_IDLE
 func _fix_to_animation():
 	if not dashing:
 		if defeat_animation:
@@ -1203,6 +1211,8 @@ func _fix_to_animation():
 			next_animation = animation_enum.HURT
 		elif jumped or jump_wait:
 			next_animation = animation_enum.JUMP
+		elif current_animation == states.LONG_FALL:
+			next_animation = animation_enum.FOWARD_FALL_IDLE
 		elif fall_stun:
 			next_animation = animation_enum.INIT_FALL_LAND
 		elif foward_fall:
