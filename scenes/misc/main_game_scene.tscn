@@ -2597,6 +2597,7 @@ script = ExtResource("4_4ay60")
 
 [node name="BoxContainer" type="BoxContainer" parent="Node2D2/Camera2D/Control2/Control" unique_id=358840963]
 z_index = 4
+clip_contents = true
 layout_mode = 0
 offset_left = -100.0
 offset_top = -75.0
@@ -2625,6 +2626,7 @@ texture_hover = ExtResource("13_tpr6w")
 
 [node name="BoxContainer2" type="BoxContainer" parent="Node2D2/Camera2D/Control2/Control" unique_id=1377506618]
 z_index = 4
+clip_contents = true
 layout_mode = 0
 offset_left = -100.0
 offset_top = -90.0
