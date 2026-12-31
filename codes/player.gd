@@ -198,6 +198,22 @@ func _gravity(multiplier: float, value: float):
 		velocity.y = get_gravity().y * value * multiplier * 15
 		falling = true
 		fast_fall = false
+func body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int):
+	print("collided, attempt")
+	if body.is_in_group("tile"):
+		if is_in_group("tile_break_strong"):
+			if body.is_in_group("tile_breakable"):
+				var destroy_tile = body.get_coords_for_body_rid(body.get_rid())
+				body.erase_cell(destroy_tile)
+		if is_in_group("tile_break"):
+			if body.is_in_group("tile_breakable_weak"):
+				var destroy_tile = body.get_coords_for_body_rid(body.get_rid())
+				body.erase_cell(destroy_tile)
+func _update_destroy_tiles():
+	for normal_destroy in damaging_area:
+		if not normal_destroy.is_connected("body_shape_entered", body_shape_entered):
+			normal_destroy.body_shape_entered.connect(body_shape_entered.bind(["body_rid", "body", "body_shape_index", "local_shape_index"]))
+			print(normal_destroy.body_shape_entered)
 func _call_jump(value: float):
 	if current_state == states.NORMAL:
 		if was_on_ground:
@@ -227,6 +243,7 @@ func _facing(facing: float):
 		if facing < 0:
 			$Sprite2D.flip_h = true
 func _ready() -> void:
+	_update_destroy_tiles()
 	Autoloads.player = self
 	health_bar.call_deferred("_health_value", 10, true)
 func _dash_hold_stop():
@@ -644,18 +661,7 @@ func _physics_process(delta: float) -> void:
 						position += body.tile_move_value
 				else:
 					position += body.tile_move_value
-	for strong_destroy_area in strong_destroy_attack_area:
-		for tiles in strong_destroy_area.get_overlapping_bodies():
-			if not tiles.is_in_group("tile_breakable"):
-				break
-			var destroy_tile = tiles.get_coords_for_body_rid(tiles.get_rid())
-			tiles.erase_cell(destroy_tile)
-	for destroy_area in damaging_area:
-		for tiles in destroy_area.get_overlapping_bodies():
-			if not tiles.is_in_group("tile_breakable_weak"):
-				break
-			var destroy_tile = tiles.get_coords_for_body_rid(tiles.get_rid())
-			tiles.erase_cell(destroy_tile)
+
 	if Input.is_action_just_pressed("interact_stuff"):
 		if SAVABLE:
 			parent.call("_sprite_change", "BoxContainer", "visible")
@@ -1080,10 +1086,6 @@ func _change_map(next_map, location):
 			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map_5.tscn", owner, [next_map, location])
 	parent.call("_erase_enemies")
 	get_tree().paused = true
-func _on_extra_attack_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int) -> void:
-	if body.is_in_group("tile_breakable"):
-		var tiles = body.get_coords_for_body_rid(body_rid)
-		body.erase_cell(tiles)
 func _raid_end():
 	fixed_camera = false
 	await get_tree().create_timer(0.2).timeout
