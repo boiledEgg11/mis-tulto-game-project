@@ -198,21 +198,22 @@ func _gravity(multiplier: float, value: float):
 		velocity.y = get_gravity().y * value * multiplier * 15
 		falling = true
 		fast_fall = false
+		# ● body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int)
+func _strong_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int):
+	if body.is_in_group("tile_breakable"):
+		var destroy_tile = body.get_coords_for_body_rid(body_rid)
+		body.erase_cell(destroy_tile)
 func body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int):
-	print("collided, attempt")
-	if body.is_in_group("tile"):
-		if is_in_group("tile_break_strong"):
-			if body.is_in_group("tile_breakable"):
-				var destroy_tile = body.get_coords_for_body_rid(body.get_rid())
-				body.erase_cell(destroy_tile)
-		if is_in_group("tile_break"):
-			if body.is_in_group("tile_breakable_weak"):
-				var destroy_tile = body.get_coords_for_body_rid(body.get_rid())
-				body.erase_cell(destroy_tile)
+	if body.is_in_group("tile_breakable_weak"):
+		var destroy_tile = body.get_coords_for_body_rid(body_rid)
+		body.erase_cell(destroy_tile)
 func _update_destroy_tiles():
+	for strong_destroy in strong_destroy_attack_area:
+		if not strong_destroy.is_connected("body_shape_entered", _strong_body_shape_entered):
+			strong_destroy.body_shape_entered.connect(_strong_body_shape_entered)
 	for normal_destroy in damaging_area:
 		if not normal_destroy.is_connected("body_shape_entered", body_shape_entered):
-			normal_destroy.body_shape_entered.connect(body_shape_entered.bind(["body_rid", "body", "body_shape_index", "local_shape_index"]))
+			normal_destroy.body_shape_entered.connect(body_shape_entered)
 			print(normal_destroy.body_shape_entered)
 func _call_jump(value: float):
 	if current_state == states.NORMAL:

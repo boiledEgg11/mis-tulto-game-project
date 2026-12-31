@@ -4,7 +4,6 @@ func _ready() -> void:
 	camera_limits = Vector4(-224, 1200, -128, 350)
 	super()
 
-
-func _on_area_change_body_entered(body: Node2D) -> void:
+func _on_map_transition_a_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		Autoloads.player.call_deferred("_change_map", Autoloads.map_list.test_map_1, 0)
