@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bgh78i64qfwdu" path="res://codes/static_body_2d.gd" id="3_1ys7u"]
 [ext_resource type="Script" uid="uid://ca4m7ys731iwl" path="res://codes/control.gd" id="4_4ay60"]
 [ext_resource type="Texture2D" uid="uid://bi73d37mnk0nu" path="res://assets/sprites/save_ui.png" id="5_crrov"]
+[ext_resource type="Script" uid="uid://coom64k51p0kb" path="res://codes/options/camera_child_size_manage.gd" id="5_eir7l"]
 [ext_resource type="Script" uid="uid://cystsdlgngpkg" path="res://codes/player_camera.gd" id="5_jlpxa"]
 [ext_resource type="Texture2D" uid="uid://bsoi88qdwfhb1" path="res://assets/sprites/save_pressed_ui.png" id="6_hq71a"]
 [ext_resource type="Texture2D" uid="uid://gss4ejuqxueq" path="res://assets/sprites/save_selected_ui.png" id="7_024cb"]
@@ -55,6 +56,7 @@
 [ext_resource type="Texture2D" uid="uid://cs8xk0ud1nj5h" path="res://assets/placeholders/placeholder_explosion.png" id="45_d30cp"]
 [ext_resource type="Texture2D" uid="uid://dh6t7yj8fnkps" path="res://assets/sprites/player_animation/player_fall_idle.png" id="47_5ejpo"]
 [ext_resource type="Texture2D" uid="uid://ctd82saoooryo" path="res://assets/sprites/player_animation/player_jump.png" id="49_i62xn"]
+[ext_resource type="Texture2D" uid="uid://c08fvrake31dc" path="res://assets/sprites/player_animation/player_initial_jump.png" id="49_jhntk"]
 [ext_resource type="Texture2D" uid="uid://d35esnw5x54f" path="res://assets/sprites/player_animation/player_defeat.png" id="49_tpr6w"]
 [ext_resource type="Texture2D" uid="uid://byuupowi21jro" path="res://assets/sprites/player_animation/player_fall_initial_land.png" id="51_lkxyv"]
 [ext_resource type="Texture2D" uid="uid://c3cgw3mykrebc" path="res://assets/sprites/player_animation/player_start_fall.png" id="51_ustdj"]
@@ -2067,6 +2069,22 @@ region = Rect2(0, 0, 25, 22)
 atlas = ExtResource("47_5ejpo")
 region = Rect2(0, 22, 25, 22)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_n5n7f"]
+atlas = ExtResource("49_jhntk")
+region = Rect2(0, 0, 15, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gv0rh"]
+atlas = ExtResource("49_jhntk")
+region = Rect2(15, 0, 15, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e5qlk"]
+atlas = ExtResource("49_jhntk")
+region = Rect2(30, 0, 15, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b6jnh"]
+atlas = ExtResource("49_jhntk")
+region = Rect2(45, 0, 15, 18)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_7mj2a"]
 atlas = ExtResource("39_srasg")
 region = Rect2(0, 0, 20, 18)
@@ -2343,6 +2361,23 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_n5n7f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gv0rh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e5qlk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b6jnh")
+}],
+"loop": 1,
+"name": &"foward_fall_idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_7mj2a")
 }, {
 "duration": 1.0,
@@ -2519,12 +2554,12 @@ script = ExtResource("1_8vgr4")
 [node name="Node2D2" type="Node2D" parent="." unique_id=842731815 node_paths=PackedStringArray("health_bar", "ability_bar", "enemy_health_bar", "health_bar_loss", "ability_label", "uis", "Player", "player_shape")]
 process_mode = 3
 script = ExtResource("2_wthio")
-health_bar = NodePath("Camera2D/HealthUI/PlayerHealths/PlayerHealth")
-ability_bar = NodePath("Camera2D/HealthUI/PlayerHealths/DashRecover")
-enemy_health_bar = NodePath("Camera2D/HealthUI/EnemyHealth/EnemyHealthBar")
-health_bar_loss = NodePath("Camera2D/HealthUI/PlayerHealths/PlayerHealth/HeathLoss")
-ability_label = NodePath("Camera2D/HealthUI/PlayerHealths/DashRecover/Label")
-uis = NodePath("Camera2D/HealthUI")
+health_bar = NodePath("Camera2D/Control2/HealthUI/PlayerHealths/PlayerHealth")
+ability_bar = NodePath("Camera2D/Control2/HealthUI/PlayerHealths/DashRecover")
+enemy_health_bar = NodePath("Camera2D/Control2/HealthUI/EnemyHealth/EnemyHealthBar")
+health_bar_loss = NodePath("Camera2D/Control2/HealthUI/PlayerHealths/PlayerHealth/HeathLoss")
+ability_label = NodePath("Camera2D/Control2/HealthUI/PlayerHealths/DashRecover/Label")
+uis = NodePath("Camera2D/Control2/HealthUI")
 Player = NodePath("Player")
 player_shape = NodePath("Player/Player_Shape")
 
@@ -2536,26 +2571,31 @@ script = ExtResource("3_1ys7u")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D2/ObjectPlacement" unique_id=416643860]
 shape = SubResource("CircleShape2D_7u3wu")
 
-[node name="Camera2D" type="Camera2D" parent="Node2D2" unique_id=684207308]
+[node name="Camera2D" type="Camera2D" parent="Node2D2" unique_id=684207308 node_paths=PackedStringArray("health_ui")]
 process_mode = 3
 z_index = 1
 zoom = Vector2(4, 4)
-limit_enabled = false
-limit_bottom = 0
 position_smoothing_speed = 25.0
 script = ExtResource("5_jlpxa")
+health_ui = NodePath("Control2/HealthUI")
 
-[node name="Control" type="Control" parent="Node2D2/Camera2D" unique_id=1168118305]
+[node name="Control2" type="Control" parent="Node2D2/Camera2D" unique_id=324752858]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("5_eir7l")
+
+[node name="Control" type="Control" parent="Node2D2/Camera2D/Control2" unique_id=1168118305]
 process_mode = 3
 z_index = 4
 z_as_relative = false
-layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("4_4ay60")
 
-[node name="BoxContainer" type="BoxContainer" parent="Node2D2/Camera2D/Control" unique_id=358840963]
+[node name="BoxContainer" type="BoxContainer" parent="Node2D2/Camera2D/Control2/Control" unique_id=358840963]
 z_index = 4
 layout_mode = 0
 offset_left = -100.0
@@ -2565,25 +2605,25 @@ offset_bottom = 75.0
 alignment = 1
 vertical = true
 
-[node name="TextureButton" type="TextureButton" parent="Node2D2/Camera2D/Control/BoxContainer" unique_id=1328748150]
+[node name="TextureButton" type="TextureButton" parent="Node2D2/Camera2D/Control2/Control/BoxContainer" unique_id=1328748150]
 layout_mode = 2
 texture_normal = ExtResource("5_crrov")
 texture_pressed = ExtResource("6_hq71a")
 texture_hover = ExtResource("7_024cb")
 
-[node name="TextureButton2" type="TextureButton" parent="Node2D2/Camera2D/Control/BoxContainer" unique_id=166667942]
+[node name="TextureButton2" type="TextureButton" parent="Node2D2/Camera2D/Control2/Control/BoxContainer" unique_id=166667942]
 layout_mode = 2
 texture_normal = ExtResource("8_3kghw")
 texture_pressed = ExtResource("9_6g6um")
 texture_hover = ExtResource("10_i62xn")
 
-[node name="HomeReturn" type="TextureButton" parent="Node2D2/Camera2D/Control/BoxContainer" unique_id=1943770036]
+[node name="HomeReturn" type="TextureButton" parent="Node2D2/Camera2D/Control2/Control/BoxContainer" unique_id=1943770036]
 layout_mode = 2
 texture_normal = ExtResource("11_ustdj")
 texture_pressed = ExtResource("12_5ejpo")
 texture_hover = ExtResource("13_tpr6w")
 
-[node name="BoxContainer2" type="BoxContainer" parent="Node2D2/Camera2D/Control" unique_id=1377506618]
+[node name="BoxContainer2" type="BoxContainer" parent="Node2D2/Camera2D/Control2/Control" unique_id=1377506618]
 z_index = 4
 layout_mode = 0
 offset_left = -100.0
@@ -2593,14 +2633,14 @@ offset_bottom = 82.0
 alignment = 1
 vertical = true
 
-[node name="TextureButton4" type="TextureButton" parent="Node2D2/Camera2D/Control/BoxContainer2" unique_id=285818623]
+[node name="TextureButton4" type="TextureButton" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2" unique_id=285818623]
 layout_mode = 2
 texture_normal = ExtResource("14_lkxyv")
 texture_pressed = ExtResource("15_jhntk")
 texture_hover = ExtResource("16_eir7l")
 texture_disabled = ExtResource("17_r78fe")
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton4" unique_id=1866867245]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4" unique_id=1866867245]
 layout_mode = 0
 offset_left = 32.0
 offset_top = 4.0
@@ -2611,7 +2651,7 @@ theme_override_fonts/font = SubResource("FontFile_8vgr4")
 theme_override_font_sizes/font_size = 16
 text = "100:00"
 
-[node name="Label2" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton4" unique_id=864957256]
+[node name="Label2" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4" unique_id=864957256]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 13.0
@@ -2622,7 +2662,7 @@ theme_override_fonts/font = SubResource("FontFile_wthio")
 theme_override_font_sizes/font_size = 16
 text = "Location"
 
-[node name="Label3" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton4" unique_id=137762714]
+[node name="Label3" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4" unique_id=137762714]
 layout_mode = 0
 offset_left = 44.0
 offset_top = 22.0
@@ -2632,7 +2672,7 @@ theme_override_fonts/font = SubResource("FontFile_1ys7u")
 theme_override_font_sizes/font_size = 16
 text = "ENEMY"
 
-[node name="TextureRect" type="TextureRect" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton4" unique_id=1207205824]
+[node name="TextureRect" type="TextureRect" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4" unique_id=1207205824]
 layout_mode = 0
 offset_left = 71.0
 offset_top = 6.0
@@ -2641,7 +2681,7 @@ offset_bottom = 46.0
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("19_1ys7u")
 
-[node name="Label4" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton4/TextureRect" unique_id=2145188591]
+[node name="Label4" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/TextureRect" unique_id=2145188591]
 layout_mode = 0
 offset_left = 44.0
 offset_top = -8.0
@@ -2652,14 +2692,14 @@ theme_override_fonts/font = SubResource("FontFile_1ys7u")
 theme_override_font_sizes/font_size = 16
 text = "x 0"
 
-[node name="TextureButton5" type="TextureButton" parent="Node2D2/Camera2D/Control/BoxContainer2" unique_id=2091994106]
+[node name="TextureButton5" type="TextureButton" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2" unique_id=2091994106]
 layout_mode = 2
 texture_normal = ExtResource("19_1nnau")
 texture_pressed = ExtResource("20_58ltx")
 texture_hover = ExtResource("21_brrle")
 texture_disabled = ExtResource("17_r78fe")
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5" unique_id=1251250080]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5" unique_id=1251250080]
 layout_mode = 0
 offset_left = 33.0
 offset_top = 4.0
@@ -2669,7 +2709,7 @@ theme_override_fonts/font = SubResource("FontFile_4ay60")
 theme_override_font_sizes/font_size = 16
 text = "100:00"
 
-[node name="Label3" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5" unique_id=1624023454]
+[node name="Label3" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5" unique_id=1624023454]
 layout_mode = 0
 offset_left = 44.0
 offset_top = 22.0
@@ -2679,7 +2719,7 @@ theme_override_fonts/font = SubResource("FontFile_1ys7u")
 theme_override_font_sizes/font_size = 16
 text = "---"
 
-[node name="Label2" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5" unique_id=775562596]
+[node name="Label2" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5" unique_id=775562596]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 13.0
@@ -2689,7 +2729,7 @@ theme_override_fonts/font = SubResource("FontFile_wthio")
 theme_override_font_sizes/font_size = 16
 text = "---"
 
-[node name="TextureRect" type="TextureRect" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5" unique_id=1747059298]
+[node name="TextureRect" type="TextureRect" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5" unique_id=1747059298]
 layout_mode = 0
 offset_left = 71.0
 offset_top = 6.0
@@ -2698,7 +2738,7 @@ offset_bottom = 46.0
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("19_1ys7u")
 
-[node name="Label4" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5/TextureRect" unique_id=1167982769]
+[node name="Label4" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/TextureRect" unique_id=1167982769]
 layout_mode = 0
 offset_left = 44.0
 offset_top = -8.0
@@ -2709,14 +2749,14 @@ theme_override_fonts/font = SubResource("FontFile_1ys7u")
 theme_override_font_sizes/font_size = 16
 text = "x 0"
 
-[node name="TextureButton6" type="TextureButton" parent="Node2D2/Camera2D/Control/BoxContainer2" unique_id=1097220170]
+[node name="TextureButton6" type="TextureButton" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2" unique_id=1097220170]
 layout_mode = 2
 texture_normal = ExtResource("22_xahqq")
 texture_pressed = ExtResource("23_gtqlg")
 texture_hover = ExtResource("24_oxea4")
 texture_disabled = ExtResource("17_r78fe")
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6" unique_id=43427682]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6" unique_id=43427682]
 layout_mode = 0
 offset_left = 33.0
 offset_top = 4.0
@@ -2726,7 +2766,7 @@ theme_override_fonts/font = SubResource("FontFile_crrov")
 theme_override_font_sizes/font_size = 16
 text = "100:00"
 
-[node name="Label3" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6" unique_id=594949032]
+[node name="Label3" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6" unique_id=594949032]
 layout_mode = 0
 offset_left = 44.0
 offset_top = 22.0
@@ -2736,7 +2776,7 @@ theme_override_fonts/font = SubResource("FontFile_1ys7u")
 theme_override_font_sizes/font_size = 16
 text = "---"
 
-[node name="Label2" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6" unique_id=942122798]
+[node name="Label2" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6" unique_id=942122798]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 13.0
@@ -2746,7 +2786,7 @@ theme_override_fonts/font = SubResource("FontFile_wthio")
 theme_override_font_sizes/font_size = 16
 text = "---"
 
-[node name="TextureRect" type="TextureRect" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6" unique_id=891962701]
+[node name="TextureRect" type="TextureRect" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6" unique_id=891962701]
 layout_mode = 0
 offset_left = 71.0
 offset_top = 6.0
@@ -2755,7 +2795,7 @@ offset_bottom = 46.0
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("19_1ys7u")
 
-[node name="Label4" type="Label" parent="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6/TextureRect" unique_id=271614637]
+[node name="Label4" type="Label" parent="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/TextureRect" unique_id=271614637]
 layout_mode = 0
 offset_left = 44.0
 offset_top = -8.0
@@ -2766,7 +2806,7 @@ theme_override_fonts/font = SubResource("FontFile_1ys7u")
 theme_override_font_sizes/font_size = 16
 text = "x 0"
 
-[node name="BoxContainer3" type="BoxContainer" parent="Node2D2/Camera2D/Control" unique_id=1270902576]
+[node name="BoxContainer3" type="BoxContainer" parent="Node2D2/Camera2D/Control2/Control" unique_id=1270902576]
 z_index = 4
 layout_mode = 0
 offset_left = 110.0
@@ -2775,22 +2815,19 @@ offset_right = 150.0
 offset_bottom = -30.0
 scale = Vector2(0.5, 0.5)
 
-[node name="TextureButton3" type="TextureButton" parent="Node2D2/Camera2D/Control/BoxContainer3" unique_id=330673415]
+[node name="TextureButton3" type="TextureButton" parent="Node2D2/Camera2D/Control2/Control/BoxContainer3" unique_id=330673415]
 layout_mode = 2
 texture_normal = ExtResource("25_s2p5w")
 texture_pressed = ExtResource("26_wcx5q")
 texture_hover = ExtResource("27_3mit1")
 
-[node name="HealthUI" type="Control" parent="Node2D2/Camera2D" unique_id=192795345]
-layout_mode = 3
+[node name="HealthUI" type="Control" parent="Node2D2/Camera2D/Control2" unique_id=192795345]
 anchors_preset = 0
-offset_top = 50.0
-offset_bottom = 50.0
 mouse_filter = 2
 mouse_behavior_recursive = 1
 script = ExtResource("31_tpr6w")
 
-[node name="EnemyHealth" type="BoxContainer" parent="Node2D2/Camera2D/HealthUI" unique_id=1235325191]
+[node name="EnemyHealth" type="BoxContainer" parent="Node2D2/Camera2D/Control2/HealthUI" unique_id=1235325191]
 layout_mode = 0
 offset_left = 58.0
 offset_top = 16.0
@@ -2798,7 +2835,7 @@ offset_right = 143.0
 offset_bottom = 28.0
 script = ExtResource("38_4ay60")
 
-[node name="EnemyHealthBar" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/EnemyHealth" unique_id=388005033]
+[node name="EnemyHealthBar" type="TextureProgressBar" parent="Node2D2/Camera2D/Control2/HealthUI/EnemyHealth" unique_id=388005033]
 layout_mode = 2
 max_value = 0.0
 step = 0.01
@@ -2809,7 +2846,7 @@ texture_progress_offset = Vector2(2, 2)
 tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
 tint_progress = Color(0.8901961, 0.2901961, 0.9882353, 1)
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/HealthUI/EnemyHealth/EnemyHealthBar" unique_id=1118155443]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/Control2/HealthUI/EnemyHealth/EnemyHealthBar" unique_id=1118155443]
 clip_contents = true
 layout_mode = 0
 offset_left = -10.0
@@ -2822,7 +2859,7 @@ theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 24
 text = "HP"
 
-[node name="EnemyHealthLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/EnemyHealth/EnemyHealthBar" unique_id=1256496636]
+[node name="EnemyHealthLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/Control2/HealthUI/EnemyHealth/EnemyHealthBar" unique_id=1256496636]
 z_index = 4
 layout_mode = 0
 offset_left = 2.0
@@ -2836,7 +2873,7 @@ texture_progress = SubResource("CompressedTexture2D_024cb")
 tint_under = Color(0.2036809, 0.20368093, 0.2036809, 1)
 tint_progress = Color(1, 0.68191093, 0.5304904, 1)
 
-[node name="PlayerHealths" type="BoxContainer" parent="Node2D2/Camera2D/HealthUI" unique_id=1031197847]
+[node name="PlayerHealths" type="BoxContainer" parent="Node2D2/Camera2D/Control2/HealthUI" unique_id=1031197847]
 process_mode = 3
 z_index = 3
 layout_mode = 0
@@ -2846,7 +2883,7 @@ offset_bottom = 28.0
 mouse_filter = 2
 vertical = true
 
-[node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/PlayerHealths" unique_id=74481017 node_paths=PackedStringArray("parent", "player")]
+[node name="PlayerHealth" type="TextureProgressBar" parent="Node2D2/Camera2D/Control2/HealthUI/PlayerHealths" unique_id=74481017 node_paths=PackedStringArray("parent", "player")]
 layout_mode = 2
 mouse_filter = 2
 max_value = 10.0
@@ -2859,10 +2896,10 @@ texture_progress_offset = Vector2(2, 2)
 tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
 tint_progress = Color(1, 1, 0.4392157, 1)
 script = ExtResource("32_6g6um")
-parent = NodePath("../../../../Player")
-player = NodePath("../../../../Player")
+parent = NodePath("../../../../../Player")
+player = NodePath("../../../../../Player")
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/HealthUI/PlayerHealths/PlayerHealth" unique_id=824790323]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/Control2/HealthUI/PlayerHealths/PlayerHealth" unique_id=824790323]
 clip_contents = true
 layout_mode = 0
 offset_left = -10.0
@@ -2875,7 +2912,7 @@ theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 24
 text = "HP"
 
-[node name="HeathLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/PlayerHealths/PlayerHealth" unique_id=2018045274]
+[node name="HeathLoss" type="TextureProgressBar" parent="Node2D2/Camera2D/Control2/HealthUI/PlayerHealths/PlayerHealth" unique_id=2018045274]
 z_index = 4
 layout_mode = 0
 offset_left = 2.0
@@ -2890,7 +2927,7 @@ texture_progress_offset = Vector2(-8.1, 0)
 tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
 tint_progress = Color(0.73825485, 0.62727374, 9.62615e-07, 1)
 
-[node name="DashRecover" type="TextureProgressBar" parent="Node2D2/Camera2D/HealthUI/PlayerHealths" unique_id=1439207170]
+[node name="DashRecover" type="TextureProgressBar" parent="Node2D2/Camera2D/Control2/HealthUI/PlayerHealths" unique_id=1439207170]
 layout_mode = 2
 max_value = 60.0
 value = 60.0
@@ -2902,7 +2939,7 @@ tint_under = Color(0.20392157, 0.20392157, 0.20392157, 1)
 tint_progress = Color(0.9999998, 0.5738596, 0.2482692, 1)
 script = ExtResource("37_xq862")
 
-[node name="Label" type="Label" parent="Node2D2/Camera2D/HealthUI/PlayerHealths/DashRecover" unique_id=1624454727]
+[node name="Label" type="Label" parent="Node2D2/Camera2D/Control2/HealthUI/PlayerHealths/DashRecover" unique_id=1624454727]
 clip_contents = true
 layout_mode = 0
 offset_left = -10.0
@@ -2916,26 +2953,28 @@ theme_override_fonts/font = ExtResource("31_1gm6l")
 theme_override_font_sizes/font_size = 12
 text = "abilit"
 
-[node name="Screen" parent="Node2D2/Camera2D" unique_id=1596265674 node_paths=PackedStringArray("health", "camera", "parent_node") instance=ExtResource("43_5ejpo")]
+[node name="Screen" parent="Node2D2/Camera2D/Control2" unique_id=1596265674 node_paths=PackedStringArray("health", "camera", "parent_node") instance=ExtResource("43_5ejpo")]
 health = NodePath("../HealthUI")
-camera = NodePath("..")
-parent_node = NodePath("../..")
+camera = NodePath("../..")
+parent_node = NodePath("../../..")
 
-[node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1434221827 node_paths=PackedStringArray("screens", "parent", "health_bar", "ability_bar", "camera") groups=["Player_collisoin", "SAVE", "player"]]
+[node name="Player" type="CharacterBody2D" parent="Node2D2" unique_id=1434221827 node_paths=PackedStringArray("strong_destroy_attack_area", "damaging_area", "screens", "parent", "health_bar", "ability_bar", "camera") groups=["Player_collisoin", "SAVE", "player"]]
 process_mode = 1
 z_index = 1
 collision_layer = 16
 collision_mask = 261
 script = ExtResource("38_1ys7u")
-screens = NodePath("../Camera2D/Screen")
+strong_destroy_attack_area = [NodePath("ExtraAttack")]
+damaging_area = [NodePath("AttackCollision"), NodePath("PossessArea"), NodePath("ExtraAttack")]
+screens = NodePath("../Camera2D/Control2/Screen")
 parent = NodePath("..")
-health_bar = NodePath("../Camera2D/HealthUI/PlayerHealths/PlayerHealth")
-ability_bar = NodePath("../Camera2D/HealthUI/PlayerHealths/DashRecover")
+health_bar = NodePath("../Camera2D/Control2/HealthUI/PlayerHealths/PlayerHealth")
+ability_bar = NodePath("../Camera2D/Control2/HealthUI/PlayerHealths/DashRecover")
 camera = NodePath("../Camera2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D2/Player" unique_id=1276884340]
 sprite_frames = SubResource("SpriteFrames_5ejpo")
-animation = &"initial_fall_land"
+animation = &"foward_fall_idle"
 
 [node name="PlayerIndicator" type="Sprite2D" parent="Node2D2/Player" unique_id=1103157393]
 texture = ExtResource("42_241n0")
@@ -3023,14 +3062,14 @@ position = Vector2(0, 8)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D2/Player/GroundExistingChecker" unique_id=793458870]
 shape = SubResource("RectangleShape2D_brrle")
 
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/TextureButton" to="Node2D2" method="_on_texture_button_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/TextureButton" to="Node2D2/Camera2D/Control" method="_on_texture_button_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/TextureButton2" to="Node2D2" method="_on_texture_button_2_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer/HomeReturn" to="." method="_on_home_return_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton4" to="Node2D2" method="_on_texture_button_4_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton5" to="Node2D2" method="_on_texture_button_5_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer2/TextureButton6" to="Node2D2" method="_on_texture_button_6_pressed"]
-[connection signal="pressed" from="Node2D2/Camera2D/Control/BoxContainer3/TextureButton3" to="Node2D2" method="_on_texture_button_3_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer/TextureButton" to="Node2D2" method="_on_texture_button_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer/TextureButton" to="Node2D2/Camera2D/Control2/Control" method="_on_texture_button_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer/TextureButton2" to="Node2D2" method="_on_texture_button_2_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer/HomeReturn" to="." method="_on_home_return_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4" to="Node2D2" method="_on_texture_button_4_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5" to="Node2D2" method="_on_texture_button_5_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6" to="Node2D2" method="_on_texture_button_6_pressed"]
+[connection signal="pressed" from="Node2D2/Camera2D/Control2/Control/BoxContainer3/TextureButton3" to="Node2D2" method="_on_texture_button_3_pressed"]
 [connection signal="area_entered" from="Node2D2/Player/DamageCollision" to="Node2D2/Player" method="_on_damage_collision_area_entered"]
 [connection signal="area_exited" from="Node2D2/Player/DamageCollision" to="Node2D2/Player" method="_on_damage_collision_area_exited"]
 [connection signal="area_shape_entered" from="Node2D2/Player/DamageCollision" to="Node2D2/Player" method="_on_damage_collision_area_shape_entered"]

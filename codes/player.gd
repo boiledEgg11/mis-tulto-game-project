@@ -1,4 +1,6 @@
 extends CharacterBody2D
+@export var strong_destroy_attack_area: Array[Area2D]
+@export var damaging_area: Array[Area2D]
 @onready var fall_stun: bool = false
 @onready var foward_fall: bool = false
 @onready var start_fall: bool = false
@@ -642,11 +644,18 @@ func _physics_process(delta: float) -> void:
 						position += body.tile_move_value
 				else:
 					position += body.tile_move_value
-	bodies = $ExtraAttack.get_overlapping_bodies()
-	for body in bodies:
-		if not body.is_in_group("tile_breakable"):
-			break
-		Autoloads.tile = body.local_to_map(body.position)
+	for strong_destroy_area in strong_destroy_attack_area:
+		for tiles in strong_destroy_area.get_overlapping_bodies():
+			if not tiles.is_in_group("tile_breakable"):
+				break
+			var destroy_tile = tiles.get_coords_for_body_rid(tiles.get_rid())
+			tiles.erase_cell(destroy_tile)
+	for destroy_area in damaging_area:
+		for tiles in destroy_area.get_overlapping_bodies():
+			if not tiles.is_in_group("tile_breakable_weak"):
+				break
+			var destroy_tile = tiles.get_coords_for_body_rid(tiles.get_rid())
+			tiles.erase_cell(destroy_tile)
 	if Input.is_action_just_pressed("interact_stuff"):
 		if SAVABLE:
 			parent.call("_sprite_change", "BoxContainer", "visible")
