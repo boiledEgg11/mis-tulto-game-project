@@ -1,4 +1,5 @@
 extends object_base
+@export var display_name: String
 @export var location: String
 func _ready() -> void:
 	node_type = types.SAVE
@@ -11,6 +12,7 @@ func _erase():
 func _save(enemy, file, player):
 	Autoloads.SAVE_STUFF = {
 		"place": location,
+		"place_display": display_name,
 		"enemy": player.stats.species,
 		"enemy_id": player.stats.individual,
 		"play_time": Autoloads.play_time,

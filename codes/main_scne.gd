@@ -95,7 +95,7 @@ func _variable_set():
 	health_bar.value = 10
 func _load(file):
 	Autoloads._load_game(file)
-	match Autoloads.location:
+	match Autoloads.location[0]:
 		"test_1":
 			Player._initial_map_addition(Autoloads.map_list.test_map_1, -1)
 			Player.position = Vector2i(360, -8)
@@ -128,8 +128,12 @@ func _load(file):
 			Player._initial_map_addition(Autoloads.map_list.test_map_5, -1)
 			Player.position = Vector2(24, 4)
 			designated_position_player = Vector2(24, 4)
+		"beginning_cave":
+			Player._initial_map_addition(Autoloads.map_list.start_map, -1)
+			Player.position = Vector2i(0, 136)
+			designated_position_player = Vector2(0, 136)
 		_:
-			Player._initial_map_addition(Autoloads.map_list.test_map_1, -1)
+			Player._initial_map_addition(Autoloads.map_list.start_map, -1)
 			Player.position = Vector2i(0, 0)
 			designated_position_player = Vector2(0, 0)
 	Player._raid_end()
@@ -171,18 +175,18 @@ func _enemy_set():
 func _set_data():
 	$ObjectPlacement._read_data(false, -1)
 func _on_texture_button_pressed() -> void:
-	$Camera2D/Control.FILE_OPEN = true
+	$Camera2D/Control2/Control.FILE_OPEN = true
 	SAVE_READY = true
 func _open_text(text_selected, pause):
 	$Camera2D/TextBox.call_deferred("_text_open", text_selected, pause)
 func _on_texture_button_3_pressed() -> void:
-	if $Camera2D/Control.FILE_OPEN:
-		$Camera2D/Control.FILE_OPEN = false
+	if $Camera2D/Control2/Control._file_open():
+		$Camera2D/Control2/Control.FILE_OPEN = false
 	else:
 		get_tree().paused = false
 		Autoloads.SAVE_SCREEN = false
 func _on_texture_button_2_pressed() -> void:
-	$Camera2D/Control.FILE_OPEN = true
+	$Camera2D/Control2/Control.FILE_OPEN = true
 	SAVE_READY =  false
 func _on_texture_button_4_pressed() -> void:
 	Autoloads.play_time = Time.get_ticks_msec() - Autoloads.START_TIME + Autoloads.recorded_time
@@ -252,18 +256,18 @@ func _save_update(file):
 		var time_1_display = time_format % [DATA_1.hour, DATA_1.minute]
 		var time_2_display = time_format % [DATA_2.hour, DATA_2.minute]
 		var time_3_display = time_format % [DATA_3.hour, DATA_3.minute]
-		$Camera2D/Control/BoxContainer2/TextureButton4/TextureRect/Label4.text = count_format % treasure_amount_1
-		$Camera2D/Control/BoxContainer2/TextureButton5/TextureRect/Label4.text = count_format % treasure_amount_2
-		$Camera2D/Control/BoxContainer2/TextureButton6/TextureRect/Label4.text = count_format % treasure_amount_3
-		$Camera2D/Control/BoxContainer2/TextureButton4/Label.text = time_1_display
-		$Camera2D/Control/BoxContainer2/TextureButton4/Label2.text = DATA_1.place
-		$Camera2D/Control/BoxContainer2/TextureButton4/Label3.text = DATA_1.enemy
-		$Camera2D/Control/BoxContainer2/TextureButton5/Label.text = time_2_display
-		$Camera2D/Control/BoxContainer2/TextureButton5/Label2.text = DATA_2.place
-		$Camera2D/Control/BoxContainer2/TextureButton5/Label3.text = DATA_2.enemy
-		$Camera2D/Control/BoxContainer2/TextureButton6/Label.text = time_3_display
-		$Camera2D/Control/BoxContainer2/TextureButton6/Label2.text = DATA_3.place
-		$Camera2D/Control/BoxContainer2/TextureButton6/Label3.text = DATA_3.enemy
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton4/TextureRect/Label4.text = count_format % treasure_amount_1
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton5/TextureRect/Label4.text = count_format % treasure_amount_2
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton6/TextureRect/Label4.text = count_format % treasure_amount_3
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label.text = time_1_display
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label2.text = DATA_1.place_display
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label3.text = DATA_1.enemy
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label.text = time_2_display
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label2.text = DATA_2.place_display
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label3.text = DATA_2.enemy
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label.text = time_3_display
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label2.text = DATA_3.place_display
+		$Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label3.text = DATA_3.enemy
 func _save_files(file):
 	if SAVE_READY:
 		print("saved!")

@@ -62,13 +62,13 @@ func _load_stuff():
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/TextureRect/Label4.text = count_format % treasure_amount_2
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/TextureRect/Label4.text = count_format % treasure_amount_3
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label.text = time_1_display
-	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label2.text = DATA_1.place
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label2.text = DATA_1.place_display
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton4/Label3.text = DATA_1.enemy
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label.text = time_2_display
-	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label2.text = DATA_2.place
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label2.text = DATA_2.place_display
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton5/Label3.text = DATA_2.enemy
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label.text = time_3_display
-	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label2.text = DATA_3.place
+	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label2.text = DATA_3.place_display
 	$Node2D2/Camera2D/Control2/Control/BoxContainer2/TextureButton6/Label3.text = DATA_3.enemy
 func _pause():
 	get_tree().paused = true

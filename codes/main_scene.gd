@@ -20,6 +20,7 @@ var file_new: Dictionary = {
 }
 var SAVE_DEFAULT: Dictionary = {
 	"place": "none",
+	"place_display": "---",
 	"enemy": "Tulto",
 	"enemy_id": 0,
 	"play_time": 0,
@@ -112,25 +113,25 @@ func _ready() -> void:
 	$Control/SaveFiles/SaveFile2/TextureRect/Label4.text = count_format % treasure_amount_2
 	$Control/SaveFiles/SaveFile3/TextureRect/Label4.text = count_format % treasure_amount_3
 	$Control/SaveFiles/SaveFile1/Control/Label.text = time_1_display
-	$Control/SaveFiles/SaveFile1/Control/Label2.text = DATA[0].place
+	$Control/SaveFiles/SaveFile1/Control/Label2.text = DATA[0].place_display
 	$Control/SaveFiles/SaveFile1/Control/Label3.text = DATA[0].enemy
 	$Control/SaveFiles/SaveFile2/Control/Label.text = time_2_display
-	$Control/SaveFiles/SaveFile2/Control/Label2.text = DATA[1].place
+	$Control/SaveFiles/SaveFile2/Control/Label2.text = DATA[1].place_display
 	$Control/SaveFiles/SaveFile2/Control/Label3.text = DATA[1].enemy
 	$Control/SaveFiles/SaveFile3/Control/Label.text = time_3_display
-	$Control/SaveFiles/SaveFile3/Control/Label2.text = DATA[2].place
+	$Control/SaveFiles/SaveFile3/Control/Label2.text = DATA[2].place_display
 	$Control/SaveFiles/SaveFile3/Control/Label3.text = DATA[2].enemy
 @warning_ignore("unused_parameter")
 func _process(delta: float) -> void:
-	if DATA[0].play_time == 0 and DATA[0].enemy == "Tulto" and DATA[0].place == "none" and DATA[1].enemy_id == 0:
+	if DATA[0].play_time == 0 and DATA[0].enemy == "Tulto" and DATA[0].place[0] == "none" and DATA[1].enemy_id == 0:
 		file_new.file_1 = true
 	else:
 		file_new.file_1 = false
-	if DATA[1].play_time == 0 and DATA[1].enemy == "Tulto" and DATA[1].place == "none" and DATA[1].enemy_id == 0:
+	if DATA[1].play_time == 0 and DATA[1].enemy == "Tulto" and DATA[1].place[0] == "none" and DATA[1].enemy_id == 0:
 		file_new.file_2 = true
 	else:
 		file_new.file_2 = false
-	if DATA[2].play_time == 0 and DATA[2].enemy == "Tulto" and DATA[2].place == "none" and DATA[2].enemy_id == 0:
+	if DATA[2].play_time == 0 and DATA[2].enemy == "Tulto" and DATA[2].place[0] == "none" and DATA[2].enemy_id == 0:
 		file_new.file_3 = true
 	else:
 		file_new.file_3 = false
