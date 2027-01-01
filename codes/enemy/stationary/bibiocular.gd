@@ -19,8 +19,13 @@ enum animations {
 	POSSESS_START,
 	POSSESS_IDLE
 }
+@onready var possess_animation: bool
+@onready var camera_zoom: float
 @onready var current_animation: int
 @onready var next_animation: int
+@onready var saved_camera_zoom: float
+func _set_zoom(zoom):
+	camera_zoom = zoom
 func _process_full(sprite: Sprite2D, stun_sprite_path: String, turn_check_area: Area2D, distance: float):
 	if INVINCIBLE_COUNT:
 		INVINCIBLE_COUNTER += 0.1
@@ -37,7 +42,7 @@ func _possess_end(sprite):
 	POSSESSED = false
 	state = "possess_released"
 	stunned = true
-	$AnimatedSprite2D.play("idle")
+	possess_animation = false
 	stun_time = 12
 	position = Vector2(0, 0)
 	parent.global_position = global_position
@@ -54,7 +59,9 @@ func _possess_end(sprite):
 	Autoloads.player.call_deferred("_end_possess")
 func _possess_start():
 	state = "possessed"
-	$AnimatedSprite2D.play("possess_start")
+	# _slow_zoom_change(zoom_amount: float, mult: bool, set_zoom_speed: float)
+	Autoloads.camera.call_deferred("_slow_zoom_change", camera_zoom, false, 0.5)
+	_animation_update(animations.POSSESS_START)
 	parent.call_deferred("_possessed")
 	Autoloads.POSSESS_AMOUNT += 1
 	POSSESSED = true
@@ -69,6 +76,7 @@ func _possess_start():
 func _process(delta: float) -> void:
 	_process_full($Sprite2D, "", $TurnCheckArea, 0)
 func _ready():
+	_animation_update(animations.IDLE)
 	health = 1
 	max_health = 1
 	possessable = true
@@ -90,7 +98,11 @@ func _physics_process(delta: float) -> void:
 		if not hitstopped:
 			_gravity(delta, 1.5)
 	if possess_health == -1:
-		pass
+		if possess_animation:
+			print($AnimatedSprite2D.frame_progress)
+			if $AnimatedSprite2D.frame_progress == 1.0:
+				possess_animation = false
+				_animation_update(animations.POSSESS_IDLE)
 func _animation_update(animation):
 	match animation:
 		animations.IDLE:
@@ -99,6 +111,11 @@ func _animation_update(animation):
 		animations.POSSESS_START:
 			current_animation = animations.POSSESS_START
 			$AnimatedSprite2D.play("possess_start")
+			possess_animation = true
 		animations.POSSESS_IDLE:
 			current_animation = animations.POSSESS_IDLE
 			$AnimatedSprite2D.play("idle_possessed")
+
+
+func _on_enemy_area_area_entered(area: Area2D) -> void:
+	_damage_management(area, 1.0, 1.0)

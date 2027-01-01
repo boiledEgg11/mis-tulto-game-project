@@ -196,3 +196,5 @@ func _hit_lag_end():
 		if health <= 0:
 			defeat_state = defeat.DEFEATED
 			self.call_deferred("_defeat")
+		if possess_health < 0:
+			possessable = 0

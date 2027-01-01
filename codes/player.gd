@@ -1305,3 +1305,5 @@ func _spinny_movement(direction):
 		$DamageCollision.rotation_degrees += Autoloads.tile_move[stats.individual - 1] * 10
 	else:
 		Autoloads.spin_moving = false
+func _animated_enemy_possess():
+	pass
