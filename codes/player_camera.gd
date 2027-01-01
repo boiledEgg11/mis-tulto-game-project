@@ -5,25 +5,39 @@ extends Camera2D
 @onready var zoomed: bool
 func _ready() -> void:
 	Autoloads.camera = self
+func _fix_camera_pos():
+	pass
 func _camera_position(x_value, y_value, global: bool):
 	if global:
 		if x_value < Autoloads.current_camera_limit.y and x_value > Autoloads.current_camera_limit.x:
 			global_position.x = x_value
 		else:
-			global_position.x = global_position.x
+			if x_value < Autoloads.current_camera_limit.x:
+				global_position.x = Autoloads.current_camera_limit.x
+			if x_value > Autoloads.current_camera_limit.y:
+				global_position.x = Autoloads.current_camera_limit.y
 		if y_value < Autoloads.current_camera_limit.w and y_value > Autoloads.current_camera_limit.z:
 			global_position.y = y_value
 		else:
-			global_position.y = global_position.y
+			if y_value > Autoloads.current_camera_limit.w:
+				global_position.y = Autoloads.current_camera_limit.w
+			if y_value < Autoloads.current_camera_limit.z:
+				global_position.y = Autoloads.current_camera_limit.z
 	if not global:
 		if x_value < Autoloads.current_camera_limit.y and x_value > Autoloads.current_camera_limit.x:
 			position.x = x_value
 		else:
-			global_position.x = global_position.x
+			if x_value < Autoloads.current_camera_limit.x:
+				global_position.x = Autoloads.current_camera_limit.x
+			if x_value > Autoloads.current_camera_limit.y:
+				global_position.x = Autoloads.current_camera_limit.y
 		if y_value < Autoloads.current_camera_limit.w and y_value > Autoloads.current_camera_limit.z:
 			position.y = y_value
 		else:
-			global_position.y = global_position.y
+			if y_value > Autoloads.current_camera_limit.w:
+				global_position.y = Autoloads.current_camera_limit.w
+			if y_value < Autoloads.current_camera_limit.z:
+				global_position.y = Autoloads.current_camera_limit.z
 func _zoom_change(zoom_amount:float, mult: bool):
 	if mult:
 		zoom *= Vector2(zoom_amount, zoom_amount)

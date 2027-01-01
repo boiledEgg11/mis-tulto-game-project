@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var saved_velocity: Vector2
 @export var strong_destroy_attack_area: Array[Area2D]
 @export var damaging_area: Array[Area2D]
 @onready var fall_stun: bool = false
@@ -790,6 +791,7 @@ func _dash_time_management():
 		generized_dash_direction = generized_dash_direction_list.NON_DASH
 		current_dash_direction = dash_direction.NON_DASH
 	else:
+		velocity = saved_velocity
 		dash_time -= 0.1
 		if dash_time <= 0 and not hitstopped:
 			generized_dash_direction = generized_dash_direction_list.NON_DASH
@@ -913,6 +915,7 @@ func _tulto_dash_fixed():
 		next_animation = animation_enum.DASH_DIAGONAL
 		velocity = direction_full * Vector2(stats.speed * 2, stats.speed * 2)
 		$PossessArea/PossessShape.disabled = false
+	saved_velocity = velocity
 func _process(_delta: float) -> void:
 	if map_changable > 0:
 		map_changable -= 1
@@ -1010,6 +1013,16 @@ func _change_map_finish(next_map, location, added_map):
 	Autoloads.current_map = added_map
 	Autoloads.current_map.call_deferred("_zoom_recalculate")
 	match next_map:
+		Autoloads.map_list.start_map:
+			match location:
+				0:
+					global_position = Vector2(0, 0)
+		Autoloads.map_list.cave_1:
+			match location:
+				0:
+					global_position = Vector2(0, 0)
+				1:
+					global_position = Vector2(-32, 8)
 		Autoloads.map_list.test_map_1:
 			match location:
 				0:
@@ -1056,6 +1069,8 @@ func _initial_map_addition(next_map, location):
 	match next_map:
 		Autoloads.map_list.start_map:
 			MAP = preload("res://scenes/tile_map/portion1/start_map.tscn").instantiate()
+		Autoloads.map_list.cave_1:
+			MAP = preload("res://scenes/tile_map/portion1/cave_map_1.tscn").instantiate()
 		Autoloads.map_list.test_map_1:
 			MAP = preload("res://scenes/tile_map/test_level_map.tscn").instantiate()
 		Autoloads.map_list.test_map_2:
@@ -1075,6 +1090,10 @@ func _change_map(next_map, location):
 	if is_instance_valid(MAP):
 		MAP.call_deferred("_erase")
 	match next_map:
+		Autoloads.map_list.start_map:
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/portion1/start_map.tscn", owner, [next_map, location])
+		Autoloads.map_list.cave_1:
+			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/portion1/cave_map_1.tscn", owner, [next_map, location])
 		Autoloads.map_list.test_map_1:
 			Autoloads.loading_screen.call_deferred("_start_scene_load", "res://scenes/tile_map/test_level_map.tscn", owner, [next_map, location])
 		Autoloads.map_list.test_map_2:

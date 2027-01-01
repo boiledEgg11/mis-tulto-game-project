@@ -20,6 +20,7 @@ func _input(event: InputEvent) -> void:
 ]
 enum map_list {
 	start_map,
+	cave_1,
 	test_map_1,
 	test_map_2,
 	test_map_3,
