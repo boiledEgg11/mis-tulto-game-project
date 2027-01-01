@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://kgxuje8u8moi"]
+
+[ext_resource type="Script" uid="uid://dqwsa7bi5jrxy" path="res://codes/enemy/stationary/bibiocular.gd" id="1_i77vm"]
+[ext_resource type="Texture2D" uid="uid://b73q142mpbaul" path="res://assets/sprites/enemy_animation/enemy_bibiocular_idle.png" id="2_5h747"]
+[ext_resource type="Texture2D" uid="uid://cfuebkewjqkby" path="res://assets/sprites/enemy_animation/enemy_bibiocular_possessed_idle.png" id="3_xpg4c"]
+[ext_resource type="Texture2D" uid="uid://k3j0yw7wd5w8" path="res://assets/sprites/enemy_animation/enemy_bibiocular_possess_start.png" id="4_ey714"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0p0a1"]
+atlas = ExtResource("2_5h747")
+region = Rect2(0, 0, 23, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xpg4c"]
+atlas = ExtResource("2_5h747")
+region = Rect2(23, 0, 23, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v3voc"]
+atlas = ExtResource("3_xpg4c")
+region = Rect2(0, 0, 21, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ftdk"]
+atlas = ExtResource("3_xpg4c")
+region = Rect2(21, 0, 21, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1ctx"]
+atlas = ExtResource("3_xpg4c")
+region = Rect2(42, 0, 21, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pie2x"]
+atlas = ExtResource("3_xpg4c")
+region = Rect2(21, 0, 21, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4y1fw"]
+atlas = ExtResource("4_ey714")
+region = Rect2(63, 0, 21, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5441f"]
+atlas = ExtResource("4_ey714")
+region = Rect2(42, 0, 21, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8oy4n"]
+atlas = ExtResource("4_ey714")
+region = Rect2(21, 0, 21, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x2t0c"]
+atlas = ExtResource("4_ey714")
+region = Rect2(0, 0, 21, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_i77vm"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0p0a1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xpg4c")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v3voc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ftdk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1ctx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pie2x")
+}],
+"loop": 1,
+"name": &"idle_possessed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4y1fw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5441f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8oy4n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x2t0c")
+}],
+"loop": 1,
+"name": &"possess_start",
+"speed": 5.0
+}]
+
+[node name="Bibiocular" type="Node2D" unique_id=218983346]
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1187507097]
+script = ExtResource("1_i77vm")
+
+[node name="DamagedArea" type="Area2D" parent="CharacterBody2D" unique_id=1538111204]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1412515603]
+sprite_frames = SubResource("SpriteFrames_i77vm")
+animation = &"possess_start"
+frame_progress = 0.7303427
+
+[node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D" unique_id=2041871007]
+
+[node name="GroundCheckArea" type="Area2D" parent="CharacterBody2D" unique_id=1722958274]
