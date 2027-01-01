@@ -663,7 +663,6 @@ func _physics_process(delta: float) -> void:
 						position += body.tile_move_value
 				else:
 					position += body.tile_move_value
-
 	if Input.is_action_just_pressed("interact_stuff"):
 		if SAVABLE:
 			parent.call("_sprite_change", "BoxContainer", "visible")
