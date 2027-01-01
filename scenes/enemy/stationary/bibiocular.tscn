@@ -1,9 +1,13 @@
 [gd_scene format=3 uid="uid://kgxuje8u8moi"]
 
+[ext_resource type="Script" uid="uid://c2lrpxkosfn2e" path="res://codes/enemies.gd" id="1_ey714"]
 [ext_resource type="Script" uid="uid://dqwsa7bi5jrxy" path="res://codes/enemy/stationary/bibiocular.gd" id="1_i77vm"]
 [ext_resource type="Texture2D" uid="uid://b73q142mpbaul" path="res://assets/sprites/enemy_animation/enemy_bibiocular_idle.png" id="2_5h747"]
 [ext_resource type="Texture2D" uid="uid://cfuebkewjqkby" path="res://assets/sprites/enemy_animation/enemy_bibiocular_possessed_idle.png" id="3_xpg4c"]
 [ext_resource type="Texture2D" uid="uid://k3j0yw7wd5w8" path="res://assets/sprites/enemy_animation/enemy_bibiocular_possess_start.png" id="4_ey714"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ey714"]
+size = Vector2(21, 18)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0p0a1"]
 atlas = ExtResource("2_5h747")
@@ -93,18 +97,50 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="Bibiocular" type="Node2D" unique_id=218983346]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5ftdk"]
+size = Vector2(21, 0.1)
 
-[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1187507097]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v3voc"]
+size = Vector2(21, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q1ctx"]
+size = Vector2(1, 1)
+
+[node name="Bibiocular" type="Node2D" unique_id=218983346 node_paths=PackedStringArray("child")]
+script = ExtResource("1_ey714")
+child = NodePath("CharacterBody2D")
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1187507097 node_paths=PackedStringArray("parent", "self_sprite", "self_area")]
 script = ExtResource("1_i77vm")
+parent = NodePath("..")
+self_sprite = NodePath("Sprite2D")
+self_area = NodePath("EnemyArea")
 
-[node name="DamagedArea" type="Area2D" parent="CharacterBody2D" unique_id=1538111204]
+[node name="EnemyArea" type="Area2D" parent="CharacterBody2D" unique_id=1538111204]
+collision_layer = 10
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/EnemyArea" unique_id=584395993]
+shape = SubResource("RectangleShape2D_ey714")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1412515603]
+position = Vector2(-1, -3)
 sprite_frames = SubResource("SpriteFrames_i77vm")
-animation = &"possess_start"
-frame_progress = 0.7303427
+animation = &"idle"
+frame_progress = 0.9213224
 
 [node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D" unique_id=2041871007]
 
 [node name="GroundCheckArea" type="Area2D" parent="CharacterBody2D" unique_id=1722958274]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/GroundCheckArea" unique_id=842179222]
+position = Vector2(0, 9)
+shape = SubResource("RectangleShape2D_5ftdk")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=2061344338]
+shape = SubResource("RectangleShape2D_v3voc")
+
+[node name="TurnCheckArea" type="Area2D" parent="CharacterBody2D" unique_id=1116483819]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D/TurnCheckArea" unique_id=1175253169]
+shape = SubResource("RectangleShape2D_q1ctx")
