@@ -132,6 +132,10 @@ func _load(file):
 			Player._initial_map_addition(Autoloads.map_list.start_map, -1)
 			Player.position = Vector2i(0, 136)
 			designated_position_player = Vector2(0, 136)
+		"cave_hang_rock":
+			Player._initial_map_addition(Autoloads.map_list.cave_1, -1)
+			Player.position = Vector2i(72.0, 8)
+			designated_position_player = Vector2(72.0, 8)
 		_:
 			Player._initial_map_addition(Autoloads.map_list.start_map, -1)
 			Player.position = Vector2i(0, 0)

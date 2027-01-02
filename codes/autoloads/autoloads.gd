@@ -16,6 +16,7 @@ func _input(event: InputEvent) -> void:
 	0,
 	0,
 	0,
+	0,
 	0
 ]
 enum map_list {

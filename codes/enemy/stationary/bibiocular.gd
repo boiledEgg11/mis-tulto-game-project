@@ -10,7 +10,7 @@ class_name bibiocular extends enemy_stationary
 		"extra_damage": 5,
 		"sprite": "",
 		"ability_display": "Look Around",
-		"ability": "Slimy",
+		"ability": "Bibiocular",
 		"species": "BiBiocular",
 		"tag": ["no_recover_usage"]
 	}
@@ -39,6 +39,7 @@ func _process_full(sprite: Sprite2D, stun_sprite_path: String, turn_check_area: 
 		_possess_end(sprite)
 		Autoloads.player.velocity = Vector2(0, 0)
 func _possess_end(sprite):
+	Autoloads.camera.call("_zoom_change", saved_camera_zoom, false)
 	POSSESSED = false
 	state = "possess_released"
 	stunned = true
@@ -59,6 +60,7 @@ func _possess_end(sprite):
 	Autoloads.player.call_deferred("_end_possess")
 func _possess_start():
 	state = "possessed"
+	saved_camera_zoom = Autoloads.camera.call("_get_camera_zoom")
 	# _slow_zoom_change(zoom_amount: float, mult: bool, set_zoom_speed: float)
 	Autoloads.camera.call_deferred("_slow_zoom_change", camera_zoom, false, 0.5)
 	_animation_update(animations.POSSESS_START)
@@ -72,7 +74,6 @@ func _possess_start():
 	parent.global_position = Autoloads.player.global_position
 	position = Vector2(0, 0)
 	velocity = Vector2(0, 0)
-	parent.call_deferred("reparent", Autoloads.player)
 func _process(delta: float) -> void:
 	_process_full($Sprite2D, "", $TurnCheckArea, 0)
 func _ready():
@@ -98,6 +99,7 @@ func _physics_process(delta: float) -> void:
 		if not hitstopped:
 			_gravity(delta, 1.5)
 	if possess_health == -1:
+		Autoloads.player.global_position = global_position
 		if possess_animation:
 			print($AnimatedSprite2D.frame_progress)
 			if $AnimatedSprite2D.frame_progress == 1.0:

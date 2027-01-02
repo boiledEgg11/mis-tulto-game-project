@@ -1,7 +1,7 @@
 extends tile_map_base
 func _ready() -> void:
 	limit_height = 128
-	camera_limits = Vector4(-48, 816, -480, 96)
+	camera_limits = Vector4(-48, 976, -520, 96)
 	super()
 
 func _on_map_transition_a_body_entered(body: Node2D) -> void:

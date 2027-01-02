@@ -542,6 +542,10 @@ func _movments_possessed(delta):
 				global_position = Autoloads.POSSESS_ENEMY.global_position
 				global_rotation = Autoloads.POSSESS_ENEMY.global_rotation
 				_spinny_movement(direction_full.x)
+			"Bibiocular":
+				velocity = Vector2(0, 0)
+				global_position = Autoloads.POSSESS_ENEMY.global_position
+				global_rotation = Autoloads.POSSESS_ENEMY.global_rotation
 			"WhistleDasher":
 				if DASH_LOCK:
 					velocity = Vector2(0, 0)
@@ -780,6 +784,8 @@ func _variable_fix():
 	queued_damage = 0
 func _dash_time_management():
 	if Autoloads.PLAYER_POSSESSING:
+		generized_dash_direction = generized_dash_direction_list.NON_DASH
+		current_dash_direction = dash_direction.NON_DASH
 		dashing = false
 		dash_time = 0
 		$PossessArea/PossessShape.disabled = true
@@ -787,8 +793,6 @@ func _dash_time_management():
 		DASH_LOCK = false
 		DASH_MOVE = false
 		velocity = Vector2(0, 0)
-		generized_dash_direction = generized_dash_direction_list.NON_DASH
-		current_dash_direction = dash_direction.NON_DASH
 	else:
 		velocity = saved_velocity
 		dash_time -= 0.1
